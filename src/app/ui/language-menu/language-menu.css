@@ -49,6 +49,6 @@
 }
 
 .item[aria-checked='true'] {
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   font-weight: var(--weight-medium);
 }

@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService, translateObjectSignal } from '@jsverse
 import { filter, map, startWith } from 'rxjs';
 import { RailStep, StepRail } from '../../ui/step-rail/step-rail';
 import { Wordmark } from '../../ui/wordmark/wordmark';
+import { SetupIntro } from './setup-intro';
 import { isSetupStep } from './setup.guards';
 import { SETUP_STEPS, SetupStepId, SetupStore } from './setup.store';
 import { SetupNavigator } from './setup-navigator';
@@ -13,7 +14,7 @@ import { SetupNavigator } from './setup-navigator';
 /** The wizard's shell: the step list (a progress bar on small screens) and the current step. */
 @Component({
   selector: 'dulo-setup-page',
-  imports: [RouterOutlet, StepRail, TranslocoPipe, Wordmark],
+  imports: [RouterOutlet, SetupIntro, StepRail, TranslocoPipe, Wordmark],
   templateUrl: './setup.page.html',
   styleUrl: './setup.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

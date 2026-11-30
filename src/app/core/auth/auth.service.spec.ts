@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { API_BASE_URL } from '../api/api';
+import { BROWSER_FETCH } from '../browser/fetch';
 import { BROWSER_LOCATION } from '../browser/location';
 import {
   AuthService,
@@ -32,6 +33,7 @@ describe('AuthService', () => {
   let auth: AuthService;
   let http: HttpTestingController;
   let assign: ReturnType<typeof vi.fn>;
+  let fetch: ReturnType<typeof vi.fn<typeof globalThis.fetch>>;
 
   function expectTokenRequest() {
     const request = http.expectOne(`${API}/oauth2/token`);
@@ -56,6 +58,7 @@ describe('AuthService', () => {
     localStorage.clear();
     sessionStorage.clear();
     assign = vi.fn();
+    fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(null));
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -63,6 +66,7 @@ describe('AuthService', () => {
         provideRouter([]),
         { provide: API_BASE_URL, useValue: API },
         { provide: BROWSER_LOCATION, useValue: { origin: APP, assign } },
+        { provide: BROWSER_FETCH, useValue: fetch },
       ],
     });
     auth = TestBed.inject(AuthService);
@@ -229,6 +233,32 @@ describe('AuthService', () => {
 
     expect(auth.takeReturnAfterSignOut()).toBe('/setup/sign-in');
     expect(auth.takeReturnAfterSignOut()).toBeNull();
+  });
+
+  it("signs out in the background, with the browser's cookies, and stays on the page", async () => {
+    await signInAndReturn();
+    assign.mockClear();
+
+    await auth.signOutInPlace();
+
+    const [url, init] = fetch.mock.calls[0];
+    const logout = new URL(url as string);
+    expect(`${logout.origin}${logout.pathname}`).toBe(`${API}/connect/logout`);
+    expect(logout.searchParams.get('id_token_hint')).toBe('id-1');
+    expect(init).toEqual(expect.objectContaining({ credentials: 'include', mode: 'no-cors' }));
+    expect(assign).not.toHaveBeenCalled();
+    expect(auth.signedIn()).toBe(false);
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('forgets the tokens when the background sign-out fails', async () => {
+    await signInAndReturn();
+    fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await auth.signOutInPlace();
+
+    expect(auth.signedIn()).toBe(false);
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
   });
 
   it('goes to the sign-in page when there is no ID token to sign out with', async () => {

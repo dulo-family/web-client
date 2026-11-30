@@ -26,16 +26,9 @@
         {{ 'setup.signIn.another' | transloco }}
       </button>
     </div>
-  } @else if (providers.isLoading()) {
-    <p class="muted" role="status">{{ 'signIn.loading' | transloco }}</p>
-  } @else if (providersError(); as error) {
-    <p class="error-text" role="alert">{{ error }}</p>
-    <button duloButton variant="secondary" type="button" (click)="providers.reload()">
-      {{ 'signIn.retry' | transloco }}
-    </button>
   } @else {
     <div class="choices">
-      @for (provider of providers.value() ?? []; track provider.id; let first = $first) {
+      @for (provider of providers(); track provider.id; let first = $first) {
         <button
           duloButton
           size="large"

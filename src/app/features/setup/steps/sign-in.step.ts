@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { API_BASE_URL, IdentityProvider, Me, apiUrl } from '../../../core/api/api';
+import { API_BASE_URL, IdentityProvider, apiUrl } from '../../../core/api/api';
 import { ProblemMessages } from '../../../core/api/problem-messages';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Button } from '../../../ui/button/button';
 import { action } from '../../../ui/action/action';
 import { Loading } from '../../../ui/loading/loading';
+import { injectSetupAccount } from '../setup-account';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
 import { SetupStore } from '../setup.store';
@@ -32,13 +33,7 @@ export class SignInStep {
   protected readonly providers = httpResource<IdentityProvider[]>(() =>
     this.auth.signedIn() ? undefined : apiUrl(this.base, '/identity-providers'),
   );
-  protected readonly me = httpResource<Me>(() =>
-    this.auth.signedIn() ? apiUrl(this.base, '/me') : undefined,
-  );
-  protected readonly name = computed(() => {
-    const me = this.me.hasValue() ? this.me.value() : null;
-    return me ? (me.displayName ?? me.email ?? me.id) : null;
-  });
+  protected readonly account = injectSetupAccount();
   protected readonly providersError = computed(() => {
     const error = this.providers.error();
     return error ? this.problems.message(error) : null;

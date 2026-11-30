@@ -136,7 +136,9 @@ public/i18n/ translations (en, bg)
   in `setup.store.ts`), each wrapped in `<dulo-setup-step>` (form, Enter continues, focus on the
   `[data-autofocus]` field, Back/Continue, errors sent back by later steps). `SetupStore` holds
   the state in signals, mirrored to sessionStorage (`dulo.setup`) so it survives the sign-in
-  redirects; `setupStepGuard` only opens a step when every earlier step is valid.
+  redirects; `setupStepGuard` only opens a step when every earlier step is valid. The account
+  (`injectSetupAccount()`) is read from `/me` once and kept in the store, which only uses it while
+  its id is the current sign-in's (`AuthService.userId`, the access token's `sub`).
   On request, the review step shows the server's configuration (`GET /setup/config`) merged
   with the wizard's values (`merged-configuration.ts`; the `yaml` library loads only then).
   Each value's comment is read as a source chain (`default → file x → environment variable Y`,

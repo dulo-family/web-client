@@ -28,7 +28,7 @@ describe('ReviewStep', () => {
         provideI18nTesting(),
         provideRouter([]),
         { provide: API_BASE_URL, useValue: 'http://api.test' },
-        { provide: AuthService, useValue: { signedIn: signal(true) } },
+        { provide: AuthService, useValue: { signedIn: signal(true), userId: signal('u1') } },
       ],
     });
     store = TestBed.inject(SetupStore);
@@ -63,6 +63,26 @@ describe('ReviewStep', () => {
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     return element;
   }
+
+  it('shows the account the earlier steps remembered, without asking the server', async () => {
+    store.rememberAccount({
+      id: 'u1',
+      displayName: 'Ada',
+      email: 'ada@example.org',
+      status: 'active',
+      root: true,
+      roles: [],
+      permissions: [],
+    });
+    const fixture = TestBed.createComponent(ReviewStep);
+    TestBed.tick();
+    await fixture.whenStable();
+    const account = (fixture.nativeElement as HTMLElement).querySelector('.summary dd')!;
+
+    http.expectNone(`${API}/me`);
+    expect(account.classList).not.toContain('is-loading');
+    expect(account.textContent).toContain('Ada');
+  });
 
   it('shows the account blurred until the server says who it is', async () => {
     const fixture = TestBed.createComponent(ReviewStep);

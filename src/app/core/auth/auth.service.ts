@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../api/api';
 import { BROWSER_LOCATION } from '../browser/location';
+import { jwtSubject } from './jwt';
 import { codeChallenge, randomToken } from './pkce';
 
 /** The web client's registration at Dulo's authorization server. */
@@ -58,6 +59,14 @@ export class AuthService {
   private refreshing: Promise<string | null> | null = null;
 
   readonly signedIn = computed(() => this.session() !== null);
+  /**
+   * The signed-in user's Dulo id: the subject of the access token. Only for telling whose data
+   * something is (e.g. a remembered account); the server decides what the user may do.
+   */
+  readonly userId = computed(() => {
+    const token = this.session()?.accessToken;
+    return token ? jwtSubject(token) : null;
+  });
 
   /** Leaves the app for the authorization server, which sends the user to the provider. */
   async signIn(providerId: string, returnTo = '/'): Promise<void> {

@@ -8,11 +8,11 @@
 
   @if (auth.signedIn()) {
     <div class="card">
-      @if (me.isLoading() || name()) {
-        <p [duloLoading]="me.isLoading()">
+      @if (account.loading() || account.name()) {
+        <p [duloLoading]="account.loading()">
           {{
             'setup.signIn.signedInAs'
-              | transloco: { name: name() ?? ('placeholder.name' | transloco) }
+              | transloco: { name: account.name() ?? ('placeholder.name' | transloco) }
           }}
         </p>
       }

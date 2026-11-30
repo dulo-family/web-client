@@ -6,10 +6,20 @@ import { SETUP_STORAGE_KEY, SetupStore } from './setup.store';
 
 describe('SetupStore', () => {
   const signedIn = signal(false);
+  const userId = signal<string | null>(null);
+  const ME = {
+    id: 'u1',
+    displayName: 'Ada',
+    email: 'ada@example.org',
+    status: 'active' as const,
+    root: false,
+    roles: [],
+    permissions: [],
+  };
 
   function create(): SetupStore {
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useValue: { signedIn } }],
+      providers: [{ provide: AuthService, useValue: { signedIn, userId } }],
     });
     return TestBed.inject(SetupStore);
   }
@@ -17,6 +27,35 @@ describe('SetupStore', () => {
   beforeEach(() => {
     sessionStorage.clear();
     signedIn.set(false);
+    userId.set(null);
+  });
+
+  it("remembers the account across a full-page load, only for that user's sign-in", () => {
+    userId.set('u1');
+    const store = create();
+    store.acceptToken('secret', DEFAULTS);
+    store.rememberAccount(ME);
+    TestBed.tick();
+    expect(store.account()).toEqual({ id: 'u1', displayName: 'Ada', email: 'ada@example.org' });
+
+    TestBed.resetTestingModule();
+    const reloaded = create();
+    expect(reloaded.account()?.displayName).toBe('Ada');
+
+    userId.set('u2');
+    expect(reloaded.account()).toBeNull();
+    userId.set(null);
+    expect(reloaded.account()).toBeNull();
+  });
+
+  it('forgets the account when cleared', () => {
+    userId.set('u1');
+    const store = create();
+    store.rememberAccount(ME);
+
+    store.clear();
+
+    expect(store.account()).toBeNull();
   });
 
   it('opens a step only when every step before it is valid', () => {

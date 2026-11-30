@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Me } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { SetupDefaults } from './setup-api';
 
@@ -19,6 +20,9 @@ export const SETUP_STORAGE_KEY = 'dulo.setup';
 export const NAME_MAX_LENGTH = 200;
 export const DESCRIPTION_MAX_LENGTH = 2000;
 
+/** Who is setting up: shown on the account and review steps, and in the configuration preview. */
+export type SetupAccount = Pick<Me, 'id' | 'displayName' | 'email'>;
+
 interface PersistedSetup {
   readonly token: string;
   readonly defaults: SetupDefaults | null;
@@ -26,6 +30,7 @@ interface PersistedSetup {
   readonly description: string;
   readonly features: Record<string, boolean>;
   readonly furthest: number;
+  readonly account: SetupAccount | null;
 }
 
 /** A message a later step sends back to the step it belongs to. */
@@ -53,6 +58,13 @@ export class SetupStore {
   readonly stepError = signal<StepError | null>(null);
   /** The tree's name once the setup is done; not stored. */
   readonly finishedTreeName = signal<string | null>(null);
+  /** The account as last read from `/me`, whoever is signed in now. */
+  private readonly savedAccount = signal<SetupAccount | null>(null);
+  /** The signed-in account, if it's known: only while the saved one is the current sign-in's. */
+  readonly account = computed(() => {
+    const account = this.savedAccount();
+    return account && account.id === this.auth.userId() ? account : null;
+  });
 
   readonly validity = computed<Record<SetupStepId, boolean>>(() => {
     const name = this.name().trim().length;
@@ -120,6 +132,11 @@ export class SetupStore {
     this.defaults.set(null);
   }
 
+  /** Keeps the account from `/me`, so later steps and reloads don't have to ask again. */
+  rememberAccount(me: Me): void {
+    this.savedAccount.set({ id: me.id, displayName: me.displayName, email: me.email });
+  }
+
   setFeature(key: string, enabled: boolean): void {
     this.features.update((features) => ({ ...features, [key]: enabled }));
   }
@@ -137,6 +154,7 @@ export class SetupStore {
     this.description.set('');
     this.features.set({});
     this.furthest.set(0);
+    this.savedAccount.set(null);
     this.stepError.set(null);
     try {
       this.storage?.removeItem(SETUP_STORAGE_KEY);
@@ -153,6 +171,7 @@ export class SetupStore {
       description: this.description(),
       features: this.features(),
       furthest: this.furthest(),
+      account: this.savedAccount(),
     };
     if (!state.token && state.furthest === 0) {
       return;
@@ -181,5 +200,6 @@ export class SetupStore {
     this.description.set(state.description ?? '');
     this.features.set(state.features ?? {});
     this.furthest.set(Math.min(Math.max(state.furthest ?? 0, 0), SETUP_STEPS.length - 1));
+    this.savedAccount.set(state.account ?? null);
   }
 }

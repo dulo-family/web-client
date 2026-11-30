@@ -1,4 +1,3 @@
-import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,7 +8,6 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { API_BASE_URL, Me, apiUrl } from '../../../core/api/api';
 import { problemCode, toProblem } from '../../../core/api/problem';
 import { ProblemMessages } from '../../../core/api/problem-messages';
 import { SetupStatus } from '../../../core/setup/setup-status';
@@ -17,6 +15,8 @@ import { Button } from '../../../ui/button/button';
 import { Segment, mergeConfiguration } from '../merged-configuration';
 import { SetupApi } from '../setup-api';
 import { action } from '../../../ui/action/action';
+import { Loading } from '../../../ui/loading/loading';
+import { injectSetupAccount } from '../setup-account';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
 import { SetupStore } from '../setup.store';
@@ -27,14 +27,13 @@ import { SetupStore } from '../setup.store';
  */
 @Component({
   selector: 'dulo-review-step',
-  imports: [Button, RouterLink, SetupStep, TranslocoPipe],
+  imports: [Button, Loading, RouterLink, SetupStep, TranslocoPipe],
   templateUrl: './review.step.html',
   styleUrl: './steps.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewStep {
   private readonly api = inject(SetupApi);
-  private readonly base = inject(API_BASE_URL);
   private readonly router = inject(Router);
   private readonly navigator = inject(SetupNavigator);
   private readonly problems = inject(ProblemMessages);
@@ -42,11 +41,7 @@ export class ReviewStep {
   private readonly status = inject(SetupStatus);
   protected readonly store = inject(SetupStore);
 
-  protected readonly me = httpResource<Me>(() => apiUrl(this.base, '/me'));
-  protected readonly account = computed(() => {
-    const me = this.me.hasValue() ? this.me.value() : null;
-    return me ? (me.displayName ?? me.email ?? me.id) : null;
-  });
+  protected readonly account = injectSetupAccount();
   protected readonly enabledFeatures = computed(() => this.store.enabledFeatures());
   protected readonly registrationMode = computed(() => this.store.defaults()?.registrationMode);
 
@@ -74,7 +69,7 @@ export class ReviewStep {
       return mergeConfiguration(yaml, configuration, {
         treeName: this.store.name().trim(),
         description: this.store.description().trim() || null,
-        account: this.me.hasValue() ? this.me.value() : null,
+        account: this.account.account(),
         features: defaults?.features ?? [],
         enabled: this.store.features(),
         roles: defaults?.roles ?? [],

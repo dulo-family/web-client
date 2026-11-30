@@ -8,8 +8,13 @@
 
   @if (auth.signedIn()) {
     <div class="card">
-      @if (name(); as name) {
-        <p>{{ 'setup.signIn.signedInAs' | transloco: { name } }}</p>
+      @if (account.loading() || account.name()) {
+        <p [duloLoading]="account.loading()">
+          {{
+            'setup.signIn.signedInAs'
+              | transloco: { name: account.name() ?? ('placeholder.name' | transloco) }
+          }}
+        </p>
       }
       <button
         duloButton

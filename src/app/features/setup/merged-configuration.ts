@@ -1,5 +1,6 @@
 import type { Node, Pair, Scalar, YAMLMap } from 'yaml';
-import { Me, Schemas } from '../../core/api/api';
+import { Schemas } from '../../core/api/api';
+import type { SetupAccount } from './setup.store';
 
 type Yaml = typeof import('yaml');
 
@@ -7,7 +8,7 @@ type Yaml = typeof import('yaml');
 export interface SetupValues {
   readonly treeName: string;
   readonly description: string | null;
-  readonly account: Me | null;
+  readonly account: SetupAccount | null;
   /** The switchable features from the defaults, in their order. */
   readonly features: readonly Schemas['FeatureResponse'][];
   /** The wizard's choice for each feature key. */
@@ -139,7 +140,7 @@ function toSegments(text: string, chains: readonly Source[][]): Segment[] {
   return segments.filter((segment) => segment.kind !== 'text' || segment.text.length > 0);
 }
 
-function rootUser(account: Me | null): Record<string, string> {
+function rootUser(account: SetupAccount | null): Record<string, string> {
   if (!account) {
     return {};
   }

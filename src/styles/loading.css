@@ -1,0 +1,31 @@
+/*
+ * Content marked with the duloLoading directive: blurred while its data loads, with a wave of
+ * full strength sweeping left to right over it, then it clears. The wave is a mask over the
+ * content's own colors, so it works the same in both themes. With reduced motion the global reset
+ * in base.css stops the wave and only the blur stays.
+ */
+.loadable {
+  transition:
+    filter var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out);
+}
+
+.loadable.is-loading {
+  filter: blur(var(--blur-loading));
+  opacity: 0.85;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.3) 35%, rgb(0 0 0) 50%, rgb(0 0 0 / 0.3) 65%);
+  mask-size: 300% 100%;
+  animation: loading-wave var(--duration-wave) linear infinite;
+}
+
+/* With the mask three times as wide, 100% → 0% carries the band from left of the box to right of it. */
+@keyframes loading-wave {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}

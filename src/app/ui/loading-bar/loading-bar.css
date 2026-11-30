@@ -1,0 +1,34 @@
+/*
+ * A line from the left edge, as wide as --progress (0 to 1) of the window. It grows to the right
+ * only; its left end never moves. LoadingBar switches the classes:
+ * - idle (and waiting): invisible, back at 0 at once;
+ * - running: fades in and heads for 90% in one long transition that keeps slowing down;
+ * - finishing: glides from wherever it is to the full width.
+ * With reduced motion the global reset in base.css makes the changes instant.
+ */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  height: 3px;
+  background: var(--color-accent-strong);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+
+.bar.running {
+  opacity: 1;
+  transition:
+    transform var(--duration-loading) var(--ease-loading),
+    opacity var(--duration-normal) var(--ease-out);
+}
+
+.bar.finishing {
+  opacity: 1;
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-normal) var(--ease-out);
+}

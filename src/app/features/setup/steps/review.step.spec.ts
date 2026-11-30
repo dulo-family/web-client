@@ -28,7 +28,7 @@ describe('ReviewStep', () => {
         provideI18nTesting(),
         provideRouter([]),
         { provide: API_BASE_URL, useValue: 'http://api.test' },
-        { provide: AuthService, useValue: { signedIn: signal(true) } },
+        { provide: AuthService, useValue: { signedIn: signal(true), userId: signal('u1') } },
       ],
     });
     store = TestBed.inject(SetupStore);
@@ -63,6 +63,43 @@ describe('ReviewStep', () => {
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     return element;
   }
+
+  it('shows the account the earlier steps remembered, without asking the server', async () => {
+    store.rememberAccount({
+      id: 'u1',
+      displayName: 'Ada',
+      email: 'ada@example.org',
+      status: 'active',
+      root: true,
+      roles: [],
+      permissions: [],
+    });
+    const fixture = TestBed.createComponent(ReviewStep);
+    TestBed.tick();
+    await fixture.whenStable();
+    const account = (fixture.nativeElement as HTMLElement).querySelector('.summary dd')!;
+
+    http.expectNone(`${API}/me`);
+    expect(account.classList).not.toContain('is-loading');
+    expect(account.textContent).toContain('Ada');
+  });
+
+  it('shows the account blurred until the server says who it is', async () => {
+    const fixture = TestBed.createComponent(ReviewStep);
+    TestBed.tick();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const account = element.querySelector('.summary dd')!;
+    expect(account.classList).toContain('is-loading');
+    expect(account.getAttribute('aria-busy')).toBe('true');
+    expect(account.textContent).toContain('Your Name');
+
+    http.expectOne(`${API}/me`).flush({ id: 'u1', displayName: 'Ada', email: 'ada@example.org' });
+    await fixture.whenStable();
+
+    expect(account.classList).not.toContain('is-loading');
+    expect(account.textContent).toContain('Ada');
+  });
 
   it('sends the setup once, with both tokens, and shows the done page', async () => {
     const element = await finish();

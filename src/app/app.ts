@@ -3,11 +3,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
 import { filter, map, take } from 'rxjs';
 import { LanguageMenu } from './ui/language-menu/language-menu';
+import { LoadingBar } from './ui/loading-bar/loading-bar';
 import { ThemeToggle } from './ui/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'dulo-root',
-  imports: [RouterOutlet, LanguageMenu, ThemeToggle],
+  imports: [RouterOutlet, LanguageMenu, LoadingBar, ThemeToggle],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

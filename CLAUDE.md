@@ -142,6 +142,18 @@ public/i18n/ translations (en, bg)
   Each value's comment is read as a source chain (`default → file x → environment variable Y`,
   `→` or `->`); all but the last source render struck through, and values the wizard sets end
   in `this setup`.
+- Loading states. The loading bar, `<dulo-loading-bar>` (in `app.html`), is for page changes
+  only: a progress line from the left edge while `LoadingIndicator` (`src/app/core/loading`)
+  counts a navigation from `NavigationStart` to its end, cancel, error or skip
+  (`provideLoadingIndicator()`); requests made by guards and resolvers fall inside that time. It
+  appears after `--duration-fast`, so quick changes never show it, grows towards 90% in one long
+  CSS transition (`--duration-loading`, `--ease-loading`), fills the width when done and fades
+  out; its left end never moves. `hide()` keeps it out of sight while something covers the page:
+  the setup intro does, and so does `provideLoadingIndicator()` until the first page has opened.
+  Data a page loads after it has opened (e.g. `/me` for a name) doesn't touch the bar: mark the
+  element with the `duloLoading` directive (`src/app/ui/loading`), which blurs it, runs a wave
+  over it (`--duration-wave`) and sets `aria-busy` while loading; put placeholder text in it meanwhile (`placeholder.*` keys) so the
+  blur has a shape. Submissions use `action()` and its busy button instead.
 - Buttons and forms that do something (submit, sign in or out) run it through `action()`
   (`src/app/ui/action/action.ts`) and disable the button with its `busy()`: a second click or
   Enter is ignored until it has finished. `leavesPage: true` keeps it busy after a redirect, until

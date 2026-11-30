@@ -15,7 +15,9 @@
   <dl class="summary">
     <div class="row">
       <dt>{{ 'setup.steps.sign-in' | transloco }}</dt>
-      <dd>{{ account() ?? '…' }}</dd>
+      <dd [duloLoading]="me.isLoading()">
+        {{ account() ?? (me.isLoading() ? ('placeholder.name' | transloco) : '…') }}
+      </dd>
       <a class="edit" routerLink="/setup/sign-in">
         {{ 'setup.review.edit' | transloco }}
         <span class="visually-hidden">{{ 'setup.steps.sign-in' | transloco }}</span>

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { LoadingIndicator } from '../../core/loading/loading-indicator';
 import { SETUP_INTRO_MS, SetupIntro } from './setup-intro';
 
 describe('SetupIntro', () => {
@@ -34,6 +35,23 @@ describe('SetupIntro', () => {
     const host = create();
 
     expect(host.querySelector('.intro dulo-logo')).not.toBeNull();
+  });
+
+  it('keeps the loading bar out of sight while it plays', () => {
+    const host = create();
+    const indicator = TestBed.inject(LoadingIndicator);
+    expect(indicator.hidden()).toBe(true);
+
+    host.querySelector('.intro')!.dispatchEvent(new Event('animationend'));
+
+    expect(indicator.hidden()).toBe(false);
+  });
+
+  it("doesn't hide the loading bar when it doesn't play", () => {
+    navigated = true;
+    create();
+
+    expect(TestBed.inject(LoadingIndicator).hidden()).toBe(false);
   });
 
   it('plays again on the next page load', () => {

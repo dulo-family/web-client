@@ -6,6 +6,7 @@ import { ProblemMessages } from '../../../core/api/problem-messages';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Button } from '../../../ui/button/button';
 import { action } from '../../../ui/action/action';
+import { Loading } from '../../../ui/loading/loading';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
 import { SetupStore } from '../setup.store';
@@ -15,7 +16,7 @@ const RETURN_TO = '/setup/sign-in';
 /** Signs in the person doing the setup, who becomes root. */
 @Component({
   selector: 'dulo-sign-in-step',
-  imports: [Button, SetupStep, TranslocoPipe],
+  imports: [Button, Loading, SetupStep, TranslocoPipe],
   templateUrl: './sign-in.step.html',
   styleUrl: './steps.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

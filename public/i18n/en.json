@@ -189,5 +189,8 @@
     "create": "add",
     "edit": "edit",
     "delete": "delete"
+  },
+  "placeholder": {
+    "name": "Your Name"
   }
 }

@@ -61,6 +61,8 @@
   --border-width: 1px;
   --focus-ring: 2px solid var(--color-focus);
   --focus-offset: 2px;
+  /* Content whose data is still loading (duloLoading) */
+  --blur-loading: 5px;
 
   /* Motion */
   --duration-fast: 150ms;
@@ -68,6 +70,11 @@
   --duration-slow: 400ms;
   /* The setup intro, start to end; SETUP_INTRO_MS in setup-intro.ts matches it. */
   --duration-intro: 2200ms;
+  /* The loading bar's way to 90% while waiting: quick at first, then slower and slower. */
+  --duration-loading: 10s;
+  --ease-loading: cubic-bezier(0.1, 0.7, 0.2, 1);
+  /* One pass of the wave over content that is still loading (duloLoading). */
+  --duration-wave: 1600ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 

@@ -17,6 +17,7 @@ import { Button } from '../../../ui/button/button';
 import { Segment, mergeConfiguration } from '../merged-configuration';
 import { SetupApi } from '../setup-api';
 import { action } from '../../../ui/action/action';
+import { Loading } from '../../../ui/loading/loading';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
 import { SetupStore } from '../setup.store';
@@ -27,7 +28,7 @@ import { SetupStore } from '../setup.store';
  */
 @Component({
   selector: 'dulo-review-step',
-  imports: [Button, RouterLink, SetupStep, TranslocoPipe],
+  imports: [Button, Loading, RouterLink, SetupStep, TranslocoPipe],
   templateUrl: './review.step.html',
   styleUrl: './steps.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

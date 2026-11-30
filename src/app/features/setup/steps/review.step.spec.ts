@@ -64,6 +64,23 @@ describe('ReviewStep', () => {
     return element;
   }
 
+  it('shows the account blurred until the server says who it is', async () => {
+    const fixture = TestBed.createComponent(ReviewStep);
+    TestBed.tick();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const account = element.querySelector('.summary dd')!;
+    expect(account.classList).toContain('is-loading');
+    expect(account.getAttribute('aria-busy')).toBe('true');
+    expect(account.textContent).toContain('Your Name');
+
+    http.expectOne(`${API}/me`).flush({ id: 'u1', displayName: 'Ada', email: 'ada@example.org' });
+    await fixture.whenStable();
+
+    expect(account.classList).not.toContain('is-loading');
+    expect(account.textContent).toContain('Ada');
+  });
+
   it('sends the setup once, with both tokens, and shows the done page', async () => {
     const element = await finish();
     element.querySelector('form')!.dispatchEvent(new Event('submit'));

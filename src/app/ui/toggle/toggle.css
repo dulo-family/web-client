@@ -34,7 +34,7 @@
 }
 
 .switch[aria-checked='true'] {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   background: var(--color-accent);
 }
 

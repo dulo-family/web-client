@@ -49,7 +49,7 @@ select {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 :focus-visible {

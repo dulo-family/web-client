@@ -90,10 +90,17 @@ public/i18n/ translations (en, bg)
   `light-dark()`); don't hard-code colors, spacing or durations in components. The theme is
   `data-theme` on `<html>` (absent = system), set by `ThemeService` and, before Angular boots, by
   the inline script in `src/index.html`; both use the storage key `dulo.theme`.
-- The splash in `src/index.html` is removed by `SplashService` after the first navigation settles,
-  so guards that decide the start route keep it up. Critical-CSS inlining is off: the global
-  stylesheet is small and render-blocking, so the splash and the stored theme paint correctly
-  from the first frame.
+- There is no splash on page load: until the first route renders, the page shows the theme's
+  background (critical-CSS inlining is off: the global stylesheet is small and render-blocking,
+  so the stored theme paints from the first frame). Only a new server shows one, `SetupIntro` in
+  `SetupPage`: the logo for a second, then blurring and fading away, whenever the setup is the
+  first page the app opens (a reload on any step, `Router.navigated` still false), but not after
+  the sign-in redirect (that load opens `/auth/callback` first). Never with reduced motion.
+- Brand: `<dulo-logo>` (`src/app/ui/logo`, the tile as in `public/favicon.svg`) and
+  `<dulo-wordmark>` (logo plus "Dulo", outlined from Golos Text 700, so no font loads; size both
+  with `font-size`). The tile's colors are `--color-brand` and `--color-brand-ink`, the same in
+  both themes. Honey as a fill is `--color-accent`, with `--color-on-accent` on it; for text,
+  links, borders and thin indicators use `--color-accent-strong`, which is AA on light.
 - Wrap every `localStorage`/`sessionStorage` access in try/catch; storage can be blocked.
 - Every user-facing text comes from `public/i18n/<lang>.json` through Transloco (`| transloco`
   pipe or `TranslocoService`). Keys are nested by area (`setup.token.title`,

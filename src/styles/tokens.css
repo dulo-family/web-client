@@ -1,23 +1,31 @@
 /*
  * Design tokens. Colors use light-dark(), so they follow color-scheme:
  * no data-theme attribute on <html> follows the system, data-theme="light" or "dark" forces one.
- * The palette is a first draft; the detailed visual design comes later.
+ * The accent is Dulo's Honey, the logo's color. As a fill it is the same in both themes, with
+ * dark ink on it; pale on a light background, it needs --color-accent-strong for text, links,
+ * borders and thin indicators (WCAG AA there, at least 4.7:1 on light).
+ * The neutrals are warm, with a hint of Honey.
  */
 :root {
   color-scheme: light dark;
 
+  /* Brand: the logo's Honey tile and its ink, the same in both themes */
+  --color-brand: #f5b82e;
+  --color-brand-ink: #2b1d00;
+
   /* Colors */
-  --color-bg: light-dark(#fbfaf7, #131715);
-  --color-surface: light-dark(#ffffff, #1c211e);
-  --color-surface-raised: light-dark(#f2f1ec, #252b28);
-  --color-text: light-dark(#1d2320, #e7ebe8);
-  --color-text-muted: light-dark(#59625d, #a2aca6);
-  --color-border: light-dark(#d6d9d3, #353c38);
-  --color-accent: light-dark(#2e6a4e, #7cc4a0);
-  --color-accent-hover: light-dark(#245640, #95d3b3);
-  --color-on-accent: light-dark(#ffffff, #0e1a14);
+  --color-bg: light-dark(#fbf9f4, #16140f);
+  --color-surface: light-dark(#ffffff, #1f1c16);
+  --color-surface-raised: light-dark(#f3f0e8, #29251e);
+  --color-text: light-dark(#221e18, #ece8e1);
+  --color-text-muted: light-dark(#5f584c, #aca596);
+  --color-border: light-dark(#dcd6cb, #3a352c);
+  --color-accent: var(--color-brand);
+  --color-accent-hover: light-dark(#e3a51f, #f8c75a);
+  --color-on-accent: var(--color-brand-ink);
+  --color-accent-strong: light-dark(#965f00, #f5b82e);
   --color-danger: light-dark(#b3261e, #f2b8b5);
-  --color-focus: light-dark(#2e6a4e, #7cc4a0);
+  --color-focus: light-dark(#965f00, #f5b82e);
 
   /* Type */
   --font-sans:
@@ -58,6 +66,8 @@
   --duration-fast: 150ms;
   --duration-normal: 250ms;
   --duration-slow: 400ms;
+  /* The setup intro, start to end; SETUP_INTRO_MS in setup-intro.ts matches it. */
+  --duration-intro: 2200ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 

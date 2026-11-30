@@ -1,0 +1,44 @@
+/*
+ * 2.2 s in all (--duration-intro): the logo is there from the start and stays for 1 s, then blurs
+ * and fades away (1-2 s) while the background clears to show the setup (1.4-2.2 s). Nothing grows,
+ * shrinks or glows.
+ */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  pointer-events: none;
+  animation: intro-clear var(--duration-intro) linear both;
+}
+
+.logo {
+  width: clamp(6rem, 12vw + 3rem, 9rem);
+  animation: intro-logo var(--duration-intro) both;
+}
+
+@keyframes intro-logo {
+  0%,
+  45.45% {
+    opacity: 1;
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+  }
+  90.9%,
+  100% {
+    opacity: 0;
+    filter: blur(24px);
+  }
+}
+
+@keyframes intro-clear {
+  0%,
+  63.6% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

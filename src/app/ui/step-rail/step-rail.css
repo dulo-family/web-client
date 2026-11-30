@@ -40,8 +40,8 @@ button.entry:hover {
 }
 
 .done .marker {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
   font-weight: var(--weight-bold);
 }
 
@@ -56,7 +56,7 @@ button.entry:hover {
 }
 
 .current .marker {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

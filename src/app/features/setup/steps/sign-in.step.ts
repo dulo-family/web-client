@@ -43,9 +43,8 @@ export class SignInStep {
     (provider: IdentityProvider) => this.auth.signIn(provider.id, RETURN_TO),
     { leavesPage: true },
   );
-  protected readonly useAnotherAccount = action(() => this.auth.signOut(RETURN_TO), {
-    leavesPage: true,
-  });
+  /** Stays on this step: the sign-in options show again once signed out. */
+  protected readonly useAnotherAccount = action(() => this.auth.signOutInPlace());
   protected readonly next = action(async () => {
     if (this.auth.signedIn()) {
       await this.navigator.next('sign-in');

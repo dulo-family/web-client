@@ -3,6 +3,7 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../api/api';
+import { BROWSER_FETCH } from '../browser/fetch';
 import { BROWSER_LOCATION } from '../browser/location';
 import { jwtSubject } from './jwt';
 import { codeChallenge, randomToken } from './pkce';
@@ -52,6 +53,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
   private readonly location = inject(BROWSER_LOCATION);
+  private readonly fetch = inject(BROWSER_FETCH);
   private readonly router = inject(Router);
   private readonly window = inject(DOCUMENT).defaultView;
 
@@ -161,6 +163,31 @@ export class AuthService {
     } else {
       await this.router.navigateByUrl(SIGN_IN_PATH);
     }
+  }
+
+  /**
+   * Signs out without leaving the page, for pages that offer their own sign-in (the setup's
+   * account step): ends the server's session in the background, then forgets the tokens. A
+   * redirect would always land on the sign-in page first, the only place the server returns to
+   * after a sign-out. The request goes with the browser's cookies, so the server ends that
+   * browser's session too; its answer, a redirect, doesn't matter. Offline, the tokens are
+   * forgotten anyway: without them the browser can't use that sign-in any more.
+   */
+  async signOutInPlace(): Promise<void> {
+    const idToken = this.session()?.idToken;
+    if (idToken) {
+      const params = new URLSearchParams({ id_token_hint: idToken });
+      try {
+        await this.fetch(`${this.base}/connect/logout?${params}`, {
+          credentials: 'include',
+          mode: 'no-cors',
+          cache: 'no-store',
+        });
+      } catch {
+        // Offline: see above.
+      }
+    }
+    this.clear();
   }
 
   /** The return address a sign-out left for the next sign-in, once. */

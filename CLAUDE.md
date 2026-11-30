@@ -125,7 +125,10 @@ public/i18n/ translations (en, bg)
 - Auth (`src/app/core/auth`): `AuthService.signIn(providerId, returnTo)` always sends `idp=`;
   `authInterceptor` adds the token to `${API_BASE_URL}/api/` calls only, refreshes before expiry
   and once after a 401. Refresh tokens live in localStorage (`dulo.auth.refreshToken`), access
-  and ID tokens in memory. Tests replace full-page navigation through `BROWSER_LOCATION`.
+  and ID tokens in memory. `signOut()` leaves for the server's end-session endpoint, which always
+  returns to `/sign-in` (the only post-logout redirect URI it accepts). Pages with their own
+  sign-in (the setup's account step) use `signOutInPlace()` instead: it calls that endpoint with
+  `fetch` (`BROWSER_FETCH`, with the browser's cookies) and stays on the page. Tests replace full-page navigation through `BROWSER_LOCATION`.
 - Routing (`app.routes.ts`): the app's own pages are children of the `''` route, whose
   `canActivateChild` leads to the setup while it's pending (`setupCompletedGuard`) and to
   `/sign-in?returnTo=…` without a session (`signedInGuard`); add new pages there. `/setup` has

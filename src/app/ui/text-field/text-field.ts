@@ -33,6 +33,8 @@ export class TextField {
   readonly monospace = input(false);
   readonly autocomplete = input('off');
   readonly spellcheck = input(true);
+  /** Shows the value without letting it be changed (still focusable and selectable). */
+  readonly readonly = input(false);
 
   protected readonly id = `dulo-text-field-${nextId++}`;
   protected readonly describedBy = computed(

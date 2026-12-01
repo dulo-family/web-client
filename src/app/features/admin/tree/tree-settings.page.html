@@ -1,0 +1,78 @@
+<dulo-page [title]="'shell.nav.tree' | transloco">
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'admin.tree.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    @if (current() && !editable()) {
+      <p class="note">{{ 'admin.tree.readOnly' | transloco }}</p>
+    }
+
+    <form
+      class="form"
+      novalidate
+      [duloLoading]="loading()"
+      [attr.inert]="loading() ? '' : null"
+      (submit)="submit($event)"
+    >
+      <dulo-text-field
+        [value]="current() ? name() : ('placeholder.treeName' | transloco)"
+        (valueChange)="name.set($event)"
+        [label]="'admin.tree.name' | transloco"
+        [error]="nameError()"
+        [maxLength]="nameMaxLength"
+        [readonly]="!editable()"
+      />
+      <dulo-text-field
+        [value]="current() ? description() : ('placeholder.treeDescription' | transloco)"
+        (valueChange)="description.set($event)"
+        [label]="'admin.tree.description' | transloco"
+        [multiline]="true"
+        [maxLength]="descriptionMaxLength"
+        [counter]="editable()"
+        [readonly]="!editable()"
+      />
+
+      <section class="features" aria-labelledby="tree-features">
+        <h2 id="tree-features">{{ 'admin.tree.features' | transloco }}</h2>
+        <p class="muted">{{ 'admin.tree.featuresIntro' | transloco }}</p>
+        <ul class="list">
+          @for (feature of features(); track feature.key) {
+            <li>
+              <dulo-toggle
+                [label]="feature.name | transloco"
+                [description]="feature.description | transloco"
+                [checked]="enabled()[feature.key] ?? false"
+                [disabled]="feature.locked || !editable()"
+                (checkedChange)="setFeature(feature.key, $event)"
+              />
+              @if (feature.locked) {
+                <p class="locked">{{ 'admin.tree.locked' | transloco }}</p>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (saveError(); as error) {
+        <dulo-problem-alert [error]="error" (reload)="reload()" />
+      }
+
+      @if (editable()) {
+        <div class="actions">
+          <button duloButton type="submit" [disabled]="save.busy() || !changed()">
+            {{ 'admin.tree.save' | transloco }}
+          </button>
+          <p class="saved" role="status">
+            @if (saved()) {
+              {{ 'admin.tree.saved' | transloco }}
+            }
+          </p>
+        </div>
+      }
+    </form>
+  }
+</dulo-page>

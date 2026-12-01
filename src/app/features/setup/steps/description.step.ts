@@ -4,7 +4,8 @@ import { TextField } from '../../../ui/text-field/text-field';
 import { action } from '../../../ui/action/action';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
-import { DESCRIPTION_MAX_LENGTH, SetupStore } from '../setup.store';
+import { TREE_DESCRIPTION_MAX_LENGTH } from '../../../core/api/api';
+import { SetupStore } from '../setup.store';
 
 @Component({
   selector: 'dulo-description-step',
@@ -32,5 +33,5 @@ export class DescriptionStep {
 
   protected readonly next = action(() => this.navigator.next('description'));
   protected readonly description = inject(SetupStore).description;
-  protected readonly maxLength = DESCRIPTION_MAX_LENGTH;
+  protected readonly maxLength = TREE_DESCRIPTION_MAX_LENGTH;
 }

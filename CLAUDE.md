@@ -152,6 +152,26 @@ public/i18n/ translations (en, bg)
   handles: the shell leaves with `signOut()`, the setup signs out in place and goes back to its
   sign-in step. The setup takes the account from its store (`menuAccount()`), never from `/me`;
   the "setup done" page, after the store is cleared, from `CurrentUser`.
+- Pages inside the shell put their content in `<dulo-page [title]>` (`src/app/ui/page`), which
+  has the title and the page margins. Administration pages are `features/admin/<page>`, loaded
+  from `admin.routes.ts`; one not built yet is an `AdminPlaceholderPage`. A page whose user may
+  view but not edit shows the same form read-only (`readonly` text fields, disabled switches, no
+  Save) with a note, rather than hiding it.
+- Changes to versioned records (tree, users, roles; later genealogy records) send
+  `ifMatch(record.version)` (`src/app/core/api/if-match.ts`) as headers: the body's `version` is
+  the ETag, so response headers aren't read. Show a failed save with
+  `<dulo-problem-alert [error] (reload)>` (`src/app/ui/problem-alert`): on 412
+  `concurrent-modification` it offers Reload, and the page then reads the record again and its
+  form starts over from it. Keep the form's values in `linkedSignal`s of the loaded record, so a
+  reload or the saved answer (`resource.set(saved)`) resets them.
+- Unsaved changes (`src/app/core/unsaved/unsaved-changes.ts`): a page with a form calls
+  `inject(UnsavedChanges).track(changed)` and its route gets
+  `unsavedChangesGuard` in `canDeactivate`. Leaving it inside the app then asks in a `ConfirmDialog`
+  (`src/app/ui/dialog`, CDK Dialog, focus on "Keep editing", hides the loading bar while open);
+  leaving the app (reload, closing the tab) gets the browser's own question (`beforeunload`).
+  Anything that leaves the app by itself asks with `confirmLeave()` first, as the shell's
+  sign-out does: `AuthService.signOut()` clears the session before it leaves, so the browser's
+  question would come too late.
 - Current user (`src/app/core/auth/current-user.ts`): `CurrentUser` asks `GET /me` once per
   sign-in (the answer belongs to `AuthService.userId`) and shares it: `me()`, `name()`,
   `loading()`, and `can(feature, access)` to show or hide what the user can't use (the server

@@ -12,6 +12,7 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 export type Schemas = components['schemas'];
 export type IdentityProvider = Schemas['IdentityProviderResponse'];
 export type Me = Schemas['MeResponse'];
+export type ServerInfo = Schemas['ServerResponse'];
 export type SetupStatus = Schemas['SetupStatusResponse'];
 export type Tree = Schemas['TreeResponse'];
 export type TreeChange = Schemas['TreeChangeRequest'];

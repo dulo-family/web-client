@@ -216,7 +216,8 @@
     "treeName": "The family tree",
     "treeDescription": "A few words about the tree, for the people in it.",
     "featureName": "A feature",
-    "featureDescription": "What the feature is for."
+    "featureDescription": "What the feature is for.",
+    "version": "0.0.0"
   },
   "problemAlert": {
     "reload": "Reload"
@@ -232,6 +233,16 @@
       "locked": "Set by the server configuration.",
       "save": "Save changes",
       "saved": "Changes saved.",
+      "retry": "Try again"
+    },
+    "about": {
+      "intro": "Dulo is a self-hosted family tree app. These are the versions of the components used in the current instance:",
+      "client": "Web client",
+      "server": "Server",
+      "source": "Source code",
+      "license": "License",
+      "licenseName": "GNU Affero General Public License, version 3 or later",
+      "read": "Read",
       "retry": "Try again"
     }
   },

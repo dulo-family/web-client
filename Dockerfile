@@ -12,6 +12,8 @@ ARG SERVER_VERSION=0.5.1
 
 # --- 1. Build the web client. It's the same on every architecture, so it builds natively.
 FROM --platform=$BUILDPLATFORM node:26-alpine AS client
+# The release's version (release.yml passes it); Administration → About shows it.
+ARG VERSION=dev
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
@@ -19,7 +21,7 @@ COPY angular.json tsconfig.json tsconfig.app.json ./
 COPY public public
 COPY src src
 COPY docker/security-headers.mjs docker/
-RUN npm run build \
+RUN npm run build -- --define "DULO_VERSION='${VERSION}'" \
  && node docker/security-headers.mjs dist/dulo-web/browser/index.html > dist/security-headers.conf
 
 # --- 2. Unpack the server JAR and build a Java runtime with only the modules it uses, for the

@@ -13,8 +13,15 @@ export interface Problem {
 export const PROBLEM_TYPE_PREFIX = 'urn:dulo:problem:';
 /** The request never got an answer: offline, server down or blocked by CORS. */
 export const NETWORK_PROBLEM = `${PROBLEM_TYPE_PREFIX}network`;
+/**
+ * A proxy answered for the server (502, 503 or 504 without a problem document): it isn't running,
+ * or is still starting, as for about 20 seconds after the image starts.
+ */
+export const UNAVAILABLE_PROBLEM = `${PROBLEM_TYPE_PREFIX}unavailable`;
 /** An answer that isn't a problem document. */
 export const UNKNOWN_PROBLEM = 'about:blank';
+
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
 /** Turns any error from HttpClient into a problem. */
 export function toProblem(error: unknown): Problem {
@@ -28,6 +35,9 @@ export function toProblem(error: unknown): Problem {
   if (isProblemBody(body)) {
     return { ...body, status: body.status ?? error.status };
   }
+  if (GATEWAY_STATUSES.has(error.status)) {
+    return { type: UNAVAILABLE_PROBLEM, status: error.status };
+  }
   return { type: UNKNOWN_PROBLEM, status: error.status, title: error.statusText || undefined };
 }
 
@@ -36,6 +46,12 @@ export function problemCode(problem: Problem): string | null {
   return problem.type.startsWith(PROBLEM_TYPE_PREFIX)
     ? problem.type.slice(PROBLEM_TYPE_PREFIX.length)
     : null;
+}
+
+/** Whether the server couldn't be asked at all (no answer, or a proxy answered for it). */
+export function isServerUnreachable(error: unknown): boolean {
+  const type = toProblem(error).type;
+  return type === NETWORK_PROBLEM || type === UNAVAILABLE_PROBLEM;
 }
 
 export function isProblem(error: unknown, code: string): boolean {

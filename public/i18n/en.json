@@ -42,7 +42,8 @@
     "failed": "Sign-in didn’t work. Please try again.",
     "loading": "Loading the sign-in options…",
     "noProviders": "This server has no sign-in options set up.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "retrying": "Trying to connect…"
   },
   "setup": {
     "steps": {
@@ -157,6 +158,7 @@
     "setup-required": "Dulo isn’t set up yet.",
     "tree-not-initialized": "The family tree hasn’t been created yet.",
     "unauthorized": "Please sign in again.",
+    "unavailable": "The Dulo server isn’t available right now. If it was just started, it’ll be ready in a moment.",
     "validation": "Some values are invalid."
   },
   "feature": {

@@ -7,13 +7,23 @@
     <p class="error" role="alert">{{ 'signIn.failed' | transloco }}</p>
   }
 
-  @if (providers.isLoading()) {
-    <p class="muted" role="status">{{ 'signIn.loading' | transloco }}</p>
-  } @else if (loadError(); as error) {
+  @if (loadError(); as error) {
     <p class="error" role="alert">{{ error }}</p>
-    <button duloButton variant="secondary" type="button" (click)="providers.reload()">
-      {{ 'signIn.retry' | transloco }}
-    </button>
+    @if (retrying()) {
+      <p class="muted" role="status">{{ 'signIn.retrying' | transloco }}</p>
+    } @else {
+      <button
+        duloButton
+        variant="secondary"
+        type="button"
+        [disabled]="providers.isLoading()"
+        (click)="providers.reload()"
+      >
+        {{ 'signIn.retry' | transloco }}
+      </button>
+    }
+  } @else if (providers.isLoading()) {
+    <p class="muted" role="status">{{ 'signIn.loading' | transloco }}</p>
   } @else {
     <div class="providers">
       @for (provider of providers.value() ?? []; track provider.id) {

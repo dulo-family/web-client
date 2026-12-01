@@ -1,0 +1,97 @@
+/* Small screens: a top bar with the menu button and the user menu; the navigation is a drawer. */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.rail {
+  display: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-left: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.narrow-only {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.menu-button:hover {
+  background: var(--color-surface-raised);
+}
+
+.menu-button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.brand {
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * Wide screens: the navigation is a rail on the left, as tall as the window; the top bar keeps
+ * only the user menu, over the page.
+ */
+@media (min-width: 48rem) {
+  .shell {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100dvh;
+    border-right: var(--border-width) solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .top-bar {
+    /* The bar's own padding, so the user menu sits where it does on sign-in and setup. */
+    position: static;
+    padding-left: var(--space-4);
+    border-bottom: 0;
+    background: none;
+  }
+
+  .narrow-only {
+    display: none;
+  }
+}

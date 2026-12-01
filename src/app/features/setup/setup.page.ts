@@ -4,17 +4,25 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService, translateObjectSignal } from '@jsverse/transloco';
 import { filter, map, startWith } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
+import { action } from '../../ui/action/action';
+import { AppBar } from '../../ui/app-bar/app-bar';
 import { RailStep, StepRail } from '../../ui/step-rail/step-rail';
+import { UserMenu } from '../../ui/user-menu/user-menu';
 import { Wordmark } from '../../ui/wordmark/wordmark';
+import { menuAccount } from './setup-account';
 import { SetupIntro } from './setup-intro';
 import { isSetupStep } from './setup.guards';
 import { SETUP_STEPS, SetupStepId, SetupStore } from './setup.store';
 import { SetupNavigator } from './setup-navigator';
 
-/** The wizard's shell: the step list (a progress bar on small screens) and the current step. */
+/**
+ * The wizard's shell: the step list (a progress bar on small screens) and the current step, with
+ * the user menu at the top right: theme and language, and once signed in the account.
+ */
 @Component({
   selector: 'dulo-setup-page',
-  imports: [RouterOutlet, SetupIntro, StepRail, TranslocoPipe, Wordmark],
+  imports: [AppBar, RouterOutlet, SetupIntro, StepRail, TranslocoPipe, UserMenu, Wordmark],
   templateUrl: './setup.page.html',
   styleUrl: './setup.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +33,7 @@ export class SetupPage {
   private readonly navigator = inject(SetupNavigator);
   private readonly transloco = inject(TranslocoService);
   private readonly announcer = inject(LiveAnnouncer);
+  private readonly auth = inject(AuthService);
   private readonly labels = translateObjectSignal('setup.steps');
 
   protected readonly total = SETUP_STEPS.length;
@@ -42,6 +51,18 @@ export class SetupPage {
     return current ? SETUP_STEPS.indexOf(current) : 0;
   });
   protected readonly currentLabel = computed(() => this.label(SETUP_STEPS[this.currentIndex()]));
+  /** The account from the store, so the menu never asks `/me` itself. */
+  protected readonly account = computed(() => menuAccount(this.store.account()));
+  /**
+   * Signs out without leaving the wizard, as "Use another account" does, and goes back to the
+   * sign-in step from the steps after it, which need an account.
+   */
+  protected readonly signOut = action(async () => {
+    await this.auth.signOutInPlace();
+    if (this.currentIndex() > SETUP_STEPS.indexOf('sign-in')) {
+      await this.navigator.goTo('sign-in');
+    }
+  });
   protected readonly steps = computed<RailStep[]>(() => {
     const current = this.currentIndex();
     const furthest = this.store.furthest();

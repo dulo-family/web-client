@@ -3,20 +3,37 @@ import {
   Component,
   ElementRef,
   afterNextRender,
+  computed,
   inject,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AuthService } from '../../core/auth/auth.service';
+import { CurrentUser } from '../../core/auth/current-user';
+import { action } from '../../ui/action/action';
+import { AppBar } from '../../ui/app-bar/app-bar';
 import { Button } from '../../ui/button/button';
+import { MenuAccount, UserMenu } from '../../ui/user-menu/user-menu';
 import { Wordmark } from '../../ui/wordmark/wordmark';
 import { SetupStore } from './setup.store';
 
-/** Shown once after the setup: the tree is ready. */
+/**
+ * Shown once after the setup: the tree is ready. The setup has cleared its store by now, so the
+ * account comes from the current user, as in the app.
+ */
 @Component({
   selector: 'dulo-setup-done-page',
-  imports: [Button, RouterLink, TranslocoPipe, Wordmark],
+  imports: [AppBar, Button, RouterLink, TranslocoPipe, UserMenu, Wordmark],
   template: `
+    <dulo-app-bar>
+      <dulo-user-menu
+        [account]="account()"
+        [loading]="user.loading()"
+        [busy]="signOut.busy()"
+        (signOut)="signOut()"
+      />
+    </dulo-app-bar>
     <main class="done">
       <dulo-wordmark class="brand" />
       <h1 #heading tabindex="-1">
@@ -61,9 +78,18 @@ import { SetupStore } from './setup.store';
 })
 export class SetupDonePage {
   protected readonly store = inject(SetupStore);
+  private readonly auth = inject(AuthService);
+  protected readonly user = inject(CurrentUser);
+  protected readonly account = computed<MenuAccount | null>(() =>
+    this.auth.userId() === null
+      ? null
+      : { name: this.user.name(), email: this.user.me()?.email ?? null },
+  );
+  protected readonly signOut = action(() => this.auth.signOut(), { leavesPage: true });
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   constructor() {
+    void this.user.load();
     afterNextRender(() => this.heading().nativeElement.focus());
   }
 }

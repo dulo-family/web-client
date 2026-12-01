@@ -1,0 +1,20 @@
+/*
+ * The navigation drawer on small screens (ShellPage): a CDK dialog panel along the left edge. It
+ * lives in the CDK overlay container, outside any component, so its styles are global.
+ */
+.dulo-drawer {
+  width: min(18rem, 85vw);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  animation: drawer-in var(--duration-normal) var(--ease-out);
+}
+
+.dulo-drawer-backdrop {
+  background: var(--color-scrim);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}

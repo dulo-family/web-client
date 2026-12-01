@@ -8,10 +8,6 @@
   text-align: center;
 }
 
-.brand {
-  font-size: var(--text-2xl);
-}
-
 h1 {
   font-size: var(--text-display);
   overflow-wrap: anywhere;
@@ -19,13 +15,6 @@ h1 {
 
 .description {
   white-space: pre-line;
-}
-
-.account {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
 }
 
 .muted {

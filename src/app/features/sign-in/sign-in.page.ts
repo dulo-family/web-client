@@ -8,12 +8,14 @@ import { AuthService } from '../../core/auth/auth.service';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { action } from '../../ui/action/action';
 import { Button } from '../../ui/button/button';
+import { AppBar } from '../../ui/app-bar/app-bar';
+import { UserMenu } from '../../ui/user-menu/user-menu';
 import { Wordmark } from '../../ui/wordmark/wordmark';
 
 /** One button per identity provider; each starts the sign-in with that provider. */
 @Component({
   selector: 'dulo-sign-in-page',
-  imports: [Button, TranslocoPipe, Wordmark],
+  imports: [AppBar, Button, TranslocoPipe, UserMenu, Wordmark],
   templateUrl: './sign-in.page.html',
   styleUrl: './sign-in.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,4 @@
-<main class="home">
-  <dulo-wordmark class="brand" />
-
+<div class="home">
   @if (treeValue(); as tree) {
     <h1>{{ tree.name }}</h1>
     @if (tree.description; as description) {
@@ -8,25 +6,10 @@
     }
   } @else if (treeError(); as error) {
     <p class="error" role="alert">{{ error }}</p>
-    <button duloButton variant="secondary" type="button" (click)="reload()">
+    <button duloButton variant="secondary" type="button" (click)="tree.reload()">
       {{ 'home.retry' | transloco }}
     </button>
   } @else {
     <p class="muted" role="status">{{ 'home.loading' | transloco }}</p>
   }
-
-  <footer class="account">
-    @if (name(); as name) {
-      <p class="muted">{{ 'home.signedInAs' | transloco: { name } }}</p>
-    }
-    <button
-      duloButton
-      variant="secondary"
-      type="button"
-      [disabled]="signOut.busy()"
-      (click)="signOut()"
-    >
-      {{ 'home.signOut' | transloco }}
-    </button>
-  </footer>
-</main>
+</div>

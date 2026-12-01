@@ -75,9 +75,10 @@ our own components; no Angular Material.
 
 ```
 src/app/
-  core/      api (generated types + typed services, problem+json), auth (PKCE), i18n, theme, setup
+  core/      api (generated types + typed services, problem+json), auth (PKCE, current user),
+             i18n, theme, setup, loading
   ui/        own reusable components on the CDK
-  features/  setup wizard, sign-in, home, ...
+  features/  shell, setup wizard, sign-in, home, admin, ...
 public/i18n/ translations (en, bg)
 ```
 
@@ -135,6 +136,27 @@ public/i18n/ translations (en, bg)
   `setupPendingGuard`, which leads home once the setup is done; `/sign-in` and `/auth/callback`
   are always open. `SetupStatus` (`src/app/core/setup`) asks `GET /setup/status` once per page
   load. The review step marks it completed, and the `setup-required` interceptor marks it pending.
+- Shell (`src/app/features/shell`): `ShellPage` is the `''` route's component, so every app page
+  renders inside it. Its navigation (`ShellNav`) is a side rail from `48rem` (`WIDE_SCREEN`), and
+  below that a drawer (a CDK dialog with the global `.dulo-drawer` styles in
+  `src/styles/drawer.css`) behind the top bar's menu button. Sections a user may not use are
+  hidden; the administration pages (`ADMIN_LINKS`, routes in `features/admin/admin.routes.ts`)
+  need `administration: view`.
+- Top bar and user menu: every page has `<dulo-app-bar>` at its top (the shell's holds the menu
+  button and wordmark on small screens in its `[start]` slot) with `<dulo-user-menu>`
+  (`src/app/ui/user-menu`) at its right, so theme and language are always in the same place, in
+  one CDK menu. Its button is the account: the avatar (and the name on wide screens), or without
+  an `account` an outlined person and "Not signed in". The menu starts with that in full (the
+  button may cut it short), then Theme (three radio icons in a row, which leave the menu open: `KeepsMenuOpen`) and Language (a submenu,
+  which a click keeps open: `SubmenuStaysOpen`), and with an account Sign out, which the page
+  handles: the shell leaves with `signOut()`, the setup signs out in place and goes back to its
+  sign-in step. The setup takes the account from its store (`menuAccount()`), never from `/me`;
+  the "setup done" page, after the store is cleared, from `CurrentUser`.
+- Current user (`src/app/core/auth/current-user.ts`): `CurrentUser` asks `GET /me` once per
+  sign-in (the answer belongs to `AuthService.userId`) and shares it: `me()`, `name()`,
+  `loading()`, and `can(feature, access)` to show or hide what the user can't use (the server
+  still decides). App pages use it rather than asking `/me` again. Guard pages with
+  `permissionGuard(feature, access)`, which leads home without the permission.
 - Setup wizard (`src/app/features/setup`): one route per step (`/setup/<step>`, `SETUP_STEPS`
   in `setup.store.ts`), each wrapped in `<dulo-setup-step>` (form, Enter continues, focus on the
   `[data-autofocus]` field, Back/Continue, errors sent back by later steps). `SetupStore` holds

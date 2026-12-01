@@ -1,0 +1,115 @@
+<button
+  type="button"
+  class="trigger"
+  [attr.aria-label]="label()"
+  [cdkMenuTriggerFor]="menu"
+  [cdkMenuPosition]="positions"
+  [disabled]="busy()"
+>
+  <span class="identity" [duloLoading]="loading()">
+    @if (account()) {
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    } @else {
+      <span class="avatar empty" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+      </span>
+    }
+    <span class="name">{{ name() }}</span>
+  </span>
+  <span class="chevron" aria-hidden="true"></span>
+</button>
+
+<ng-template #menu>
+  <div
+    class="menu"
+    cdkMenu
+    [attr.aria-label]="(account() ? 'userMenu.label' : 'userMenu.settings') | transloco"
+  >
+    @if (!loading()) {
+      <!-- Screen readers get this from the button's label. -->
+      <div class="who" aria-hidden="true">
+        <span class="full-name">{{ name() }}</span>
+        @if (email(); as email) {
+          <span class="email">{{ email }}</span>
+        }
+      </div>
+      <div class="separator" aria-hidden="true"></div>
+    }
+
+    <div class="row" cdkMenuGroup [attr.aria-label]="'theme.label' | transloco">
+      <span class="row-label" aria-hidden="true">{{ 'theme.label' | transloco }}</span>
+      <span class="segments">
+        @for (option of themes; track option.id) {
+          <button
+            type="button"
+            class="segment"
+            cdkMenuItemRadio
+            duloKeepsMenuOpen
+            [cdkMenuItemChecked]="theme.preference() === option.id"
+            (cdkMenuItemTriggered)="theme.set(option.id)"
+            [attr.aria-label]="'theme.' + option.id | transloco"
+            [title]="'theme.' + option.id | transloco"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              @switch (option.id) {
+                @case ('system') {
+                  <rect x="3" y="4" width="18" height="12" rx="2" />
+                  <path d="M8 20h8M12 16v4" />
+                }
+                @case ('light') {
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                  />
+                }
+                @case ('dark') {
+                  <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                }
+              }
+            </svg>
+          </button>
+        }
+      </span>
+    </div>
+
+    <button
+      type="button"
+      class="item row"
+      cdkMenuItem
+      [cdkMenuTriggerFor]="languages"
+      [cdkMenuPosition]="submenuPositions"
+      duloSubmenuStaysOpen
+    >
+      <span class="row-label">{{ 'language.label' | transloco }}</span>
+      <span class="value" [attr.lang]="language().id">{{ language().label }}</span>
+      <span class="chevron end" aria-hidden="true"></span>
+    </button>
+
+    @if (account()) {
+      <div class="separator" role="separator"></div>
+      <button type="button" class="item" cdkMenuItem (cdkMenuItemTriggered)="signOut.emit()">
+        {{ 'userMenu.signOut' | transloco }}
+      </button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #languages>
+  <div class="menu languages" cdkMenu [attr.aria-label]="'language.label' | transloco">
+    @for (language of locale.languages; track language.id) {
+      <button
+        type="button"
+        class="item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="language.id === locale.active()"
+        (cdkMenuItemTriggered)="locale.set(language.id)"
+        [attr.lang]="language.id"
+      >
+        {{ language.label }}
+      </button>
+    }
+  </div>
+</ng-template>

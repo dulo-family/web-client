@@ -4,7 +4,8 @@ import { TextField } from '../../../ui/text-field/text-field';
 import { action } from '../../../ui/action/action';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
-import { NAME_MAX_LENGTH, SetupStore } from '../setup.store';
+import { TREE_NAME_MAX_LENGTH } from '../../../core/api/api';
+import { SetupStore } from '../setup.store';
 
 @Component({
   selector: 'dulo-name-step',
@@ -30,7 +31,7 @@ export class NameStep {
   private readonly attempted = signal(false);
 
   protected readonly name = this.store.name;
-  protected readonly maxLength = NAME_MAX_LENGTH;
+  protected readonly maxLength = TREE_NAME_MAX_LENGTH;
   protected readonly error = computed(() =>
     this.attempted() && !this.store.validity().name ? this.required() : null,
   );

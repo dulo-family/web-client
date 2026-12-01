@@ -1,0 +1,47 @@
+.form,
+.load-error {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 40rem;
+}
+
+.load-error {
+  justify-items: start;
+}
+
+.note,
+.muted,
+.saved {
+  color: var(--color-text-muted);
+}
+
+.features {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.features h2 {
+  font-size: var(--text-lg);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.locked {
+  margin-top: var(--space-1);
+  margin-inline-start: calc(3rem + var(--space-4));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}

@@ -8,6 +8,8 @@ import { provideI18nTesting } from '../../../testing/i18n';
 import { ME, VIEWER } from '../../../testing/me';
 import { API_BASE_URL, Me } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
+import { UnsavedChanges } from '../../core/unsaved/unsaved-changes';
+import { ConfirmDialog } from '../../ui/dialog/confirm-dialog';
 import { ShellPage } from './shell.page';
 
 const ME_URL = 'http://api.test/api/v1/me';
@@ -96,6 +98,28 @@ describe('ShellPage', () => {
 
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(account.disabled).toBe(true);
+  });
+
+  it('asks before signing out with unsaved changes', async () => {
+    const confirm = vi.spyOn(TestBed.inject(ConfirmDialog), 'confirm').mockResolvedValue(false);
+    TestBed.runInInjectionContext(() => TestBed.inject(UnsavedChanges).track(signal(true)));
+    const shell = await open(ME);
+    const signOutItem = async () => {
+      shell.querySelector<HTMLButtonElement>('.top-bar dulo-user-menu button')!.click();
+      await harness.fixture.whenStable();
+      [...document.querySelectorAll<HTMLButtonElement>('[role=menu] button')]
+        .find((button) => button.textContent?.trim() === 'Sign out')!
+        .click();
+      await harness.fixture.whenStable();
+    };
+
+    await signOutItem();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
+
+    confirm.mockResolvedValue(true);
+    await signOutItem();
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 
   it('opens the navigation as a drawer, which closes when a link is followed', async () => {

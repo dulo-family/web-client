@@ -14,6 +14,11 @@ export type IdentityProvider = Schemas['IdentityProviderResponse'];
 export type Me = Schemas['MeResponse'];
 export type SetupStatus = Schemas['SetupStatusResponse'];
 export type Tree = Schemas['TreeResponse'];
+export type TreeChange = Schemas['TreeChangeRequest'];
+
+/** Limits of the tree's name (1-200 characters) and description, as the server checks them. */
+export const TREE_NAME_MAX_LENGTH = 200;
+export const TREE_DESCRIPTION_MAX_LENGTH = 2000;
 
 /** `${base}/api/v1${path}`. */
 export function apiUrl(base: string, path: `/${string}`): string {

@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Me } from '../../core/api/api';
+import { Me, TREE_DESCRIPTION_MAX_LENGTH, TREE_NAME_MAX_LENGTH } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { SetupDefaults } from './setup-api';
 
@@ -17,8 +17,6 @@ export const SETUP_STEPS = [
 export type SetupStepId = (typeof SETUP_STEPS)[number];
 
 export const SETUP_STORAGE_KEY = 'dulo.setup';
-export const NAME_MAX_LENGTH = 200;
-export const DESCRIPTION_MAX_LENGTH = 2000;
 
 /** Who is setting up: shown on the account and review steps, and in the configuration preview. */
 export type SetupAccount = Pick<Me, 'id' | 'displayName' | 'email'>;
@@ -72,8 +70,8 @@ export class SetupStore {
       welcome: true,
       token: this.defaults() !== null,
       'sign-in': this.auth.signedIn(),
-      name: name >= 1 && name <= NAME_MAX_LENGTH,
-      description: this.description().trim().length <= DESCRIPTION_MAX_LENGTH,
+      name: name >= 1 && name <= TREE_NAME_MAX_LENGTH,
+      description: this.description().trim().length <= TREE_DESCRIPTION_MAX_LENGTH,
       features: true,
       access: true,
       review: true,

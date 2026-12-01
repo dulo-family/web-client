@@ -40,4 +40,13 @@ describe('TextField', () => {
 
     expect((fixture.nativeElement as HTMLElement).querySelector('textarea')).not.toBeNull();
   });
+
+  it('can be read-only', async () => {
+    const fixture = TestBed.createComponent(TextField);
+    fixture.componentRef.setInput('label', 'Tree name');
+    fixture.componentRef.setInput('readonly', true);
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('input')!.readOnly).toBe(true);
+  });
 });

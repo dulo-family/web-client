@@ -28,7 +28,12 @@ textarea.field {
   resize: vertical;
 }
 
-.field:hover {
+.field:read-only {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.field:hover:not(:read-only) {
   border-color: var(--color-text-muted);
 }
 

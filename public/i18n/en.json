@@ -210,6 +210,33 @@
     "delete": "delete"
   },
   "placeholder": {
-    "name": "Your Name"
+    "name": "Your Name",
+    "treeName": "The family tree",
+    "treeDescription": "A few words about the tree, for the people in it.",
+    "featureName": "A feature",
+    "featureDescription": "What the feature is for."
+  },
+  "problemAlert": {
+    "reload": "Reload"
+  },
+  "admin": {
+    "tree": {
+      "readOnly": "You can see these settings, but you can’t change them.",
+      "name": "Tree name",
+      "nameRequired": "Enter a name of up to 200 characters.",
+      "description": "Description (optional)",
+      "features": "Features",
+      "featuresIntro": "Features that are off are hidden for everyone.",
+      "locked": "Set by the server configuration.",
+      "save": "Save changes",
+      "saved": "Changes saved.",
+      "retry": "Try again"
+    }
+  },
+  "unsavedChanges": {
+    "title": "Discard your changes?",
+    "message": "You have changes that aren’t saved yet. If you leave now, they’re lost.",
+    "discard": "Discard changes",
+    "keep": "Keep editing"
   }
 }

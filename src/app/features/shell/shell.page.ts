@@ -18,6 +18,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { CurrentUser } from '../../core/auth/current-user';
+import { UnsavedChanges } from '../../core/unsaved/unsaved-changes';
 import { action } from '../../ui/action/action';
 import { AppBar } from '../../ui/app-bar/app-bar';
 import { MenuAccount, UserMenu } from '../../ui/user-menu/user-menu';
@@ -44,6 +45,7 @@ export class ShellPage {
   private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
+  private readonly unsaved = inject(UnsavedChanges);
   private readonly drawerTemplate = viewChild.required<TemplateRef<unknown>>('drawer');
   private drawer: DialogRef | null = null;
 
@@ -67,6 +69,13 @@ export class ShellPage {
       )
       .subscribe(() => this.closeDrawer());
     inject(DestroyRef).onDestroy(() => this.closeDrawer());
+  }
+
+  /** Signs out, after asking when a page has unsaved changes (sign-out leaves the app). */
+  protected async requestSignOut(): Promise<void> {
+    if (!this.signOut.busy() && (await this.unsaved.confirmLeave())) {
+      await this.signOut();
+    }
   }
 
   protected openDrawer(): void {

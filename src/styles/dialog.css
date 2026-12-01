@@ -1,0 +1,22 @@
+/*
+ * Modal dialogs (ConfirmDialog): a CDK dialog panel in the middle of the window. It lives in the
+ * CDK overlay container, outside any component, so its styles are global.
+ */
+.dulo-dialog {
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  animation: dialog-in var(--duration-normal) var(--ease-out);
+}
+
+.dulo-dialog-backdrop {
+  background: var(--color-scrim);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}

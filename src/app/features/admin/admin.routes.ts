@@ -12,5 +12,5 @@ export const ADMIN_ROUTES: Routes = [
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./tree/tree-settings.page').then((m) => m.TreeSettingsPage),
   },
-  { path: 'about', component: AdminPlaceholderPage, data: { title: 'shell.nav.about' } },
+  { path: 'about', loadComponent: () => import('./about/about.page').then((m) => m.AboutPage) },
 ];

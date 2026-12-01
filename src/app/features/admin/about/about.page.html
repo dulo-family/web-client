@@ -1,0 +1,41 @@
+<dulo-page [title]="'shell.nav.about' | transloco">
+  <p class="intro">{{ 'admin.about.intro' | transloco }}</p>
+
+  <dl class="summary">
+    <div class="row">
+      <dt>{{ 'admin.about.client' | transloco }}</dt>
+      <dd class="version" data-testid="client-version">{{ clientVersion }}</dd>
+      <a class="link" [href]="clientSource" target="_blank" rel="noopener noreferrer">
+        {{ 'admin.about.source' | transloco }}
+        <span class="visually-hidden">{{ 'admin.about.client' | transloco }}</span>
+      </a>
+    </div>
+    <div class="row">
+      <dt>{{ 'admin.about.server' | transloco }}</dt>
+      <dd class="version" data-testid="server-version" [duloLoading]="server.isLoading()">
+        {{ serverVersion() ?? (server.isLoading() ? ('placeholder.version' | transloco) : '–') }}
+      </dd>
+      <a class="link" [href]="serverSource()" target="_blank" rel="noopener noreferrer">
+        {{ 'admin.about.source' | transloco }}
+        <span class="visually-hidden">{{ 'admin.about.server' | transloco }}</span>
+      </a>
+    </div>
+    <div class="row">
+      <dt>{{ 'admin.about.license' | transloco }}</dt>
+      <dd>{{ 'admin.about.licenseName' | transloco }}</dd>
+      <a class="link" [href]="licenseUrl" target="_blank" rel="noopener noreferrer">
+        {{ 'admin.about.read' | transloco }}
+        <span class="visually-hidden">{{ 'admin.about.license' | transloco }}</span>
+      </a>
+    </div>
+  </dl>
+
+  @if (serverError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="server.reload()">
+        {{ 'admin.about.retry' | transloco }}
+      </button>
+    </div>
+  }
+</dulo-page>

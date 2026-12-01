@@ -58,6 +58,11 @@ This repository builds the one Dulo image: the server JAR plus the web client, s
   builds each platform on a native runner and pushes it by digest; the publish job joins them as
   `ghcr.io/dulo-family/dulo:{X.Y.Z, X.Y, latest}` (`docker buildx imagetools create`), attests
   that digest and creates the GitHub release. `package.json` keeps `0.0.0`.
+- The client's version is the client stage's `ARG VERSION` (`release.yml` passes it, `dev`
+  otherwise), built in with `ng build --define "DULO_VERSION='…'"`. `CLIENT_VERSION`
+  (`src/app/core/version.ts`) reads it, and is `dev` without it (`npm start`, tests).
+  Administration → About shows it with the server's (`GET /server`) and links to the source of
+  that release (`tree/vX.Y.Z`, AGPL section 13).
 - Test locally: `scripts/fetch-server.sh && docker build -t dulo:dev . &&
 scripts/smoke-test-image.sh dulo:dev`.
 

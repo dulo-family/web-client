@@ -1,0 +1,53 @@
+<div class="head">
+  <a class="brand" routerLink="/" (click)="navigated.emit()"><dulo-wordmark /></a>
+  @if (closable()) {
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-label]="'shell.menu.close' | transloco"
+      (click)="closed.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  }
+</div>
+
+<nav class="nav" [attr.aria-label]="'shell.nav.label' | transloco">
+  <ul class="links">
+    <li>
+      <a
+        class="link"
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        (click)="navigated.emit()"
+      >
+        {{ 'shell.nav.home' | transloco }}
+      </a>
+    </li>
+  </ul>
+
+  @if (user.can('administration', 'view')) {
+    <div class="section">
+      <h2 class="section-label">{{ 'shell.nav.administration' | transloco }}</h2>
+      <ul class="links">
+        @for (link of adminLinks; track link.path) {
+          <li>
+            <a
+              class="link"
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              (click)="navigated.emit()"
+            >
+              {{ link.label | transloco }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</nav>

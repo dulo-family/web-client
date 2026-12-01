@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Signal, computed, effect, inject } from '@angular/core';
 import { API_BASE_URL, Me, apiUrl } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
+import { MenuAccount } from '../../ui/user-menu/user-menu';
 import { SetupAccount, SetupStore } from './setup.store';
 
 export interface SetupAccountState {
@@ -38,4 +39,11 @@ export function injectSetupAccount(): SetupAccountState {
     }),
     loading: me.isLoading,
   };
+}
+
+/** The account as the user menu shows it; null before the sign-in. */
+export function menuAccount(account: SetupAccount | null): MenuAccount | null {
+  return account
+    ? { name: account.displayName ?? account.email ?? account.id, email: account.email ?? null }
+    : null;
 }

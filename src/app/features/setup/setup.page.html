@@ -1,4 +1,7 @@
 <dulo-setup-intro />
+<dulo-app-bar>
+  <dulo-user-menu [account]="account()" [busy]="signOut.busy()" (signOut)="signOut()" />
+</dulo-app-bar>
 <div class="setup">
   <aside class="sidebar">
     <dulo-wordmark class="brand" />

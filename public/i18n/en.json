@@ -13,8 +13,27 @@
   },
   "home": {
     "loading": "Loading the family tree…",
-    "retry": "Try again",
-    "signedInAs": "Signed in as {name}",
+    "retry": "Try again"
+  },
+  "shell": {
+    "nav": {
+      "label": "Main",
+      "home": "Home",
+      "administration": "Administration",
+      "users": "Users",
+      "roles": "Roles",
+      "tree": "Tree settings",
+      "about": "About"
+    },
+    "menu": {
+      "open": "Open the menu",
+      "close": "Close the menu"
+    }
+  },
+  "userMenu": {
+    "label": "Account",
+    "settings": "Settings",
+    "signedOut": "Not signed in",
     "signOut": "Sign out"
   },
   "signIn": {

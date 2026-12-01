@@ -4,7 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { provideI18nTesting } from '../testing/i18n';
 import { App } from './app';
 
-@Component({ template: '' })
+@Component({ template: '<p>page</p>' })
 class Page {}
 
 describe('App', () => {
@@ -15,17 +15,14 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('shows the language and theme controls above the page once the first page is there', async () => {
+  it('shows the loading bar and the page, which brings its own controls', async () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('header')).toBeNull();
-
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('header dulo-language-menu')).not.toBeNull();
-    expect(element.querySelector('header dulo-theme-toggle')).not.toBeNull();
-    expect(element.querySelector('router-outlet')).not.toBeNull();
+    expect(element.querySelector('dulo-loading-bar')).not.toBeNull();
+    expect(element.querySelector('header, [role=banner]')).toBeNull();
+    expect(element.textContent).toContain('page');
   });
 });

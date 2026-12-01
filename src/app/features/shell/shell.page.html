@@ -1,0 +1,39 @@
+<div class="shell">
+  <div class="rail">
+    <dulo-shell-nav />
+  </div>
+
+  <div class="page">
+    <dulo-app-bar class="top-bar">
+      <div start class="narrow-only">
+        <button
+          type="button"
+          class="menu-button"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="drawerOpen()"
+          [attr.aria-label]="'shell.menu.open' | transloco"
+          (click)="openDrawer()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <a class="brand" routerLink="/"><dulo-wordmark /></a>
+      </div>
+      <dulo-user-menu
+        [account]="account()"
+        [loading]="user.loading()"
+        [busy]="signOut.busy()"
+        (signOut)="signOut()"
+      />
+    </dulo-app-bar>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<ng-template #drawer>
+  <dulo-shell-nav closable (closed)="closeDrawer()" (navigated)="closeDrawer()" />
+</ng-template>

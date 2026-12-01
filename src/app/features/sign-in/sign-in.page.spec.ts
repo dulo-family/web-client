@@ -45,7 +45,7 @@ describe('SignInPage', () => {
       ]);
     await harness.fixture.whenStable();
 
-    const buttons = [...element.querySelectorAll('button')];
+    const buttons = [...element.querySelectorAll<HTMLButtonElement>('main button')];
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
       'Continue with Google',
       'Continue with Mock provider',
@@ -75,6 +75,6 @@ describe('SignInPage', () => {
     await harness.fixture.whenStable();
 
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Can’t reach');
-    expect(element.querySelector('button')?.textContent).toContain('Try again');
+    expect(element.querySelector('main button')?.textContent).toContain('Try again');
   });
 });

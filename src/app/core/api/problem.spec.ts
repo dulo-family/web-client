@@ -2,7 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideI18nTesting } from '../../../testing/i18n';
-import { NETWORK_PROBLEM, UNKNOWN_PROBLEM, isProblem, problemCode, toProblem } from './problem';
+import {
+  NETWORK_PROBLEM,
+  UNAVAILABLE_PROBLEM,
+  UNKNOWN_PROBLEM,
+  isProblem,
+  isServerUnreachable,
+  problemCode,
+  toProblem,
+} from './problem';
 import { ProblemMessages } from './problem-messages';
 
 function problemResponse(status: number, body: unknown): HttpErrorResponse {
@@ -30,10 +38,33 @@ describe('toProblem', () => {
   });
 
   it('keeps the status of answers that are not problems', () => {
-    const problem = toProblem(problemResponse(502, '<html>Bad gateway</html>'));
+    const problem = toProblem(problemResponse(500, '<html>Internal error</html>'));
 
-    expect(problem).toMatchObject({ type: UNKNOWN_PROBLEM, status: 502, title: 'Status text' });
+    expect(problem).toMatchObject({ type: UNKNOWN_PROBLEM, status: 500, title: 'Status text' });
     expect(problemCode(problem)).toBeNull();
+  });
+
+  it('makes an unavailable problem when a proxy answers for the server', () => {
+    for (const status of [502, 503, 504]) {
+      expect(toProblem(problemResponse(status, '<html>Bad gateway</html>'))).toEqual({
+        type: UNAVAILABLE_PROBLEM,
+        status,
+      });
+    }
+    // The server's own 503 stays what it is.
+    const setupRequired = { type: 'urn:dulo:problem:setup-required', status: 503 };
+    expect(toProblem(problemResponse(503, setupRequired)).type).toBe(setupRequired.type);
+  });
+
+  it('knows when the server couldn’t be asked', () => {
+    expect(isServerUnreachable(new HttpErrorResponse({ status: 0 }))).toBe(true);
+    expect(isServerUnreachable(problemResponse(502, ''))).toBe(true);
+    expect(isServerUnreachable(problemResponse(500, ''))).toBe(false);
+    expect(
+      isServerUnreachable(
+        problemResponse(403, { type: 'urn:dulo:problem:forbidden', status: 403 }),
+      ),
+    ).toBe(false);
   });
 
   it('matches errors by problem code', () => {

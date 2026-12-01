@@ -117,7 +117,13 @@ public/i18n/ translations (en, bg)
   first render and keeps `<html lang>` in sync. Component tests get Transloco with the real files
   from `provideI18nTesting()` in `src/testing/i18n.ts`.
 - API errors are RFC 9457 problem details with `urn:dulo:problem:*` types; translate by `type`,
-  never show the server's English `title` when a translation exists.
+  never show the server's English `title` when a translation exists. `toProblem()` makes two
+  types of its own: `network` (no answer) and `unavailable` (502, 503 or 504 without a problem
+  document: a proxy answered because the server isn't running or is still starting, about 20
+  seconds after the image starts); `isServerUnreachable()` is true for both. The sign-in page
+  asks again by itself while the server is unreachable (`SERVER_RETRY_DELAY`; it says "Trying to
+  connect…" and has no Try again button then), and goes back to
+  `returnTo` when the stored session it couldn't check turns out to be valid.
 - API calls: build URLs with `apiUrl(inject(API_BASE_URL), '/path')` (`src/app/core/api/api.ts`;
   the base is `''` in production, `http://localhost:8080` in development via
   `src/environments`). Use the generated types (`Schemas['MeResponse']`, aliases in `api.ts`).

@@ -77,7 +77,10 @@
 
 .link {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text);
@@ -102,4 +105,17 @@
   width: 3px;
   border-radius: var(--radius-full);
   background: var(--color-accent-strong);
+}
+
+/* Users waiting for approval: Honey, as something to do. */
+.badge {
+  min-width: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.5rem;
+  text-align: center;
 }

@@ -44,6 +44,12 @@
               (click)="navigated.emit()"
             >
               {{ link.label | transloco }}
+              @if (link.waitingUsers && users.waiting(); as waiting) {
+                <span class="badge" aria-hidden="true">{{ waiting }}</span>
+                <span class="visually-hidden">
+                  {{ 'shell.nav.waitingUsers' | transloco: { count: waiting } }}
+                </span>
+              }
             </a>
           </li>
         }

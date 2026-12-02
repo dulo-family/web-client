@@ -1,0 +1,80 @@
+<dulo-page [title]="'shell.nav.users' | transloco">
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'admin.users.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    @if (!loading() && !editable()) {
+      <p class="note">{{ 'admin.users.readOnly' | transloco }}</p>
+    }
+    @if (approveError(); as error) {
+      <dulo-problem-alert [error]="error" (reload)="reload()" />
+    }
+
+    <div class="groups" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @for (group of groups(); track group.status) {
+        <section class="group" [attr.aria-labelledby]="'users-' + group.status">
+          <h2 class="group-title" [id]="'users-' + group.status">
+            {{ 'admin.users.group.' + group.status | transloco }}
+            <span class="count">{{ group.rows.length }}</span>
+          </h2>
+          <ul class="users">
+            @for (row of group.rows; track row.id) {
+              <li class="user" [class.pending]="group.status === 'pending'">
+                <div class="who">
+                  @if (row.user) {
+                    <a class="name" [routerLink]="['/admin/users', row.id]">{{ row.name }}</a>
+                  } @else {
+                    <span class="name">{{ row.name | transloco }}</span>
+                  }
+                  @if (row.self) {
+                    <span class="tag">{{ 'admin.users.you' | transloco }}</span>
+                  }
+                  @if (row.root) {
+                    <span class="tag">{{ 'admin.users.root' | transloco }}</span>
+                  }
+                </div>
+                @if (row.email) {
+                  <p class="email">{{ row.email }}</p>
+                }
+                <ul class="facts">
+                  <li>{{ row.level | transloco }}</li>
+                  <li>
+                    {{
+                      'admin.users.signsInWith'
+                        | transloco
+                          : { provider: row.user ? row.provider : (row.provider | transloco) }
+                    }}
+                  </li>
+                  <li>
+                    {{
+                      'admin.users.lastSignIn'
+                        | transloco
+                          : { date: row.user ? row.lastSignIn : (row.lastSignIn | transloco) }
+                    }}
+                  </li>
+                </ul>
+                @if (row.user?.status === 'pending' && editable()) {
+                  <div class="approve">
+                    <button
+                      duloButton
+                      type="button"
+                      [disabled]="approve.busy()"
+                      (click)="approve(row.user!)"
+                    >
+                      {{ 'admin.users.approve' | transloco }}
+                      <span class="visually-hidden">{{ row.name }}</span>
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+</dulo-page>

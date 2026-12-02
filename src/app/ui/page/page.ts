@@ -1,10 +1,17 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Loading } from '../loading/loading';
 
-/** A page inside the shell: its title and content, with the shell's page margins. */
+/**
+ * A page inside the shell: its title and content, with the shell's page margins. Content marked
+ * `pageTop` (e.g. a link back to a list) goes above the title. A title that comes from data shows
+ * a placeholder, blurred, while `loading`.
+ */
 @Component({
   selector: 'dulo-page',
+  imports: [Loading],
   template: `
-    <h1 class="title">{{ title() }}</h1>
+    <ng-content select="[pageTop]" />
+    <h1 class="title" [duloLoading]="loading()">{{ title() }}</h1>
     <ng-content />
   `,
   styles: `
@@ -17,6 +24,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
     .title {
       font-size: var(--text-2xl);
+      overflow-wrap: anywhere;
     }
 
     @media (min-width: 48rem) {
@@ -29,4 +37,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class Page {
   readonly title = input.required<string>();
+  readonly loading = input(false);
 }

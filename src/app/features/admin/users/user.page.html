@@ -1,0 +1,137 @@
+<dulo-page [title]="name()" [loading]="loading() && !loadError()">
+  <a pageTop class="back" routerLink="/admin/users">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {{ 'admin.user.back' | transloco }}
+  </a>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'admin.users.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    @if (!loading() && !editable()) {
+      <p class="note">{{ 'admin.users.readOnly' | transloco }}</p>
+    }
+
+    <div class="content" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      <dl class="summary">
+        @if (current()?.email; as email) {
+          <div class="row">
+            <dt>{{ 'admin.user.email' | transloco }}</dt>
+            <dd>{{ email }}</dd>
+          </div>
+        }
+        <div class="row">
+          <dt>{{ 'admin.user.provider' | transloco }}</dt>
+          <dd>{{ provider() }}</dd>
+        </div>
+        <div class="row">
+          <dt>{{ 'admin.user.lastSignIn' | transloco }}</dt>
+          <dd>{{ lastSignIn() }}</dd>
+        </div>
+      </dl>
+
+      <section class="section" aria-labelledby="user-status">
+        <h2 id="user-status">{{ 'admin.user.status' | transloco }}</h2>
+        @let status = current()?.status ?? 'active';
+        <p class="status">
+          <span class="badge" [class]="'badge--' + status">
+            {{ 'admin.users.group.' + status | transloco }}
+          </span>
+          <span>{{ 'admin.user.statusNote.' + status | transloco: { name: name() } }}</span>
+        </p>
+
+        @if (editable() && current()) {
+          @if (statusLock(); as lock) {
+            <p class="note">{{ 'admin.users.lock.' + lock | transloco: { name: name() } }}</p>
+          } @else {
+            <div class="actions">
+              @switch (status) {
+                @case ('pending') {
+                  <button
+                    duloButton
+                    type="button"
+                    [disabled]="changeStatus.busy()"
+                    (click)="changeStatus('active')"
+                  >
+                    {{ 'admin.users.approve' | transloco }}
+                  </button>
+                }
+                @case ('active') {
+                  <button
+                    duloButton
+                    variant="secondary"
+                    type="button"
+                    [disabled]="changeStatus.busy()"
+                    (click)="changeStatus('disabled')"
+                  >
+                    {{ 'admin.user.disable' | transloco }}
+                  </button>
+                }
+                @case ('disabled') {
+                  <button
+                    duloButton
+                    type="button"
+                    [disabled]="changeStatus.busy()"
+                    (click)="changeStatus('active')"
+                  >
+                    {{ 'admin.user.reactivate' | transloco }}
+                  </button>
+                }
+              }
+            </div>
+          }
+        }
+
+        @if (statusError(); as error) {
+          <dulo-problem-alert [error]="error" (reload)="reload()" />
+        }
+      </section>
+
+      <form class="section" aria-labelledby="user-level" novalidate (submit)="submit($event)">
+        <h2 id="user-level">{{ 'admin.user.level.label' | transloco }}</h2>
+        <p class="muted" id="user-level-intro">{{ 'admin.user.level.intro' | transloco }}</p>
+        <dulo-level-ladder
+          [options]="levelOptions()"
+          [value]="level()"
+          (valueChange)="setLevel($event)"
+          labelledBy="user-level"
+          describedBy="user-level-intro user-level-notes"
+        />
+        <div class="notes" id="user-level-notes">
+          @if (current()?.root) {
+            <p class="hint">{{ 'admin.user.level.root' | transloco: { name: name() } }}</p>
+          } @else if (floorLevel(); as floorLevel) {
+            <p class="hint">
+              {{
+                'admin.user.level.floor' | transloco: { level: ('role.' + floorLevel | transloco) }
+              }}
+            </p>
+          }
+        </div>
+
+        @if (levelError(); as error) {
+          <dulo-problem-alert [error]="error" (reload)="reload()" />
+        }
+
+        @if (levelEditable()) {
+          <div class="actions">
+            <button duloButton type="submit" [disabled]="saveLevel.busy() || !changed()">
+              {{ 'admin.user.level.save' | transloco }}
+            </button>
+            <p class="saved" role="status">
+              @if (saved()) {
+                {{ 'admin.user.level.saved' | transloco }}
+              }
+            </p>
+          </div>
+        }
+      </form>
+    </div>
+  }
+</dulo-page>

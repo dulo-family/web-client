@@ -4,15 +4,20 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { settle } from '../../../testing/http';
 import { provideI18nTesting } from '../../../testing/i18n';
 import { ME, VIEWER } from '../../../testing/me';
-import { API_BASE_URL, Me } from '../../core/api/api';
+import { DISABLED, PENDING, PENDING_ADMIN, ROOT } from '../../../testing/users';
+import { API_BASE_URL, AdminUser, Me } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
+import { CurrentUser } from '../../core/auth/current-user';
+import { permissionGuard } from '../../core/auth/permission.guard';
 import { UnsavedChanges } from '../../core/unsaved/unsaved-changes';
 import { ConfirmDialog } from '../../ui/dialog/confirm-dialog';
 import { ShellPage } from './shell.page';
 
 const ME_URL = 'http://api.test/api/v1/me';
+const USERS_URL = 'http://api.test/api/v1/admin/users';
 
 @Component({ template: '<p>page</p>' })
 class Page {}
@@ -37,7 +42,12 @@ describe('ShellPage', () => {
             component: ShellPage,
             children: [
               { path: '', pathMatch: 'full', component: Page },
-              { path: 'admin/:page', component: Page },
+              {
+                path: 'admin/:page',
+                canActivate: [permissionGuard('administration', 'view')],
+                runGuardsAndResolvers: 'always',
+                component: Page,
+              },
             ],
           },
         ]),
@@ -52,10 +62,18 @@ describe('ShellPage', () => {
     document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 
-  async function open(me: Me): Promise<HTMLElement> {
+  /** Answers the shell's reads of the users (administrators only), with no one waiting. */
+  async function answerUsers(users: AdminUser[] = [ROOT]): Promise<void> {
+    http.match(USERS_URL).forEach((request) => request.flush(users));
+    await settle();
+    await harness.fixture.whenStable();
+  }
+
+  async function open(me: Me, users?: AdminUser[]): Promise<HTMLElement> {
     await harness.navigateByUrl('/');
     http.expectOne(ME_URL).flush(me);
     await harness.fixture.whenStable();
+    await answerUsers(users);
     return harness.routeNativeElement!.closest('dulo-shell-page') ?? harness.fixture.nativeElement;
   }
 
@@ -80,7 +98,61 @@ describe('ShellPage', () => {
     const shell = await open(ME);
 
     expect(rail(shell).querySelector('h2')?.textContent).toContain('Administration');
-    expect(links(rail(shell))).toEqual(['Home', 'Users', 'Roles', 'Tree settings', 'About']);
+    expect(links(rail(shell))).toEqual(['Home', 'Users', 'Tree settings', 'About']);
+  });
+
+  it('shows administrators how many users wait for approval, read again on every page change', async () => {
+    const shell = await open(ME, [ROOT, PENDING, DISABLED, PENDING_ADMIN]);
+    const users = () => rail(shell).querySelector<HTMLAnchorElement>('a[href="/admin/users"]')!;
+
+    expect(users().querySelector('.badge')?.textContent?.trim()).toBe('2');
+    expect(users().querySelector('.visually-hidden')?.textContent?.trim()).toBe(
+      '2 users waiting for approval',
+    );
+
+    await harness.navigateByUrl('/admin/tree');
+    await answerUsers([ROOT, PENDING]);
+    expect(users().querySelector('.badge')?.textContent?.trim()).toBe('1');
+
+    await harness.navigateByUrl('/');
+    await answerUsers([ROOT]);
+    expect(users().querySelector('.badge')).toBeNull();
+  });
+
+  it('leaves a page the user may no longer open when their permissions change', async () => {
+    await open(ME);
+    await harness.navigateByUrl('/admin/users');
+    await answerUsers();
+    expect(TestBed.inject(Router).url).toBe('/admin/users');
+
+    // E.g. they removed their own administrator role.
+    const reloaded = TestBed.inject(CurrentUser).reload();
+    http.expectOne(ME_URL).flush(VIEWER);
+    await reloaded;
+    await harness.fixture.whenStable();
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('stays on the page when the permissions still allow it', async () => {
+    await open(ME);
+    await harness.navigateByUrl('/admin/users');
+    await answerUsers();
+
+    const reloaded = TestBed.inject(CurrentUser).reload();
+    http.expectOne(ME_URL).flush({ ...ME });
+    await reloaded;
+    await harness.fixture.whenStable();
+    await answerUsers();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/users');
+  });
+
+  it('doesn’t read the users for those who may not view the administration', async () => {
+    await open(VIEWER);
+    await harness.navigateByUrl('/admin/tree');
+    http.expectNone(USERS_URL);
   });
 
   it('shows the user at the top right, who signs out from there', async () => {
@@ -132,12 +204,13 @@ describe('ShellPage', () => {
     const drawer = document.querySelector<HTMLElement>('.dulo-drawer [role=dialog]')!;
     expect(drawer.getAttribute('aria-label')).toBe('Main');
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
-    expect(links(drawer)).toEqual(['Home', 'Users', 'Roles', 'Tree settings', 'About']);
+    expect(links(drawer)).toEqual(['Home', 'Users', 'Tree settings', 'About']);
 
-    drawer.querySelector<HTMLAnchorElement>('a[href="/admin/roles"]')!.click();
+    drawer.querySelector<HTMLAnchorElement>('a[href="/admin/tree"]')!.click();
     await harness.fixture.whenStable();
+    await answerUsers();
 
-    expect(TestBed.inject(Router).url).toBe('/admin/roles');
+    expect(TestBed.inject(Router).url).toBe('/admin/tree');
     expect(document.querySelector('.dulo-drawer')).toBeNull();
     expect(menuButton.getAttribute('aria-expanded')).toBe('false');
   });

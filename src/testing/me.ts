@@ -23,3 +23,17 @@ export const VIEWER: Me = {
   roles: ['viewer'],
   permissions: [{ feature: 'people', access: ['view'] }],
 };
+
+/** A user waiting for an administrator's approval: no permissions until then. */
+export const WAITING: Me = {
+  ...ME,
+  id: 'u3',
+  displayName: 'Cleo',
+  email: 'cleo@example.com',
+  status: 'pending',
+  roles: [],
+  permissions: [],
+};
+
+/** A user an administrator disabled. */
+export const DISABLED_ME: Me = { ...WAITING, status: 'disabled' };

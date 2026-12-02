@@ -1,0 +1,59 @@
+<dulo-app-bar>
+  <dulo-user-menu
+    [account]="account()"
+    [loading]="user.loading()"
+    [busy]="signOut.busy()"
+    (signOut)="signOut()"
+  />
+</dulo-app-bar>
+<main class="account-status">
+  <dulo-wordmark class="brand" />
+
+  @switch (status()) {
+    @case ('pending') {
+      <h1>{{ 'accountStatus.pending.title' | transloco }}</h1>
+    }
+    @case ('disabled') {
+      <h1>{{ 'accountStatus.disabled.title' | transloco }}</h1>
+    }
+    @default {
+      <h1>{{ 'accountStatus.unknown.title' | transloco }}</h1>
+    }
+  }
+
+  @if (user.me()) {
+    <p class="account">
+      <span>{{ 'accountStatus.signedInAs' | transloco: { name: user.name() } }}</span>
+      @if (email(); as email) {
+        <span class="muted">{{ email }}</span>
+      }
+    </p>
+  }
+
+  @if (status(); as status) {
+    <p>{{ 'accountStatus.' + status + '.text' | transloco }}</p>
+  }
+
+  @if (error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  } @else if (checkedAt(); as time) {
+    <p class="muted" role="status">
+      {{ 'accountStatus.' + status() + '.still' | transloco: { time } }}
+    </p>
+  }
+
+  <div class="actions">
+    <button duloButton type="button" [disabled]="check.busy()" (click)="check()">
+      {{ 'accountStatus.check' | transloco }}
+    </button>
+    <button
+      duloButton
+      variant="secondary"
+      type="button"
+      [disabled]="signOut.busy()"
+      (click)="signOut()"
+    >
+      {{ 'accountStatus.signOut' | transloco }}
+    </button>
+  </div>
+</main>

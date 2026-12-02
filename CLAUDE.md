@@ -143,7 +143,14 @@ public/i18n/ translations (en, bg)
   `fetch` (`BROWSER_FETCH`, with the browser's cookies) and stays on the page. Tests replace full-page navigation through `BROWSER_LOCATION`.
 - Routing (`app.routes.ts`): the app's own pages are children of the `''` route, whose
   `canActivateChild` leads to the setup while it's pending (`setupCompletedGuard`) and to
-  `/sign-in?returnTo=…` without a session (`signedInGuard`); add new pages there. `/setup` has
+  `/sign-in?returnTo=…` without a session (`signedInGuard`), and accounts that wait for approval
+  or are disabled to `/account-status?returnTo=…` (`activeAccountGuard`, from `/me`); add new
+  pages there. That page (`features/account-status`) says why, asks `/me` again on **Check
+  again** and goes on to `returnTo` once the account is active (`inactiveAccountGuard` does that
+  for active users who open it). An account disabled while in use gets 403 `account-disabled` or
+  `account-pending`; `accountStatusInterceptor` then asks `/me` again and goes there too. Guards
+  of one route run side by side, so these first await `AuthService.accessToken()`, the session
+  `signedInGuard` may be restoring. `/setup` has
   `setupPendingGuard`, which leads home once the setup is done; `/sign-in` and `/auth/callback`
   are always open. `SetupStatus` (`src/app/core/setup`) asks `GET /setup/status` once per page
   load. The review step marks it completed, and the `setup-required` interceptor marks it pending.

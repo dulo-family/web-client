@@ -165,10 +165,28 @@ public/i18n/ translations (en, bg)
   the "setup done" page, after the store is cleared, from `CurrentUser`.
 - Pages inside the shell put their content in `<dulo-page [title]>` (`src/app/ui/page`), which
   has the title and the page margins. Administration pages are `features/admin/<page>`, loaded
-  from `admin.routes.ts`; one not built yet is an `AdminPlaceholderPage`. A page whose user may
+  from `admin.routes.ts`. A page whose user may
   view but not edit shows the same form read-only (`readonly` text fields, disabled switches, no
-  Save) with a note, rather than hiding it.
-- Changes to versioned records (tree, users, roles; later genealogy records) send
+  Save) with a note, rather than hiding it. A page whose title comes from data (a user's name)
+  passes `[loading]` to blur it meanwhile; a link back to its list goes above the title, marked
+  `pageTop`.
+- Users (`features/admin/users`): `UserList` (root) holds `GET /admin/users` for the list page
+  and the navigation's count of users waiting for approval (`waiting()`); the shell reads it again
+  on every page change for users who may view the administration, and pages put changed users in
+  with `replace()`. The user's page changes the status at once (disabling after a
+  `ConfirmDialog`) and the access level with a Save.
+- Roles are only the built-in ones (user decision: a family tree needs no custom roles), shown as
+  access levels from the fewest permissions to the most (`ACCESS_LEVELS` in
+  `features/admin/users/users.ts`: viewer, contributor, editor, admin), shown as a ladder
+  (`<dulo-level-ladder>`, highest at the top, each level saying what it adds, the ones below the
+  chosen one marked included). A user's level is the highest of their roles. Roles from the
+  identity provider (`claimRoles`) come back at every sign-in, so its level is the lowest that can
+  be picked, tagged "From the identity provider" (never the provider's name: "from Google" would
+  read as if Google granted it); a higher one is assigned by hand (`manualRoles`), and other roles
+  assigned by hand are kept.
+  Only Administrator grants the administration, so every administrator may change everyone except
+  themselves (status) and root. Lowering your own level below Administrator asks first.
+- Changes to versioned records (tree, users; later genealogy records) send
   `ifMatch(record.version)` (`src/app/core/api/if-match.ts`) as headers: the body's `version` is
   the ETag, so response headers aren't read. Show a failed save with
   `<dulo-problem-alert [error] (reload)>` (`src/app/ui/problem-alert`): on 412

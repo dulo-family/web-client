@@ -10,12 +10,14 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 
 /** Types of the server's API, generated from its OpenAPI document (`npm run api:types`). */
 export type Schemas = components['schemas'];
+export type AdminUser = Schemas['AdminUserResponse'];
 export type IdentityProvider = Schemas['IdentityProviderResponse'];
 export type Me = Schemas['MeResponse'];
 export type ServerInfo = Schemas['ServerResponse'];
 export type SetupStatus = Schemas['SetupStatusResponse'];
 export type Tree = Schemas['TreeResponse'];
 export type TreeChange = Schemas['TreeChangeRequest'];
+export type UserChange = Schemas['UserChangeRequest'];
 
 /** Limits of the tree's name (1-200 characters) and description, as the server checks them. */
 export const TREE_NAME_MAX_LENGTH = 200;

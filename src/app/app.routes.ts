@@ -39,6 +39,8 @@ export const routes: Routes = [
       {
         path: 'admin',
         canActivate: [permissionGuard('administration', 'view')],
+        // Asked again on every navigation, so a lost permission leads out (see ShellPage).
+        runGuardsAndResolvers: 'always',
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
       },
     ],

@@ -1,0 +1,130 @@
+.load-error,
+.groups {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.load-error {
+  gap: var(--space-5);
+  justify-items: start;
+}
+
+.note {
+  color: var(--color-text-muted);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.count {
+  min-width: 1.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.users {
+  display: grid;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+/* Name and facts on the left; a waiting user's Approve on the right, or below on small screens. */
+.user {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.user + .user {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.name {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+a.name {
+  color: var(--color-text);
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 0.2em;
+}
+
+a.name:hover {
+  text-decoration-color: currentColor;
+}
+
+.tag {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.email,
+.facts {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.facts li + li::before {
+  content: '·' / '';
+  margin-inline-end: var(--space-2);
+}
+
+.approve {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 36rem) {
+  .user.pending {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .user.pending > :not(.approve) {
+    grid-column: 1;
+  }
+
+  .approve {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin-top: 0;
+  }
+}

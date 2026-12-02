@@ -21,9 +21,9 @@
       "home": "Home",
       "administration": "Administration",
       "users": "Users",
-      "roles": "Roles",
       "tree": "Tree settings",
-      "about": "About"
+      "about": "About",
+      "waitingUsers": "{count, plural, one {# user waiting for approval} other {# users waiting for approval}}"
     },
     "menu": {
       "open": "Open the menu",
@@ -203,7 +203,8 @@
     "admin": "Administrator",
     "editor": "Editor",
     "contributor": "Contributor",
-    "viewer": "Viewer"
+    "viewer": "Viewer",
+    "none": "No access"
   },
   "access": {
     "view": "view",
@@ -217,7 +218,10 @@
     "treeDescription": "A few words about the tree, for the people in it.",
     "featureName": "A feature",
     "featureDescription": "What the feature is for.",
-    "version": "0.0.0"
+    "version": "0.0.0",
+    "userName": "A family member",
+    "provider": "An identity provider",
+    "dateTime": "Jan 1, 2026, 12:00 PM"
   },
   "problemAlert": {
     "reload": "Reload"
@@ -244,6 +248,67 @@
       "licenseName": "GNU Affero General Public License, version 3 or later",
       "read": "Read",
       "retry": "Try again"
+    },
+    "users": {
+      "readOnly": "You can see the users, but you can’t change them.",
+      "group": {
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "disabled": "Disabled"
+      },
+      "you": "You",
+      "root": "Owner",
+      "signsInWith": "Signs in with {provider}",
+      "lastSignIn": "Last signed in {date}",
+      "approve": "Approve",
+      "lock": {
+        "self": "This is you. Nobody can change their own status, so you can’t lock yourself out.",
+        "root": "As the owner, {name} is always active."
+      },
+      "retry": "Try again"
+    },
+    "user": {
+      "back": "Users",
+      "email": "Email",
+      "provider": "Signs in with",
+      "lastSignIn": "Last sign-in",
+      "status": "Status",
+      "statusNote": {
+        "pending": "{name} has signed in, but can’t use Dulo until an administrator approves them.",
+        "active": "{name} can use Dulo with the access level selected below.",
+        "disabled": "{name} can’t use Dulo until an administrator reactivates them."
+      },
+      "disable": "Disable",
+      "reactivate": "Reactivate",
+      "disableConfirm": {
+        "title": "Disable {name}?",
+        "message": "{name} won’t be able to use Dulo until an administrator reactivates them. Nothing they added is removed.",
+        "confirm": "Disable",
+        "cancel": "Cancel"
+      },
+      "lockOutConfirm": {
+        "title": "Remove your own administration rights?",
+        "message": "Below Administrator, you can no longer change users or settings. Only another administrator can give that back.",
+        "confirm": "Save anyway",
+        "cancel": "Keep my rights"
+      },
+      "level": {
+        "label": "Access level",
+        "floor": "The identity provider gives this user {level} at every sign-in, so lower levels can’t be chosen here.",
+        "description": {
+          "none": "Can sign in, but can’t see the family tree",
+          "viewer": "Sees the family tree",
+          "contributor": "Adds and changes records",
+          "editor": "Deletes records, sees the change history",
+          "admin": "Manages users and tree settings"
+        },
+        "root": "As the owner, {name} may do everything, regardless of their level.",
+        "save": "Save",
+        "saved": "Access level saved.",
+        "intro": "Each level can do everything the ones below it can.",
+        "fromProvider": "From the identity provider",
+        "included": "Included"
+      }
     }
   },
   "unsavedChanges": {

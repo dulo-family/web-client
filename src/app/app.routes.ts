@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { activeAccountGuard, inactiveAccountGuard } from './core/auth/account-status.guards';
 import { signedInGuard } from './core/auth/auth.guard';
 import { permissionGuard } from './core/auth/permission.guard';
 import { setupCompletedGuard, setupPendingGuard } from './core/setup/setup-status.guards';
@@ -26,9 +27,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/setup/setup.routes').then((m) => m.SETUP_ROUTES),
   },
   {
-    // The app itself, in its shell: only after the setup, and only with a session.
+    // Accounts that wait for approval or are disabled: why they can't go on.
+    path: 'account-status',
+    canActivate: [setupCompletedGuard, signedInGuard, inactiveAccountGuard],
+    loadComponent: () =>
+      import('./features/account-status/account-status.page').then((m) => m.AccountStatusPage),
+  },
+  {
+    // The app itself, in its shell: only after the setup, with a session and an active account.
     path: '',
-    canActivateChild: [setupCompletedGuard, signedInGuard],
+    canActivateChild: [setupCompletedGuard, signedInGuard, activeAccountGuard],
     loadComponent: () => import('./features/shell/shell.page').then((m) => m.ShellPage),
     children: [
       {

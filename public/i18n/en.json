@@ -45,6 +45,24 @@
     "retry": "Try again",
     "retrying": "Trying to connect…"
   },
+  "accountStatus": {
+    "signedInAs": "Signed in as {name}",
+    "pending": {
+      "title": "Waiting for approval",
+      "text": "An administrator of this family tree has to approve your account before you can open the tree. Once they have, check again.",
+      "still": "Not approved yet. Checked at {time, time, short}."
+    },
+    "disabled": {
+      "title": "Your account is disabled",
+      "text": "An administrator has disabled your account, so you can’t open the family tree. If you think this is a mistake, ask them to reactivate it.",
+      "still": "Still disabled. Checked at {time, time, short}."
+    },
+    "unknown": {
+      "title": "Your account"
+    },
+    "check": "Check again",
+    "signOut": "Sign out"
+  },
   "setup": {
     "steps": {
       "welcome": "Welcome",

@@ -6,7 +6,7 @@ export interface Problem {
   readonly status: number;
   readonly title?: string;
   readonly detail?: string;
-  /** Extension members, e.g. `users` of `role-in-use`. */
+  /** Extension members, e.g. `links` of `has-links`. */
   readonly [extension: string]: unknown;
 }
 

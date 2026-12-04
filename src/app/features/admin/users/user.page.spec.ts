@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { settle } from '../../../../testing/http';
@@ -23,6 +23,7 @@ import {
 import { API_BASE_URL, AdminUser, Me } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CurrentUser } from '../../../core/auth/current-user';
+import { UnsavedChanges } from '../../../core/unsaved/unsaved-changes';
 import { ConfirmDialog } from '../../../ui/dialog/confirm-dialog';
 import { UserTotals } from './user-totals';
 import { UserPage } from './user.page';
@@ -276,6 +277,75 @@ describe('UserPage', () => {
     expect(refreshTotals).toHaveBeenCalled();
   });
 
+  it.each([
+    ['waits for approval', PENDING, true],
+    ['is disabled', DISABLED, true],
+    ['is active', EDITOR, false],
+  ])('offers to delete a user who %s', async (_, user, offered) => {
+    const element = await open(ROOT_ME, user);
+
+    expect(button(element, 'Delete') !== undefined).toBe(offered);
+  });
+
+  it('asks before deleting a user, deletes them and goes back to the list', async () => {
+    let element = await open(ROOT_ME, DISABLED, { usersList: { status: 'disabled' } });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const confirm = vi.spyOn(TestBed.inject(ConfirmDialog), 'confirm').mockResolvedValue(false);
+
+    button(element, 'Delete')!.click();
+    await settle();
+    expect(confirm).toHaveBeenCalledWith({
+      title: 'Delete Gil Gone?',
+      message:
+        'Gil Gone’s account will be removed. What they added to the family tree stays. If they sign in again, they will get a new account.',
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
+    http.expectNone({ method: 'DELETE' });
+
+    confirm.mockResolvedValue(true);
+    // A level not saved yet goes with the user, so leaving doesn't ask about it.
+    level(element, 'Viewer').click();
+    element = await page();
+    expect(TestBed.inject(UnsavedChanges).any()).toBe(true);
+    button(element, 'Delete')!.click();
+    await settle();
+    const request = http.expectOne({ method: 'DELETE', url: `${API}/admin/users/gone` });
+    expect(request.request.headers.get('If-Match')).toBe('"1"');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await settle();
+
+    expect(TestBed.inject(UnsavedChanges).any()).toBe(false);
+    // The navigation's count of users waiting for approval follows.
+    expect(refreshTotals).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/admin/users'], {
+      queryParams: { status: 'disabled' },
+    });
+  });
+
+  it('stays on the page when deleting fails', async () => {
+    let element = await open(ROOT_ME, PENDING);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+    vi.spyOn(TestBed.inject(ConfirmDialog), 'confirm').mockResolvedValue(true);
+
+    button(element, 'Delete')!.click();
+    await settle();
+    http
+      .expectOne({ method: 'DELETE', url: `${API}/admin/users/new` })
+      .flush(
+        { type: 'urn:dulo:problem:concurrent-modification', status: 412 },
+        { status: 412, statusText: 'Precondition Failed' },
+      );
+    await settle();
+    element = await page();
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      'Someone else changed this',
+    );
+    expect(navigate).not.toHaveBeenCalled();
+    expect(refreshTotals).not.toHaveBeenCalled();
+  });
+
   it('leads back to the list it was opened from', async () => {
     const element = await open(ROOT_ME, EDITOR, { usersList: { status: 'active', q: 'edna' } });
 
@@ -357,6 +427,13 @@ describe('UserPage', () => {
     expect(button(element, 'Disable')).toBeUndefined();
     expect(levels(element).every((label) => label.endsWith('(disabled)'))).toBe(true);
     expect(button(element, 'Save')).toBeUndefined();
+  });
+
+  it('doesn’t offer to delete without access to the administration', async () => {
+    const element = await open(OBSERVER_ME, DISABLED);
+
+    expect(button(element, 'Reactivate')).toBeUndefined();
+    expect(button(element, 'Delete')).toBeUndefined();
   });
 
   it('is read-only without edit access to the administration', async () => {

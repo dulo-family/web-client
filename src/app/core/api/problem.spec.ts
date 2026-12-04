@@ -21,16 +21,16 @@ describe('toProblem', () => {
   it('reads a problem document, extensions included', () => {
     const problem = toProblem(
       problemResponse(409, {
-        type: 'urn:dulo:problem:role-in-use',
-        title: 'Role in use',
+        type: 'urn:dulo:problem:has-links',
+        title: 'Still linked',
         status: 409,
-        users: ['u1'],
+        links: [{ entityType: 'FAMILY', entityId: 'f1' }],
       }),
     );
 
-    expect(problem).toMatchObject({ type: 'urn:dulo:problem:role-in-use', status: 409 });
-    expect(problem['users']).toEqual(['u1']);
-    expect(problemCode(problem)).toBe('role-in-use');
+    expect(problem).toMatchObject({ type: 'urn:dulo:problem:has-links', status: 409 });
+    expect(problem['links']).toEqual([{ entityType: 'FAMILY', entityId: 'f1' }]);
+    expect(problemCode(problem)).toBe('has-links');
   });
 
   it('makes a network problem when there was no answer', () => {

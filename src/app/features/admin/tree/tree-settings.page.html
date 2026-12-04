@@ -47,11 +47,9 @@
                 [description]="feature.description | transloco"
                 [checked]="enabled()[feature.key] ?? false"
                 [disabled]="feature.locked || !editable()"
+                [note]="feature.locked ? ('admin.tree.locked' | transloco) : null"
                 (checkedChange)="setFeature(feature.key, $event)"
               />
-              @if (feature.locked) {
-                <p class="locked">{{ 'admin.tree.locked' | transloco }}</p>
-              }
             </li>
           }
         </ul>

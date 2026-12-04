@@ -1,5 +1,5 @@
 <dulo-page [title]="name()" [loading]="loading() && !loadError()">
-  <a pageTop class="back" routerLink="/admin/users">
+  <a pageTop class="back" routerLink="/admin/users" [queryParams]="listParams">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M15 6l-6 6 6 6" />
     </svg>
@@ -30,6 +30,12 @@
           <dt>{{ 'admin.user.provider' | transloco }}</dt>
           <dd>{{ provider() }}</dd>
         </div>
+        @if (firstSignIn(); as firstSignIn) {
+          <div class="row">
+            <dt>{{ 'admin.user.firstSignIn' | transloco }}</dt>
+            <dd>{{ firstSignIn }}</dd>
+          </div>
+        }
         <div class="row">
           <dt>{{ 'admin.user.lastSignIn' | transloco }}</dt>
           <dd>{{ lastSignIn() }}</dd>
@@ -41,7 +47,7 @@
         @let status = current()?.status ?? 'active';
         <p class="status">
           <span class="badge" [class]="'badge--' + status">
-            {{ 'admin.users.group.' + status | transloco }}
+            {{ 'admin.users.status.' + status | transloco }}
           </span>
           <span>{{ 'admin.user.statusNote.' + status | transloco: { name: name() } }}</span>
         </p>
@@ -56,7 +62,7 @@
                   <button
                     duloButton
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('active')"
                   >
                     {{ 'admin.users.approve' | transloco }}
@@ -67,7 +73,7 @@
                     duloButton
                     variant="secondary"
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('disabled')"
                   >
                     {{ 'admin.user.disable' | transloco }}
@@ -77,12 +83,23 @@
                   <button
                     duloButton
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('active')"
                   >
                     {{ 'admin.user.reactivate' | transloco }}
                   </button>
                 }
+              }
+              @if (deletable()) {
+                <button
+                  duloButton
+                  variant="secondary"
+                  type="button"
+                  [disabled]="changeStatus.busy() || remove.busy()"
+                  (click)="remove()"
+                >
+                  {{ 'admin.user.delete' | transloco }}
+                </button>
               }
             </div>
           }

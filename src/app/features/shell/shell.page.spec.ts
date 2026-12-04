@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { settle } from '../../../testing/http';
 import { provideI18nTesting } from '../../../testing/i18n';
 import { ME, VIEWER } from '../../../testing/me';
-import { DISABLED, PENDING, PENDING_ADMIN, ROOT } from '../../../testing/users';
+import { DISABLED, PENDING, PENDING_ADMIN, ROOT, usersPage } from '../../../testing/users';
 import { API_BASE_URL, AdminUser, Me } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { CurrentUser } from '../../core/auth/current-user';
@@ -17,7 +17,7 @@ import { ConfirmDialog } from '../../ui/dialog/confirm-dialog';
 import { ShellPage } from './shell.page';
 
 const ME_URL = 'http://api.test/api/v1/me';
-const USERS_URL = 'http://api.test/api/v1/admin/users';
+const USERS_URL = 'http://api.test/api/v1/admin/users?limit=1';
 
 @Component({ template: '<p>page</p>' })
 class Page {}
@@ -62,9 +62,9 @@ describe('ShellPage', () => {
     document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 
-  /** Answers the shell's reads of the users (administrators only), with no one waiting. */
+  /** Answers the shell's reads of the user counts (administrators only), with no one waiting. */
   async function answerUsers(users: AdminUser[] = [ROOT]): Promise<void> {
-    http.match(USERS_URL).forEach((request) => request.flush(users));
+    http.match(USERS_URL).forEach((request) => request.flush(usersPage(users)));
     await settle();
     await harness.fixture.whenStable();
   }
@@ -117,6 +117,16 @@ describe('ShellPage', () => {
     await harness.navigateByUrl('/');
     await answerUsers([ROOT]);
     expect(users().querySelector('.badge')).toBeNull();
+  });
+
+  it('doesn’t read the counts again when only the query changes, such as a list’s filters', async () => {
+    await open(ME);
+    await harness.navigateByUrl('/admin/users');
+    await answerUsers();
+
+    await harness.navigateByUrl('/admin/users?status=active&q=ivan');
+    await settle();
+    http.expectNone(USERS_URL);
   });
 
   it('leaves a page the user may no longer open when their permissions change', async () => {

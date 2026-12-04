@@ -20,6 +20,12 @@ describe('provideLoadingIndicator', () => {
       providers: [
         provideRouter([
           { path: 'slow', component: Page, canActivate: [() => gate.pipe(take(1))] },
+          {
+            path: 'list',
+            component: Page,
+            runGuardsAndResolvers: 'always',
+            canActivate: [() => gate.pipe(take(1))],
+          },
           { path: 'blocked', component: Page, canActivate: [() => false] },
           { path: 'broken', loadComponent: () => Promise.reject(new Error('no chunk')) },
           { path: '**', component: Page },
@@ -40,6 +46,25 @@ describe('provideLoadingIndicator', () => {
     await navigation;
 
     expect(indicator.busy()).toBe(false);
+  });
+
+  it('doesn’t count a change of only the query, such as a list’s filters', async () => {
+    const opened = router.navigateByUrl('/list');
+    await vi.waitFor(() => expect(gate.observed).toBe(true));
+    gate.next(true);
+    await opened;
+
+    const filtered = router.navigateByUrl('/list?status=active#top');
+    await vi.waitFor(() => expect(gate.observed).toBe(true));
+    expect(indicator.busy()).toBe(false);
+    gate.next(true);
+    await filtered;
+
+    const elsewhere = router.navigateByUrl('/slow?status=active');
+    await vi.waitFor(() => expect(gate.observed).toBe(true));
+    expect(indicator.busy()).toBe(true);
+    gate.next(true);
+    await elsewhere;
   });
 
   it('stops when a guard cancels the page change', async () => {

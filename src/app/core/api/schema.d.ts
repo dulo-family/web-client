@@ -4,52 +4,6 @@
  */
 
 export interface paths {
-  '/api/v1/admin/roles': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the roles
-     * @description Sorted by key.
-     */
-    get: operations['roles'];
-    put?: never;
-    /** Create a role */
-    post: operations['createRole'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/roles/{key}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get a role */
-    get: operations['role'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete a role
-     * @description Only roles nobody has and no identity provider maps to.
-     */
-    delete: operations['deleteRole'];
-    options?: never;
-    head?: never;
-    /**
-     * Change a role
-     * @description Left-out values stay as they are.
-     */
-    patch: operations['updateRole'];
-    trace?: never;
-  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -59,7 +13,7 @@ export interface paths {
     };
     /**
      * List the users
-     * @description Oldest first.
+     * @description In pages, sorted, with how many users match per status. Empty parameters don't filter.
      */
     get: operations['users'];
     put?: never;
@@ -81,7 +35,11 @@ export interface paths {
     get: operations['user'];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete a user
+     * @description Deletes a user who waits for approval or is disabled, with their roles, and ends their sign-ins, so their refresh tokens stop working. An active user must be disabled first. Nobody can delete themselves or the root user. The change history keeps the user's earlier changes and records the deletion. If the person signs in again, they get a new account.
+     */
+    delete: operations['deleteUser'];
     options?: never;
     head?: never;
     /**
@@ -100,7 +58,7 @@ export interface paths {
     };
     /**
      * List changes
-     * @description Newest first, in pages. Without administration access, changes to the tree settings, roles and users are left out.
+     * @description Newest first unless `order=asc`, in pages. Without administration access, changes to the tree settings, roles and users are left out.
      */
     get: operations['changes'];
     put?: never;
@@ -120,7 +78,7 @@ export interface paths {
     };
     /**
      * List events
-     * @description Sorted by date, the start of a range; undated events last. In pages.
+     * @description Sorted by date, the start of a range, by default. Undated events come last in both orders. In pages.
      */
     get: operations['events'];
     put?: never;
@@ -169,7 +127,7 @@ export interface paths {
     };
     /**
      * Get an event's history
-     * @description Every change to the event, oldest first, also after it was deleted.
+     * @description Every change to the event, also after it was deleted. In pages, newest first unless `order=asc`.
      */
     get: operations['eventHistory'];
     put?: never;
@@ -209,7 +167,7 @@ export interface paths {
     };
     /**
      * List families
-     * @description In the order they were created, to the millisecond, in pages.
+     * @description In the order they were created, to the millisecond, oldest first unless `order=desc`. In pages.
      */
     get: operations['families'];
     put?: never;
@@ -258,7 +216,7 @@ export interface paths {
     };
     /**
      * Get a family's history
-     * @description Every change to the family, oldest first, also after it was deleted.
+     * @description Every change to the family, also after it was deleted. In pages, newest first unless `order=asc`.
      */
     get: operations['familyHistory'];
     put?: never;
@@ -384,7 +342,7 @@ export interface paths {
     };
     /**
      * Get a person's history
-     * @description Every change to the person, oldest first, also after they were deleted.
+     * @description Every change to the person, also after they were deleted. In pages, newest first unless `order=asc`.
      */
     get: operations['personHistory'];
     put?: never;
@@ -424,7 +382,7 @@ export interface paths {
     };
     /**
      * List places
-     * @description Sorted by name, in pages.
+     * @description Sorted by name, in pages. Accents don't count, and Cyrillic names come after Latin ones.
      */
     get: operations['places'];
     put?: never;
@@ -473,7 +431,7 @@ export interface paths {
     };
     /**
      * Get a place's history
-     * @description Every change to the place, oldest first, also after it was deleted.
+     * @description Every change to the place, also after it was deleted. In pages, newest first unless `order=asc`.
      */
     get: operations['placeHistory'];
     put?: never;
@@ -535,7 +493,7 @@ export interface paths {
     put?: never;
     /**
      * Complete the setup
-     * @description Creates the tree and the roles, and makes the signed-in caller the root user, who may do everything. Works once.
+     * @description Creates the tree and makes the signed-in caller the root user, who may do everything. Works once.
      */
     post: operations['complete'];
     delete?: never;
@@ -637,6 +595,11 @@ export interface components {
       claimRoles: string[];
       displayName?: string | null;
       email?: string | null;
+      /**
+       * Format: date-time
+       * @description When the user first signed in, which is when they became a user. Null for users from before the change history.
+       */
+      firstSignIn?: string | null;
       id: string;
       /** Format: date-time */
       lastSignIn: string;
@@ -818,7 +781,7 @@ export interface components {
       id: string;
       /** @description What the user may do right now, per enabled feature. Empty while the account is not active. */
       permissions: components['schemas']['FeatureAccess'][];
-      /** @description Role keys, from the identity provider's claims and assigned by hand. */
+      /** @description Role keys (viewer, contributor, editor, admin), from the identity provider's claims and assigned by hand. The highest one counts. */
       roles: string[];
       /** @description True for the user who did the initial setup. */
       root: boolean;
@@ -970,44 +933,12 @@ export interface components {
       /** @description The id of a change from the record's history: the record gets the state it had right after it. Not a deletion. */
       eventId: string;
     };
-    RoleChangeRequest: {
-      name?: string | null;
-      /** @description Replaces all of the role's permissions. */
-      permissions?: components['schemas']['FeatureAccess'][] | null;
-    };
-    RoleCreateRequest: {
-      /**
-       * @description Lowercase letters, digits and hyphens.
-       * @example readers
-       */
-      key: string;
-      name: string;
-      permissions: components['schemas']['FeatureAccess'][];
-    };
-    RoleRequest: {
-      /**
-       * @description Lowercase letters, digits and hyphens.
-       * @example readers
-       */
-      key: string;
-      name: string;
-      permissions: components['schemas']['FeatureAccess'][];
-    };
     RoleResponse: {
-      /** @description Admin, editor, contributor and viewer are built in. */
-      builtIn: boolean;
-      /**
-       * @description Lowercase letters, digits and hyphens.
-       * @example editor
-       */
-      key: string;
+      /** @enum {string} */
+      key: 'viewer' | 'contributor' | 'editor' | 'admin';
+      /** @description English name. Clients show a translation of the key instead. */
       name: string;
       permissions: components['schemas']['FeatureAccess'][];
-      /**
-       * Format: int64
-       * @description Also the ETag; send it in If-Match to change the role.
-       */
-      version: number;
     };
     ServerResponse: {
       /**
@@ -1030,7 +961,7 @@ export interface components {
        * @enum {string}
        */
       registrationMode: 'auto' | 'approval';
-      /** @description The built-in roles with their default permissions. */
+      /** @description The built-in roles, from the most permissions to the fewest. */
       roles: components['schemas']['RoleResponse'][];
     };
     SetupIdentityProviderResponse: {
@@ -1062,8 +993,6 @@ export interface components {
        * @example The Smiths
        */
       name: string;
-      /** @description Roles to create or change. Built-in roles that are left out get their default permissions. Every role an identity provider maps to must exist. */
-      roles?: components['schemas']['RoleRequest'][] | null;
     };
     SetupStatusResponse: {
       /** @description True until the initial setup is done. Until then the rest of the API answers 503. */
@@ -1086,13 +1015,28 @@ export interface components {
       version: number;
     };
     UserChangeRequest: {
-      /** @description Role keys, replacing the roles an administrator assigned. */
+      /** @description Role keys (viewer, contributor, editor, admin), replacing the roles an administrator assigned. */
       manualRoles?: string[] | null;
       /**
        * @description `active` approves a pending user or reactivates a disabled one.
        * @enum {string|null}
        */
       status?: 'active' | 'pending' | 'disabled' | null;
+    };
+    UserCounts: {
+      /** Format: int64 */
+      active: number;
+      /** Format: int64 */
+      disabled: number;
+      /** Format: int64 */
+      pending: number;
+    };
+    UserPageResponse: {
+      /** @description How many users match every filter but `status`, per status. Without filters, the totals. */
+      counts: components['schemas']['UserCounts'];
+      items: components['schemas']['AdminUserResponse'][];
+      /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
+      next?: string | null;
     };
   };
   responses: never;
@@ -1103,300 +1047,51 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  roles: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The roles */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RoleResponse'][];
-        };
-      };
-      /** @description The caller may not do this: they lack the access, the role is built in and they aren't root, or the role grants more than they may do themselves. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  createRole: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RoleCreateRequest'];
-      };
-    };
-    responses: {
-      /** @description The new role. Its address is in Location. */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RoleResponse'];
-        };
-      };
-      /** @description Invalid role, e.g. an invalid key or an unknown feature. The problem type is `urn:dulo:problem:validation`. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description The caller may not do this: they lack the access, the role is built in and they aren't root, or the role grants more than they may do themselves. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description A role with the key exists. The problem type is `urn:dulo:problem:role-exists`. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The role */
-      200: {
-        headers: {
-          /** @description Version of the role */
-          ETag?: string;
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RoleResponse'];
-        };
-      };
-      /** @description The caller may not do this: they lack the access, the role is built in and they aren't root, or the role grants more than they may do themselves. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description No such role. The problem type is `urn:dulo:problem:not-found`. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  deleteRole: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description The ETag of the resource as last read. A change to an outdated copy fails with 412. */
-        'If-Match': string | null;
-      };
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Deleted */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Built-in roles can't be deleted. The problem type is `urn:dulo:problem:validation`. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description The caller may not do this: they lack the access, the role is built in and they aren't root, or the role grants more than they may do themselves. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description No such role. The problem type is `urn:dulo:problem:not-found`. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Users have the role, or an identity provider maps to it. The problem type is `urn:dulo:problem:role-in-use`. Its `users` member lists the ids of the users who have it, and `identityProviders` the providers whose configuration maps to it. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description The role changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
-      412: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description If-Match is missing. The problem type is `urn:dulo:problem:precondition-required`. */
-      428: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  updateRole: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description The ETag of the resource as last read. A change to an outdated copy fails with 412. */
-        'If-Match': string | null;
-      };
-      path: {
-        key: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RoleChangeRequest'];
-      };
-    };
-    responses: {
-      /** @description The changed role */
-      200: {
-        headers: {
-          /** @description New version of the role */
-          ETag?: string;
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RoleResponse'];
-        };
-      };
-      /** @description Invalid change, e.g. an unknown feature. The problem type is `urn:dulo:problem:validation`. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description The caller may not do this: they lack the access, the role is built in and they aren't root, or the role grants more than they may do themselves. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description No such role. The problem type is `urn:dulo:problem:not-found`. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description The role changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
-      412: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description If-Match is missing. The problem type is `urn:dulo:problem:precondition-required`. */
-      428: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
   users: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Only users whose display name or email contains every word of this text. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
+        q?: string | null;
+        /** @description Only users with this level: the highest of their roles, from the provider and assigned by hand, or `none`. */
+        level?: 'none' | 'viewer' | 'contributor' | 'editor' | 'admin';
+        /** @description Only users who sign in with this identity provider. */
+        provider?: string | null;
+        /** @description Only users with this status. */
+        status?: 'pending' | 'active' | 'disabled';
+        /** @description What to sort by: when the users first or last signed in, or the display name (the email without one). Users with the same value are sorted by when they first signed in, in the same order. */
+        sort?: 'first-sign-in' | 'name' | 'last-sign-in';
+        /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
+        after?: string | null;
+        /** @description Page size, 1 to 200. */
+        limit?: number;
+      };
       header?: never;
       path?: never;
       cookie?: never;
     };
     requestBody?: never;
     responses: {
-      /** @description The users */
+      /** @description One page of users */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['AdminUserResponse'][];
+          'application/json': components['schemas']['UserPageResponse'];
         };
       };
-      /** @description The caller may not do this: they lack the access, or, unless they are root, the user may do more than they may, or an added role grants more than they have. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
+      /** @description An unknown level, status, sort or order, a search longer than 100 characters, an invalid limit, or a cursor that is invalid or comes from another sort or order. The problem type is `urn:dulo:problem:validation`. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller may not do this. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1429,7 +1124,7 @@ export interface operations {
           'application/json': components['schemas']['AdminUserResponse'];
         };
       };
-      /** @description The caller may not do this: they lack the access, or, unless they are root, the user may do more than they may, or an added role grants more than they have. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
+      /** @description The caller may not do this. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1440,6 +1135,83 @@ export interface operations {
       };
       /** @description No such user. The problem type is `urn:dulo:problem:not-found`. */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  deleteUser: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The ETag of the resource as last read. A change to an outdated copy fails with 412. */
+        'If-Match': string | null;
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The user is deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The caller themselves or the root user. The problem type is `urn:dulo:problem:validation`. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller may not do this. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such user. The problem type is `urn:dulo:problem:not-found`. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user is active; disable them first. The problem type is `urn:dulo:problem:user-active`. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description If-Match is missing. The problem type is `urn:dulo:problem:precondition-required`. */
+      428: {
         headers: {
           [name: string]: unknown;
         };
@@ -1487,7 +1259,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description The caller may not do this: they lack the access, or, unless they are root, the user may do more than they may, or an added role grants more than they have. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
+      /** @description The caller may not do this. The problem type is `urn:dulo:problem:forbidden`, or says why the account is not active. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1538,7 +1310,9 @@ export interface operations {
         from?: string | null;
         /** @description Only changes before this time (ISO 8601). */
         to?: string | null;
-        /** @description The `next` cursor of the previous page; leave it out for the first page. */
+        /** @description `desc` (the default): newest first. `asc`: oldest first. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
         after?: string | null;
         /** @description Page size, 1 to 200. */
         limit?: number;
@@ -1558,7 +1332,7 @@ export interface operations {
           'application/json': components['schemas']['PageResponseChangeEvent'];
         };
       };
-      /** @description An unknown entity type, an invalid cursor, limit or time range. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An unknown entity type or order, an invalid cursor, limit or time range, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1589,7 +1363,11 @@ export interface operations {
         family?: string | null;
         /** @description Only events of this type: baptism, birth, burial, cremation, custom, death, divorce, education, emigration, engagement, immigration, marriage, military, occupation or residence. */
         type?: string | null;
-        /** @description The `next` cursor of the previous page; leave it out for the first page. */
+        /** @description `date`: the date, the start of a range; undated events last. `created`: when the event was added. */
+        sort?: 'created' | 'date';
+        /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
         after?: string | null;
         /** @description Page size, 1 to 200. */
         limit?: number;
@@ -1609,7 +1387,7 @@ export interface operations {
           'application/json': components['schemas']['PageResponseEvent'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1655,7 +1433,7 @@ export interface operations {
           'application/json': components['schemas']['Event'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1697,7 +1475,7 @@ export interface operations {
           'application/json': components['schemas']['Event'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1755,7 +1533,7 @@ export interface operations {
           'application/json': components['schemas']['Event'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1823,7 +1601,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1872,7 +1650,20 @@ export interface operations {
   };
   eventHistory: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Only changes by the user with this id. */
+        actor?: string | null;
+        /** @description Only changes at or after this time (ISO 8601). */
+        from?: string | null;
+        /** @description Only changes before this time (ISO 8601). */
+        to?: string | null;
+        /** @description `desc` (the default): newest first. `asc`: oldest first. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
+        after?: string | null;
+        /** @description Page size, 1 to 200. */
+        limit?: number;
+      };
       header?: never;
       path: {
         id: string;
@@ -1881,16 +1672,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The changes */
+      /** @description One page of changes */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ChangeEvent'][];
+          'application/json': components['schemas']['PageResponseChangeEvent'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1951,7 +1742,7 @@ export interface operations {
           'application/json': components['schemas']['Event'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2012,7 +1803,9 @@ export interface operations {
       query?: {
         /** @description Only families with this person as a partner or child. */
         member?: string | null;
-        /** @description The `next` cursor of the previous page; leave it out for the first page. */
+        /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
         after?: string | null;
         /** @description Page size, 1 to 200. */
         limit?: number;
@@ -2032,7 +1825,7 @@ export interface operations {
           'application/json': components['schemas']['PageResponseFamily'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2078,7 +1871,7 @@ export interface operations {
           'application/json': components['schemas']['Family'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2120,7 +1913,7 @@ export interface operations {
           'application/json': components['schemas']['Family'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2178,7 +1971,7 @@ export interface operations {
           'application/json': components['schemas']['Family'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2249,7 +2042,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2307,7 +2100,20 @@ export interface operations {
   };
   familyHistory: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Only changes by the user with this id. */
+        actor?: string | null;
+        /** @description Only changes at or after this time (ISO 8601). */
+        from?: string | null;
+        /** @description Only changes before this time (ISO 8601). */
+        to?: string | null;
+        /** @description `desc` (the default): newest first. `asc`: oldest first. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
+        after?: string | null;
+        /** @description Page size, 1 to 200. */
+        limit?: number;
+      };
       header?: never;
       path: {
         id: string;
@@ -2316,16 +2122,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The changes */
+      /** @description One page of changes */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ChangeEvent'][];
+          'application/json': components['schemas']['PageResponseChangeEvent'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2386,7 +2192,7 @@ export interface operations {
           'application/json': components['schemas']['Family'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2494,11 +2300,13 @@ export interface operations {
   people: {
     parameters: {
       query?: {
-        /** @description Only people with a name that contains this text, ignoring case. All names and all their parts count. */
+        /** @description Only people whose names contain every word of this text. All names and all their parts count. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
         q?: string | null;
-        /** @description `given`: given name, then surname. `surname`: surname, then given name. A cursor only reads on in the order it was made for. */
+        /** @description `given`: given name, then surname. `surname`: surname, then given name. Accents don't count, and Cyrillic names come after Latin ones. */
         sort?: 'given' | 'surname';
-        /** @description The `next` cursor of the previous page; leave it out for the first page. */
+        /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
         after?: string | null;
         /** @description Page size, 1 to 200. */
         limit?: number;
@@ -2518,7 +2326,7 @@ export interface operations {
           'application/json': components['schemas']['PageResponsePerson'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2564,7 +2372,7 @@ export interface operations {
           'application/json': components['schemas']['Person'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2606,7 +2414,7 @@ export interface operations {
           'application/json': components['schemas']['Person'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2664,7 +2472,7 @@ export interface operations {
           'application/json': components['schemas']['Person'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2735,7 +2543,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2793,7 +2601,20 @@ export interface operations {
   };
   personHistory: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Only changes by the user with this id. */
+        actor?: string | null;
+        /** @description Only changes at or after this time (ISO 8601). */
+        from?: string | null;
+        /** @description Only changes before this time (ISO 8601). */
+        to?: string | null;
+        /** @description `desc` (the default): newest first. `asc`: oldest first. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
+        after?: string | null;
+        /** @description Page size, 1 to 200. */
+        limit?: number;
+      };
       header?: never;
       path: {
         id: string;
@@ -2802,16 +2623,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The changes */
+      /** @description One page of changes */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ChangeEvent'][];
+          'application/json': components['schemas']['PageResponseChangeEvent'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2872,7 +2693,7 @@ export interface operations {
           'application/json': components['schemas']['Person'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2931,9 +2752,11 @@ export interface operations {
   places: {
     parameters: {
       query?: {
-        /** @description Only places whose name contains this text, ignoring case. */
+        /** @description Only places whose name contains every word of this text. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
         q?: string | null;
-        /** @description The `next` cursor of the previous page; leave it out for the first page. */
+        /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
         after?: string | null;
         /** @description Page size, 1 to 200. */
         limit?: number;
@@ -2953,7 +2776,7 @@ export interface operations {
           'application/json': components['schemas']['PageResponsePlace'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2999,7 +2822,7 @@ export interface operations {
           'application/json': components['schemas']['Place'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3041,7 +2864,7 @@ export interface operations {
           'application/json': components['schemas']['Place'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3099,7 +2922,7 @@ export interface operations {
           'application/json': components['schemas']['Place'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3170,7 +2993,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3228,7 +3051,20 @@ export interface operations {
   };
   placeHistory: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Only changes by the user with this id. */
+        actor?: string | null;
+        /** @description Only changes at or after this time (ISO 8601). */
+        from?: string | null;
+        /** @description Only changes before this time (ISO 8601). */
+        to?: string | null;
+        /** @description `desc` (the default): newest first. `asc`: oldest first. */
+        order?: 'asc' | 'desc';
+        /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
+        after?: string | null;
+        /** @description Page size, 1 to 200. */
+        limit?: number;
+      };
       header?: never;
       path: {
         id: string;
@@ -3237,16 +3073,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The changes */
+      /** @description One page of changes */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ChangeEvent'][];
+          'application/json': components['schemas']['PageResponseChangeEvent'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3307,7 +3143,7 @@ export interface operations {
           'application/json': components['schemas']['Place'];
         };
       };
-      /** @description An invalid id, body, cursor or limit. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3435,7 +3271,7 @@ export interface operations {
           'application/json': components['schemas']['TreeResponse'];
         };
       };
-      /** @description Invalid request, e.g. an unknown feature or a role a provider maps to but the request doesn't define. The problem type is `urn:dulo:problem:validation`. */
+      /** @description Invalid request, e.g. an unknown feature. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;

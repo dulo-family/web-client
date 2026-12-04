@@ -34,7 +34,8 @@
     "label": "Account",
     "settings": "Settings",
     "signedOut": "Not signed in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Your account, {name}"
   },
   "signIn": {
     "title": "Sign in",
@@ -62,6 +63,24 @@
     },
     "check": "Check again",
     "signOut": "Sign out"
+  },
+  "account": {
+    "email": "Email",
+    "provider": "You sign in with",
+    "firstSignIn": "First sign-in",
+    "lastSignIn": "Last sign-in",
+    "fromProvider": "Your name and email come from your identity provider, so you change them there. Dulo takes them over at your next sign-in.",
+    "level": {
+      "label": "Access level",
+      "source": {
+        "provider": "Your identity provider gives you this level at every sign-in.",
+        "administrator": "An administrator gave you this level.",
+        "none": "Nobody has given you access yet. An administrator can."
+      },
+      "root": "As the owner, you may do everything, regardless of your level."
+    },
+    "manage": "Manage in Administration",
+    "retry": "Try again"
   },
   "setup": {
     "steps": {

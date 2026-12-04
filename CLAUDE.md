@@ -165,7 +165,8 @@ public/i18n/ translations (en, bg)
   (`src/app/ui/user-menu`) at its right, so theme and language are always in the same place, in
   one CDK menu. Its button is the account: the avatar (and the name on wide screens), or without
   an `account` an outlined person and "Not signed in". The menu starts with that in full (the
-  button may cut it short), then Theme (three radio icons in a row, which leave the menu open: `KeepsMenuOpen`) and Language (a submenu,
+  button may cut it short; a link to `/account` when the page passes `accountLink`, as the shell
+  does), then Theme (three radio icons in a row, which leave the menu open: `KeepsMenuOpen`) and Language (a submenu,
   which a click keeps open: `SubmenuStaysOpen`), and with an account Sign out, which the page
   handles: the shell leaves with `signOut()`, the setup signs out in place and goes back to its
   sign-in step. The setup takes the account from its store (`menuAccount()`), never from `/me`;
@@ -204,7 +205,8 @@ public/i18n/ translations (en, bg)
   to the list it came from.
 - Roles are only the built-in ones (user decision: a family tree needs no custom roles), shown as
   access levels from the fewest permissions to the most (`ACCESS_LEVELS` in
-  `features/admin/users/users.ts`: viewer, contributor, editor, admin), shown as a ladder
+  `core/users/users.ts`, with `levelOf`, `userLevel`, `userName` and `providerName`: viewer,
+  contributor, editor, admin), shown as a ladder
   (`<dulo-level-ladder>`, highest at the top, each level saying what it adds, the ones below the
   chosen one marked included). A user's level is the highest of their roles. Roles from the
   identity provider (`claimRoles`) come back at every sign-in, so its level is the lowest that can
@@ -213,6 +215,13 @@ public/i18n/ translations (en, bg)
   assigned by hand are kept.
   Only Administrator grants the administration, so every administrator may change everyone except
   themselves (status) and root. Lowering your own level below Administrator asks first.
+- Your account (`features/account`, `/account` in the shell for every active user, opened from
+  the user menu): read-only, from `CurrentUser`, which it asks again on opening (blurred until the
+  answer comes, so a level an administrator just changed shows). It shows the level with all it
+  allows, where it comes from (the identity provider's when it gives that level, else an
+  administrator's), and for administrators a link to their page under `/admin/users/{id}`, which
+  isn't reused for it. The shell blurs the user menu only while `/me` isn't known yet, not when
+  it's asked again.
 - Changes to versioned records (tree, users; later genealogy records) send
   `ifMatch(record.version)` (`src/app/core/api/if-match.ts`) as headers: the body's `version` is
   the ETag, so response headers aren't read. Show a failed save with

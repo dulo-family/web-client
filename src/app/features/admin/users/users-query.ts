@@ -1,6 +1,6 @@
 import { Params, ParamMap } from '@angular/router';
 import { AdminUser } from '../../../core/api/api';
-import { ACCESS_LEVELS, AccessLevel, NO_ACCESS } from './users';
+import { ACCESS_LEVELS, AccessLevel, NO_ACCESS } from '../../../core/users/users';
 
 export type UserStatus = AdminUser['status'];
 export type UserLevel = AccessLevel | typeof NO_ACCESS;

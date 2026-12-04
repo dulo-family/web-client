@@ -7,7 +7,12 @@ export const ME: Me = {
   email: 'ada@example.com',
   status: 'active',
   root: false,
-  roles: ['editor'],
+  provider: 'pocket',
+  claimRoles: ['viewer'],
+  manualRoles: ['editor'],
+  firstSignIn: '2026-10-12T16:45:00Z',
+  lastSignIn: '2026-11-30T09:30:00Z',
+  roles: ['viewer', 'editor'],
   permissions: [
     { feature: 'people', access: ['view', 'edit'] },
     { feature: 'administration', access: ['view'] },
@@ -20,6 +25,8 @@ export const VIEWER: Me = {
   id: 'u2',
   displayName: 'Ben',
   email: null,
+  claimRoles: ['viewer'],
+  manualRoles: [],
   roles: ['viewer'],
   permissions: [{ feature: 'people', access: ['view'] }],
 };
@@ -31,6 +38,8 @@ export const WAITING: Me = {
   displayName: 'Cleo',
   email: 'cleo@example.com',
   status: 'pending',
+  claimRoles: [],
+  manualRoles: [],
   roles: [],
   permissions: [],
 };

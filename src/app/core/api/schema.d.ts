@@ -776,11 +776,24 @@ export interface components {
       field: string;
     };
     MeResponse: {
+      /** @description Roles mapped from the provider's claims at the last sign-in. */
+      claimRoles: string[];
       displayName?: string | null;
       email?: string | null;
+      /**
+       * Format: date-time
+       * @description When the user first signed in, which is when they became a user. Null for users from before the change history.
+       */
+      firstSignIn?: string | null;
       id: string;
+      /** Format: date-time */
+      lastSignIn: string;
+      /** @description Roles an administrator assigned. */
+      manualRoles: string[];
       /** @description What the user may do right now, per enabled feature. Empty while the account is not active. */
       permissions: components['schemas']['FeatureAccess'][];
+      /** @description The identity provider the user signs in with. */
+      provider: string;
       /** @description Role keys (viewer, contributor, editor, admin), from the identity provider's claims and assigned by hand. The highest one counts. */
       roles: string[];
       /** @description True for the user who did the initial setup. */

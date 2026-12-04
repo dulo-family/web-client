@@ -6,6 +6,7 @@ import {
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
 import { ConnectedPosition } from '@angular/cdk/overlay';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,6 +19,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { ThemePreference, ThemeService } from '../../core/theme/theme.service';
@@ -93,8 +95,9 @@ export class KeepsMenuOpen {
 /**
  * The menu at the top right of every page. Its button is the account: the avatar and, on wide
  * screens, the name, or a placeholder and "Not signed in" without an `account`. The menu starts
- * with who that is in full (the button may cut the name short), then the theme (three icons in a
- * row) and the language (a submenu), and with an account Sign out. What signing out means is the
+ * with who that is in full (the button may cut the name short), a link to their account page
+ * when the page gives one (`accountLink`), then the theme (three icons in a row) and the language
+ * (a submenu), and with an account Sign out. What signing out means is the
  * page's: it handles `signOut` and passes `busy` while it runs.
  */
 @Component({
@@ -107,6 +110,8 @@ export class KeepsMenuOpen {
     CdkMenuTrigger,
     KeepsMenuOpen,
     Loading,
+    NgTemplateOutlet,
+    RouterLink,
     SubmenuStaysOpen,
     TranslocoPipe,
   ],
@@ -121,6 +126,8 @@ export class UserMenu {
 
   /** The signed-in user; null on pages without one. */
   readonly account = input<MenuAccount | null>(null);
+  /** Where the account's own page is, for the name and email at the top; null: no link. */
+  readonly accountLink = input<string | null>(null);
   /** The account is still loading: its button shows a blurred placeholder. */
   readonly loading = input(false, { transform: booleanAttribute });
   /** Signing out is under way: the button is disabled. */

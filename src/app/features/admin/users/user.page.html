@@ -47,7 +47,7 @@
         @let status = current()?.status ?? 'active';
         <p class="status">
           <span class="badge" [class]="'badge--' + status">
-            {{ 'admin.users.group.' + status | transloco }}
+            {{ 'admin.users.status.' + status | transloco }}
           </span>
           <span>{{ 'admin.user.statusNote.' + status | transloco: { name: name() } }}</span>
         </p>

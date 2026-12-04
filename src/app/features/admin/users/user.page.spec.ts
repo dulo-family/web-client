@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { settle } from '../../../../testing/http';
 import { provideI18nTesting } from '../../../../testing/i18n';
@@ -144,6 +145,14 @@ describe('UserPage', () => {
       ['Signs in with', 'PocketID'],
       ['Last sign-in', expect.stringMatching(/^Nov 30, 2026/)],
     ]);
+  });
+
+  it('names one user’s status, not the list’s group', async () => {
+    const element = await open(ROOT_ME, PENDING);
+    TestBed.inject(TranslocoService).setActiveLang('bg');
+    await page();
+
+    expect(text(element.querySelector('.status .badge'))).toBe('Очаква одобрение');
   });
 
   it('doesn’t offer levels below the one the provider gives', async () => {

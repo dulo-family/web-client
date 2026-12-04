@@ -274,6 +274,11 @@
         "active": "Active",
         "disabled": "Disabled"
       },
+      "status": {
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "disabled": "Disabled"
+      },
       "you": "You",
       "root": "Owner",
       "signsInWith": "Signs in with {provider}",

@@ -79,12 +79,6 @@
   list-style: none;
 }
 
-.locked {
-  margin-inline-start: calc(3rem + var(--space-4));
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .section {
   display: grid;
   gap: var(--space-3);

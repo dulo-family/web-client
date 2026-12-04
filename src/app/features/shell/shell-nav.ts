@@ -10,7 +10,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CurrentUser } from '../../core/auth/current-user';
 import { Wordmark } from '../../ui/wordmark/wordmark';
-import { UserList } from '../admin/users/user-list';
+import { UserTotals } from '../admin/users/user-totals';
 
 interface NavLink {
   readonly path: string;
@@ -41,7 +41,7 @@ export const ADMIN_LINKS: readonly NavLink[] = [
 })
 export class ShellNav {
   protected readonly user = inject(CurrentUser);
-  protected readonly users = inject(UserList);
+  protected readonly users = inject(UserTotals);
   protected readonly adminLinks = ADMIN_LINKS;
 
   /** Shows a close button (in the drawer). */

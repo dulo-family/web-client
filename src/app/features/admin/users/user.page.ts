@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -29,7 +30,8 @@ import { Loading } from '../../../ui/loading/loading';
 import { Page } from '../../../ui/page/page';
 import { ProblemAlert } from '../../../ui/problem-alert/problem-alert';
 import { LevelLadder, LevelOption } from './level-ladder';
-import { UserList } from './user-list';
+import { UserTotals } from './user-totals';
+import { usersListParams } from './users-query';
 import {
   ACCESS_LEVELS,
   AccessLevel,
@@ -70,7 +72,7 @@ export class UserPage {
   private readonly locale = inject(LocaleService);
   private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(ConfirmDialog);
-  private readonly list = inject(UserList);
+  private readonly totals = inject(UserTotals);
   private readonly currentUser = inject(CurrentUser);
 
   private readonly id = toSignal(
@@ -80,6 +82,9 @@ export class UserPage {
   private readonly url = computed(() =>
     apiUrl(this.base, `/admin/users/${encodeURIComponent(this.id())}`),
   );
+
+  /** The list's query when the page was opened from it, so the link back returns to the same list. */
+  protected readonly listParams = usersListParams(inject(Location).getState());
 
   protected readonly user = httpResource<AdminUser>(() => this.url());
   private readonly providersResource = httpResource<IdentityProvider[]>(() =>
@@ -213,6 +218,7 @@ export class UserPage {
     this.statusError.set(null);
     try {
       this.applied(await this.patch(user, { status }));
+      void this.totals.refresh();
     } catch (error: unknown) {
       this.statusError.set(error);
     }
@@ -261,7 +267,6 @@ export class UserPage {
 
   private applied(saved: AdminUser): void {
     this.user.set(saved);
-    this.list.replace(saved);
   }
 
   /** Whether you are taking yourself below Administrator, out of the administration (root never is). */

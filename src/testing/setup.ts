@@ -21,15 +21,11 @@ export const DEFAULTS: SetupDefaults = {
     {
       key: 'admin',
       name: 'Administrator',
-      builtIn: true,
-      version: 0,
       permissions: [{ feature: 'people', access: ['view', 'create', 'edit', 'delete'] }],
     },
     {
       key: 'viewer',
       name: 'Viewer',
-      builtIn: true,
-      version: 0,
       permissions: [{ feature: 'people', access: ['view'] }],
     },
   ],

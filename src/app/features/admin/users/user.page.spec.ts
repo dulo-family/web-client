@@ -1,8 +1,10 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { settle } from '../../../../testing/http';
 import { provideI18nTesting } from '../../../../testing/i18n';
@@ -21,8 +23,9 @@ import {
 import { API_BASE_URL, AdminUser, Me } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CurrentUser } from '../../../core/auth/current-user';
+import { UnsavedChanges } from '../../../core/unsaved/unsaved-changes';
 import { ConfirmDialog } from '../../../ui/dialog/confirm-dialog';
-import { UserList } from './user-list';
+import { UserTotals } from './user-totals';
 import { UserPage } from './user.page';
 
 const API = 'http://api.test/api/v1';
@@ -30,8 +33,10 @@ const API = 'http://api.test/api/v1';
 describe('UserPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<UserPage>;
+  const refreshTotals = vi.fn();
 
-  function create(me: Me, user: AdminUser): void {
+  function create(me: Me, user: AdminUser, state?: unknown): void {
+    refreshTotals.mockReset().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -41,16 +46,20 @@ describe('UserPage', () => {
         { provide: API_BASE_URL, useValue: 'http://api.test' },
         { provide: AuthService, useValue: { userId: signal(me.id) } },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: user.id })) } },
+        { provide: UserTotals, useValue: { refresh: refreshTotals } },
         provideCurrentUser(me),
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    if (state) {
+      TestBed.inject(Location).replaceState(`/admin/users/${user.id}`, '', state);
+    }
     fixture = TestBed.createComponent(UserPage);
     TestBed.tick();
   }
 
-  async function open(me: Me, user: AdminUser): Promise<HTMLElement> {
-    create(me, user);
+  async function open(me: Me, user: AdminUser, state?: unknown): Promise<HTMLElement> {
+    create(me, user, state);
     http.expectOne(`${API}/admin/users/${user.id}`).flush(user);
     http.expectOne(`${API}/identity-providers`).flush(PROVIDERS);
     return page();
@@ -86,6 +95,12 @@ describe('UserPage', () => {
     [...page.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find(
       (radio) => text(radio.querySelector('.label')) === label,
     )!;
+  /** The summary's rows: label and value. */
+  const summary = (page: HTMLElement) =>
+    [...page.querySelectorAll('.summary .row')].map((row) => [
+      text(row.querySelector('dt')),
+      text(row.querySelector('dd')),
+    ]);
   const levelNotes = (page: HTMLElement) =>
     [...page.querySelectorAll('#user-level-notes p')].map((p) => text(p));
   it('shows a blurred placeholder while the user loads', () => {
@@ -107,9 +122,10 @@ describe('UserPage', () => {
     expect(text(element.querySelector('h1'))).toBe('Edna');
     expect(element.querySelector('h1')?.getAttribute('aria-busy')).toBeNull();
     expect(element.querySelector('a[href="/admin/users"]')).not.toBeNull();
-    expect([...element.querySelectorAll('.summary dd')].map((dd) => text(dd))).toEqual([
-      'PocketID',
-      expect.stringMatching(/^Nov 30, 2026/),
+    expect(summary(element)).toEqual([
+      ['Signs in with', 'PocketID'],
+      ['First sign-in', expect.stringMatching(/^Oct 12, 2026/)],
+      ['Last sign-in', expect.stringMatching(/^Nov 30, 2026/)],
     ]);
     expect(text(element.querySelector('.status'))).toBe(
       'Active Edna can use Dulo with the access level selected below.',
@@ -123,6 +139,28 @@ describe('UserPage', () => {
     // Nothing below Viewer, so nothing to explain.
     expect(levelNotes(element)).toEqual([]);
     expect(button(element, 'Save')?.disabled).toBe(true);
+  });
+
+  it('leaves the first sign-in out when it isn’t known', async () => {
+    const element = await open(ROOT_ME, {
+      ...EDITOR,
+      email: 'edna@example.com',
+      firstSignIn: null,
+    });
+
+    expect(summary(element)).toEqual([
+      ['Email', 'edna@example.com'],
+      ['Signs in with', 'PocketID'],
+      ['Last sign-in', expect.stringMatching(/^Nov 30, 2026/)],
+    ]);
+  });
+
+  it('names one user’s status, not the list’s group', async () => {
+    const element = await open(ROOT_ME, PENDING);
+    TestBed.inject(TranslocoService).setActiveLang('bg');
+    await page();
+
+    expect(text(element.querySelector('.status .badge'))).toBe('Очаква одобрение');
   });
 
   it('doesn’t offer levels below the one the provider gives', async () => {
@@ -167,7 +205,6 @@ describe('UserPage', () => {
 
   it('saves the level against the version it read', async () => {
     let element = await open(ROOT_ME, EDITOR);
-    const replace = vi.spyOn(TestBed.inject(UserList), 'replace');
 
     level(element, 'Administrator').click();
     element = await page();
@@ -183,7 +220,8 @@ describe('UserPage', () => {
 
     expect(text(element.querySelector('[role="status"]'))).toBe('Access level saved.');
     expect(button(element, 'Save')?.disabled).toBe(true);
-    expect(replace).toHaveBeenCalledWith(saved);
+    // The status stays, so the counts do too.
+    expect(refreshTotals).not.toHaveBeenCalled();
   });
 
   it('assigns nothing by hand when the provider’s level is picked, and keeps other roles', async () => {
@@ -235,6 +273,85 @@ describe('UserPage', () => {
 
     expect(confirm).not.toHaveBeenCalled();
     expect(button(element, 'Disable')).toBeDefined();
+    // The navigation's count of users waiting for approval follows.
+    expect(refreshTotals).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['waits for approval', PENDING, true],
+    ['is disabled', DISABLED, true],
+    ['is active', EDITOR, false],
+  ])('offers to delete a user who %s', async (_, user, offered) => {
+    const element = await open(ROOT_ME, user);
+
+    expect(button(element, 'Delete') !== undefined).toBe(offered);
+  });
+
+  it('asks before deleting a user, deletes them and goes back to the list', async () => {
+    let element = await open(ROOT_ME, DISABLED, { usersList: { status: 'disabled' } });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const confirm = vi.spyOn(TestBed.inject(ConfirmDialog), 'confirm').mockResolvedValue(false);
+
+    button(element, 'Delete')!.click();
+    await settle();
+    expect(confirm).toHaveBeenCalledWith({
+      title: 'Delete Gil Gone?',
+      message:
+        'Gil Gone’s account will be removed. What they added to the family tree stays. If they sign in again, they will get a new account.',
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
+    http.expectNone({ method: 'DELETE' });
+
+    confirm.mockResolvedValue(true);
+    // A level not saved yet goes with the user, so leaving doesn't ask about it.
+    level(element, 'Viewer').click();
+    element = await page();
+    expect(TestBed.inject(UnsavedChanges).any()).toBe(true);
+    button(element, 'Delete')!.click();
+    await settle();
+    const request = http.expectOne({ method: 'DELETE', url: `${API}/admin/users/gone` });
+    expect(request.request.headers.get('If-Match')).toBe('"1"');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await settle();
+
+    expect(TestBed.inject(UnsavedChanges).any()).toBe(false);
+    // The navigation's count of users waiting for approval follows.
+    expect(refreshTotals).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/admin/users'], {
+      queryParams: { status: 'disabled' },
+    });
+  });
+
+  it('stays on the page when deleting fails', async () => {
+    let element = await open(ROOT_ME, PENDING);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+    vi.spyOn(TestBed.inject(ConfirmDialog), 'confirm').mockResolvedValue(true);
+
+    button(element, 'Delete')!.click();
+    await settle();
+    http
+      .expectOne({ method: 'DELETE', url: `${API}/admin/users/new` })
+      .flush(
+        { type: 'urn:dulo:problem:concurrent-modification', status: 412 },
+        { status: 412, statusText: 'Precondition Failed' },
+      );
+    await settle();
+    element = await page();
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      'Someone else changed this',
+    );
+    expect(navigate).not.toHaveBeenCalled();
+    expect(refreshTotals).not.toHaveBeenCalled();
+  });
+
+  it('leads back to the list it was opened from', async () => {
+    const element = await open(ROOT_ME, EDITOR, { usersList: { status: 'active', q: 'edna' } });
+
+    expect(element.querySelector('.back')?.getAttribute('href')).toBe(
+      '/admin/users?status=active&q=edna',
+    );
   });
 
   it('keeps an unsaved level when the status changes', async () => {
@@ -310,6 +427,13 @@ describe('UserPage', () => {
     expect(button(element, 'Disable')).toBeUndefined();
     expect(levels(element).every((label) => label.endsWith('(disabled)'))).toBe(true);
     expect(button(element, 'Save')).toBeUndefined();
+  });
+
+  it('doesn’t offer to delete without access to the administration', async () => {
+    const element = await open(OBSERVER_ME, DISABLED);
+
+    expect(button(element, 'Reactivate')).toBeUndefined();
+    expect(button(element, 'Delete')).toBeUndefined();
   });
 
   it('is read-only without edit access to the administration', async () => {

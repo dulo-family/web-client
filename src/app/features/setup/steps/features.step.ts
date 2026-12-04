@@ -22,11 +22,9 @@ import { SetupStore } from '../setup.store';
               [description]="'feature.' + feature.key + '.description' | transloco"
               [checked]="store.features()[feature.key] ?? feature.enabled"
               [disabled]="feature.locked"
+              [note]="feature.locked ? ('setup.features.locked' | transloco) : null"
               (checkedChange)="store.setFeature(feature.key, $event)"
             />
-            @if (feature.locked) {
-              <p class="locked">{{ 'setup.features.locked' | transloco }}</p>
-            }
           </li>
         }
       </ul>

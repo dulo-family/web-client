@@ -177,11 +177,31 @@ public/i18n/ translations (en, bg)
   Save) with a note, rather than hiding it. A page whose title comes from data (a user's name)
   passes `[loading]` to blur it meanwhile; a link back to its list goes above the title, marked
   `pageTop`.
-- Users (`features/admin/users`): `UserList` (root) holds `GET /admin/users` for the list page
-  and the navigation's count of users waiting for approval (`waiting()`); the shell reads it again
-  on every page change for users who may view the administration, and pages put changed users in
-  with `replace()`. The user's page changes the status at once (disabling after a
-  `ConfirmDialog`) and the access level with a Save.
+- Lists of objects are paged, filtered and sorted on the server, never in the browser. The
+  page's address holds the filters, search, sort and order, and drives the request:
+  `pagedList(request)` (`src/app/core/api/paged-list.ts`) reads the first page whenever the
+  request changes (keeping the rows shown, blurred with `duloLoading`, until the answer comes),
+  `more()` adds the next (`after` = the last page's `next`, a "Show more" button), and `edit()`
+  changes what's held after an action. A navigation that only changes the query isn't a page
+  change (`pagePath()`, `src/app/core/loading/page-path.ts`): the loading bar and the shell
+  ignore it. Filters use `<dulo-search-field>` and `<dulo-select-field>` (`src/app/ui/filters`);
+  a search goes into the address `SEARCH_DELAY` after typing stops, with `replaceUrl`. The filters
+  are always shown; one that differs from its default is marked (`active`: a dot before its label
+  and an accent border), and a Clear filters link (which also resets the order) shows under them
+  then, on a line kept while empty so the list doesn't move. Changes build on the address a
+  change still on its way leads to, so quick changes don't undo each other.
+- Users (`features/admin/users`): the list (`users.page.ts`, address model in `users-query.ts`)
+  has a tab per status with the counts of the answer, and opens on Waiting when someone waits for
+  approval, else on Active; a link to a user's page carries the list's query as history state
+  (`fromUsersList()`), so its link back returns to the same list. `UserTotals` (root) holds the
+  unfiltered counts (`GET /admin/users?limit=1`) for the navigation's count of users waiting
+  (`waiting()`); the shell reads them again on every page change for users who may view the
+  administration, and a page that changes a user's status calls `refresh()`. The user's page
+  shows the first sign-in only when the server knows it, changes the status at once (disabling
+  after a `ConfirmDialog`) and the access level with a Save. A user who waits for approval or is
+  disabled can be deleted there (`administration: delete`, after a `ConfirmDialog`; active users
+  are disabled first); the page then drops any unsaved level, refreshes `UserTotals` and goes back
+  to the list it came from.
 - Roles are only the built-in ones (user decision: a family tree needs no custom roles), shown as
   access levels from the fewest permissions to the most (`ACCESS_LEVELS` in
   `features/admin/users/users.ts`: viewer, contributor, editor, admin), shown as a ladder

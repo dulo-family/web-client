@@ -17,16 +17,17 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { filter } from 'rxjs';
+import { distinctUntilChanged, filter, map } from 'rxjs';
 import { Me } from '../../core/api/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { CurrentUser } from '../../core/auth/current-user';
+import { pagePath } from '../../core/loading/page-path';
 import { UnsavedChanges } from '../../core/unsaved/unsaved-changes';
 import { action } from '../../ui/action/action';
 import { AppBar } from '../../ui/app-bar/app-bar';
 import { MenuAccount, UserMenu } from '../../ui/user-menu/user-menu';
 import { Wordmark } from '../../ui/wordmark/wordmark';
-import { UserList } from '../admin/users/user-list';
+import { UserTotals } from '../admin/users/user-totals';
 import { ShellNav } from './shell-nav';
 
 /** From this width on the navigation is a rail beside the page; `48rem` in shell.page.css too. */
@@ -36,7 +37,8 @@ export const WIDE_SCREEN = '(min-width: 48rem)';
  * The frame around the app's own pages: the navigation as a side rail, or on small screens as a
  * drawer behind a menu button, the user menu at the top right, and the current page. It asks for
  * the current user, whose permissions decide which sections the navigation shows, and for
- * administrators reads the users again on every page change, for the number waiting for approval.
+ * administrators reads the user counts again on every page change, for the number waiting for
+ * approval (not when only the query changes, such as a list's filters).
  * When the user's permissions change, it leaves a page they may no longer open.
  */
 @Component({
@@ -66,14 +68,18 @@ export class ShellPage {
 
   constructor() {
     void this.user.load();
-    const users = inject(UserList);
-    const navigated = toSignal(
-      inject(Router).events.pipe(filter((event) => event instanceof NavigationEnd)),
+    const totals = inject(UserTotals);
+    const page = toSignal(
+      inject(Router).events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        map((event) => pagePath(event.urlAfterRedirects)),
+        distinctUntilChanged(),
+      ),
     );
     effect(() => {
-      navigated();
+      page();
       if (this.user.can('administration', 'view')) {
-        untracked(() => void users.load());
+        untracked(() => void totals.load());
       }
     });
     // When the user's permissions change (say they removed their own administrator role), the

@@ -1,4 +1,79 @@
 <dulo-page [title]="'shell.nav.users' | transloco">
+  @if (!editable()) {
+    <p class="note">{{ 'admin.users.readOnly' | transloco }}</p>
+  }
+
+  <nav class="tabs" [attr.aria-label]="'admin.users.tabs' | transloco">
+    <ul>
+      @for (tab of statuses; track tab) {
+        <li>
+          <a
+            class="tab"
+            [routerLink]="[]"
+            [queryParams]="tabParams(tab)"
+            queryParamsHandling="merge"
+            [attr.aria-current]="tab === status() ? 'page' : null"
+          >
+            {{ 'admin.users.tab.' + tab | transloco }}
+            @if (counts(); as counts) {
+              <span class="count">{{ counts[tab] }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="find" role="search" [attr.aria-label]="'admin.users.find' | transloco">
+    <div class="filters">
+      <dulo-search-field
+        class="search"
+        [label]="'admin.users.search' | transloco"
+        [maxLength]="searchMaxLength"
+        [active]="query().q !== ''"
+        [value]="search()"
+        (valueChange)="searchFor($event)"
+      />
+      <dulo-select-field
+        [label]="'admin.users.level.label' | transloco"
+        [options]="levelOptions()"
+        [active]="query().level !== null"
+        [value]="query().level ?? ''"
+        (valueChange)="filterLevel($event)"
+      />
+      @if (providerOptions().length > 2) {
+        <dulo-select-field
+          [label]="'admin.users.provider.label' | transloco"
+          [options]="providerOptions()"
+          [active]="query().provider !== null"
+          [value]="query().provider ?? ''"
+          (valueChange)="filterProvider($event)"
+        />
+      }
+      <dulo-select-field
+        [label]="'admin.users.sort.label' | transloco"
+        [options]="orderOptions()"
+        [active]="ordered()"
+        [value]="orderValue()"
+        (valueChange)="orderBy($event)"
+      />
+    </div>
+    <!-- The line is kept while empty, so the list doesn't move when the link comes and goes. -->
+    <div class="clear-line">
+      @if (anyFilterOn()) {
+        <button type="button" class="clear" (click)="clearFilters()">
+          {{ 'admin.users.clearFilters' | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <p class="visually-hidden" role="status">
+    @if (matching() !== null) {
+      {{ 'admin.users.matching' | transloco: { count: matching() } }}
+    }
+  </p>
+
   @if (loadError(); as error) {
     <div class="load-error">
       <dulo-problem-alert [error]="error" />
@@ -7,74 +82,95 @@
       </button>
     </div>
   } @else {
-    @if (!loading() && !editable()) {
-      <p class="note">{{ 'admin.users.readOnly' | transloco }}</p>
-    }
     @if (approveError(); as error) {
       <dulo-problem-alert [error]="error" (reload)="reload()" />
     }
 
-    <div class="groups" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
-      @for (group of groups(); track group.status) {
-        <section class="group" [attr.aria-labelledby]="'users-' + group.status">
-          <h2 class="group-title" [id]="'users-' + group.status">
-            {{ 'admin.users.group.' + group.status | transloco }}
-            <span class="count">{{ group.rows.length }}</span>
-          </h2>
-          <ul class="users">
-            @for (row of group.rows; track row.id) {
-              <li class="user" [class.pending]="group.status === 'pending'">
-                <div class="who">
-                  @if (row.user) {
-                    <a class="name" [routerLink]="['/admin/users', row.id]">{{ row.name }}</a>
-                  } @else {
-                    <span class="name">{{ row.name | transloco }}</span>
-                  }
-                  @if (row.self) {
-                    <span class="tag">{{ 'admin.users.you' | transloco }}</span>
-                  }
-                  @if (row.root) {
-                    <span class="tag">{{ 'admin.users.root' | transloco }}</span>
-                  }
+    <div class="results" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (rows().length > 0) {
+        <ul class="users">
+          @for (row of rows(); track row.id) {
+            <li class="user" [class.pending]="row.user?.status === 'pending'">
+              <div class="who">
+                @if (row.user) {
+                  <a class="name" [routerLink]="['/admin/users', row.id]" [state]="linkState()">{{
+                    row.name
+                  }}</a>
+                } @else {
+                  <span class="name">{{ row.name | transloco }}</span>
+                }
+                @if (row.self) {
+                  <span class="tag">{{ 'admin.users.you' | transloco }}</span>
+                }
+                @if (row.root) {
+                  <span class="tag">{{ 'admin.users.root' | transloco }}</span>
+                }
+              </div>
+              @if (row.email) {
+                <p class="email">{{ row.email }}</p>
+              }
+              <ul class="facts">
+                <li>{{ row.level | transloco }}</li>
+                <li>
+                  {{
+                    'admin.users.signsInWith'
+                      | transloco
+                        : { provider: row.user ? row.provider : (row.provider | transloco) }
+                  }}
+                </li>
+                <li>
+                  {{
+                    'admin.users.lastSignIn'
+                      | transloco
+                        : { date: row.user ? row.lastSignIn : (row.lastSignIn | transloco) }
+                  }}
+                </li>
+              </ul>
+              @if (row.user?.status === 'pending' && editable()) {
+                <div class="approve">
+                  <button
+                    duloButton
+                    type="button"
+                    [disabled]="approve.busy()"
+                    (click)="approve(row.user!)"
+                  >
+                    {{ 'admin.users.approve' | transloco }}
+                    <span class="visually-hidden">{{ row.name }}</span>
+                  </button>
                 </div>
-                @if (row.email) {
-                  <p class="email">{{ row.email }}</p>
-                }
-                <ul class="facts">
-                  <li>{{ row.level | transloco }}</li>
-                  <li>
-                    {{
-                      'admin.users.signsInWith'
-                        | transloco
-                          : { provider: row.user ? row.provider : (row.provider | transloco) }
-                    }}
-                  </li>
-                  <li>
-                    {{
-                      'admin.users.lastSignIn'
-                        | transloco
-                          : { date: row.user ? row.lastSignIn : (row.lastSignIn | transloco) }
-                    }}
-                  </li>
-                </ul>
-                @if (row.user?.status === 'pending' && editable()) {
-                  <div class="approve">
-                    <button
-                      duloButton
-                      type="button"
-                      [disabled]="approve.busy()"
-                      (click)="approve(row.user!)"
-                    >
-                      {{ 'admin.users.approve' | transloco }}
-                      <span class="visually-hidden">{{ row.name }}</span>
-                    </button>
-                  </div>
-                }
-              </li>
-            }
-          </ul>
-        </section>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty">
+          @if (filtered()) {
+            <p>{{ 'admin.users.empty.filtered' | transloco }}</p>
+            <button duloButton variant="secondary" type="button" (click)="clearFilters()">
+              {{ 'admin.users.clearFilters' | transloco }}
+            </button>
+          } @else {
+            <p>{{ 'admin.users.empty.' + status() | transloco }}</p>
+          }
+        </div>
       }
     </div>
+
+    @if (list.moreError(); as error) {
+      <dulo-problem-alert [error]="error" />
+    }
+    @if (list.hasMore() && !loading()) {
+      <div class="more">
+        <button
+          duloButton
+          variant="secondary"
+          type="button"
+          [disabled]="list.more.busy()"
+          (click)="list.more()"
+        >
+          {{ 'admin.users.showMore' | transloco }}
+        </button>
+      </div>
+    }
   }
 </dulo-page>

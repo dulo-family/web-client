@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -8,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, map } from 'rxjs';
 import {
@@ -29,7 +30,8 @@ import { Loading } from '../../../ui/loading/loading';
 import { Page } from '../../../ui/page/page';
 import { ProblemAlert } from '../../../ui/problem-alert/problem-alert';
 import { LevelLadder, LevelOption } from './level-ladder';
-import { UserList } from './user-list';
+import { UserTotals } from './user-totals';
+import { usersListParams } from './users-query';
 import {
   ACCESS_LEVELS,
   AccessLevel,
@@ -55,7 +57,9 @@ function sameKeys(a: readonly string[], b: readonly string[]): boolean {
  * against the version they were read at. The levels are the roles from the fewest permissions to
  * the most, shown as a ladder; the identity provider's is the lowest that can be picked here, and
  * a higher one is assigned by hand. Nobody changes their own status or root's; the page says why instead of
- * offering it. Read-only without `administration: edit`.
+ * offering it. A user who waits for approval or is disabled can be deleted (after a confirmation),
+ * with `administration: delete`; the page then goes back to the list. Read-only without
+ * `administration: edit`.
  */
 @Component({
   selector: 'dulo-user-page',
@@ -70,8 +74,9 @@ export class UserPage {
   private readonly locale = inject(LocaleService);
   private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(ConfirmDialog);
-  private readonly list = inject(UserList);
+  private readonly totals = inject(UserTotals);
   private readonly currentUser = inject(CurrentUser);
+  private readonly router = inject(Router);
 
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -80,6 +85,9 @@ export class UserPage {
   private readonly url = computed(() =>
     apiUrl(this.base, `/admin/users/${encodeURIComponent(this.id())}`),
   );
+
+  /** The list's query when the page was opened from it, so the link back returns to the same list. */
+  protected readonly listParams = usersListParams(inject(Location).getState());
 
   protected readonly user = httpResource<AdminUser>(() => this.url());
   private readonly providersResource = httpResource<IdentityProvider[]>(() =>
@@ -112,6 +120,14 @@ export class UserPage {
       ? providerName(user.provider, this.providers())
       : this.transloco.translate('placeholder.provider');
   });
+  /** Null for users from before the change history, whose first sign-in isn't known. */
+  protected readonly firstSignIn = computed(() => {
+    const user = this.current();
+    if (!user) {
+      return this.transloco.translate('placeholder.dateTime');
+    }
+    return user.firstSignIn ? dateTime(user.firstSignIn, this.locale.active()) : null;
+  });
   protected readonly lastSignIn = computed(() => {
     const user = this.current();
     return user
@@ -124,6 +140,14 @@ export class UserPage {
   protected readonly statusLock = computed(() => {
     const user = this.current();
     return user ? statusLock(this.currentUser.me(), user) : null;
+  });
+  /** Whether the user can be deleted: only one who waits for approval or is disabled. */
+  protected readonly deletable = computed(() => {
+    const status = this.current()?.status;
+    return (
+      (status === 'pending' || status === 'disabled') &&
+      this.currentUser.can('administration', 'delete')
+    );
   });
   /** Whether the level can be changed: root may do everything, whatever their level. */
   protected readonly levelEditable = computed(
@@ -205,9 +229,28 @@ export class UserPage {
     this.statusError.set(null);
     try {
       this.applied(await this.patch(user, { status }));
+      void this.totals.refresh();
     } catch (error: unknown) {
       this.statusError.set(error);
     }
+  });
+
+  protected readonly remove = action(async () => {
+    const user = this.current();
+    if (!user || !(await this.confirmDelete(user))) {
+      return;
+    }
+    this.statusError.set(null);
+    try {
+      await firstValueFrom(this.http.delete(this.url(), { headers: ifMatch(user.version) }));
+    } catch (error: unknown) {
+      this.statusError.set(error);
+      return;
+    }
+    // A level not saved yet went with the user, so leaving mustn't ask about it.
+    this.manualRoles.set(this.savedManualRoles());
+    void this.totals.refresh();
+    await this.router.navigate(['/admin/users'], { queryParams: this.listParams });
   });
 
   protected readonly saveLevel = action(async () => {
@@ -253,7 +296,6 @@ export class UserPage {
 
   private applied(saved: AdminUser): void {
     this.user.set(saved);
-    this.list.replace(saved);
   }
 
   /** Whether you are taking yourself below Administrator, out of the administration (root never is). */
@@ -278,8 +320,19 @@ export class UserPage {
   }
 
   private confirmDisable(user: AdminUser): Promise<boolean> {
+    return this.confirmFor(user, 'disableConfirm');
+  }
+
+  private confirmDelete(user: AdminUser): Promise<boolean> {
+    return this.confirmFor(user, 'deleteConfirm');
+  }
+
+  private confirmFor(
+    user: AdminUser,
+    question: 'disableConfirm' | 'deleteConfirm',
+  ): Promise<boolean> {
     const t = (key: string) =>
-      this.transloco.translate(`admin.user.disableConfirm.${key}`, { name: userName(user) });
+      this.transloco.translate(`admin.user.${question}.${key}`, { name: userName(user) });
     return this.dialog.confirm({
       title: t('title'),
       message: t('message'),

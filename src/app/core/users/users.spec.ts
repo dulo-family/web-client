@@ -1,4 +1,4 @@
-import { EDITOR } from '../../../../testing/users';
+import { EDITOR } from '../../../testing/users';
 import { levelOf, userLevel } from './users';
 
 describe('access levels', () => {

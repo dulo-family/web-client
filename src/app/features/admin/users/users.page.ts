@@ -32,7 +32,8 @@ import { Loading } from '../../../ui/loading/loading';
 import { Page } from '../../../ui/page/page';
 import { ProblemAlert } from '../../../ui/problem-alert/problem-alert';
 import { UserTotals } from './user-totals';
-import { dateTime, providerName, userLevel, userName } from './users';
+import { dateTime } from '../../../core/i18n/date-time';
+import { providerName, userLevel, userName } from '../../../core/users/users';
 import {
   DEFAULT_ORDER,
   USER_LEVELS,

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { provideI18nTesting } from '../../../testing/i18n';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { ThemeService } from '../../core/theme/theme.service';
@@ -14,11 +15,15 @@ describe('initials', () => {
   });
 });
 
+@Component({ template: '<p>account</p>' })
+class AccountPage {}
+
 @Component({
   imports: [UserMenu],
   template: `
     <dulo-user-menu
       [account]="account()"
+      [accountLink]="accountLink()"
       [loading]="loading()"
       [busy]="busy()"
       (signOut)="signedOut = signedOut + 1"
@@ -27,6 +32,7 @@ describe('initials', () => {
 })
 class Host {
   readonly account = signal<MenuAccount | null>(null);
+  readonly accountLink = signal<string | null>(null);
   readonly loading = signal(false);
   readonly busy = signal(false);
   signedOut = 0;
@@ -39,7 +45,12 @@ describe('UserMenu', () => {
   beforeEach(async () => {
     localStorage.clear();
     delete document.documentElement.dataset['theme'];
-    TestBed.configureTestingModule({ providers: [provideI18nTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideI18nTesting(),
+        provideRouter([{ path: 'account', component: AccountPage }]),
+      ],
+    });
     fixture = TestBed.createComponent(Host);
     host = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
@@ -152,6 +163,42 @@ describe('UserMenu', () => {
     expect(host.querySelector('.name')?.textContent).toBe('Account');
     await openMenu();
     expect(item('Sign out')).toBeDefined();
+  });
+
+  it('links the name and email to the account’s page when the page gives one', async () => {
+    await signIn({ name: 'Ada', email: 'ada@example.com' });
+    await openMenu();
+    expect(menu()?.querySelector('a')).toBeNull();
+    expect(menu()?.querySelector('.who')?.getAttribute('aria-hidden')).toBe('true');
+    trigger().click();
+    await fixture.whenStable();
+
+    fixture.componentInstance.accountLink.set('/account');
+    await openMenu();
+    const link = menu()!.querySelector<HTMLAnchorElement>('a.who')!;
+    expect(link.getAttribute('role')).toBe('menuitem');
+    expect(link.getAttribute('href')).toBe('/account');
+    expect(link.getAttribute('aria-label')).toBe('Your account, Ada');
+    expect(link.querySelector('.full-name')?.textContent).toBe('Ada');
+    expect(link.querySelector('.email')?.textContent).toBe('ada@example.com');
+
+    link.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/account');
+    expect(menus()).toEqual([]);
+  });
+
+  it('links nothing without an account, or while it loads', async () => {
+    fixture.componentInstance.accountLink.set('/account');
+    await openMenu();
+    expect(menu()?.querySelector('a')).toBeNull();
+    trigger().click();
+    await fixture.whenStable();
+
+    fixture.componentInstance.loading.set(true);
+    await signIn({ name: null, email: null });
+    await openMenu();
+    expect(menu()?.querySelector('a, .who')).toBeNull();
   });
 
   it('is disabled while signing out', async () => {

@@ -29,13 +29,21 @@
     [attr.aria-label]="(account() ? 'userMenu.label' : 'userMenu.settings') | transloco"
   >
     @if (!loading()) {
-      <!-- Screen readers get this from the button's label. -->
-      <div class="who" aria-hidden="true">
-        <span class="full-name">{{ name() }}</span>
-        @if (email(); as email) {
-          <span class="email">{{ email }}</span>
-        }
-      </div>
+      @if (account() && accountLink(); as link) {
+        <a
+          class="who item"
+          cdkMenuItem
+          [routerLink]="link"
+          [attr.aria-label]="'userMenu.account' | transloco: { name: name() }"
+        >
+          <ng-container [ngTemplateOutlet]="who" />
+        </a>
+      } @else {
+        <!-- Screen readers get this from the button's label. -->
+        <div class="who" aria-hidden="true">
+          <ng-container [ngTemplateOutlet]="who" />
+        </div>
+      }
       <div class="separator" aria-hidden="true"></div>
     }
 
@@ -112,4 +120,11 @@
       </button>
     }
   </div>
+</ng-template>
+
+<ng-template #who>
+  <span class="full-name">{{ name() }}</span>
+  @if (email(); as email) {
+    <span class="email">{{ email }}</span>
+  }
 </ng-template>

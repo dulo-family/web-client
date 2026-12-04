@@ -77,6 +77,11 @@ export function meOf(user: AdminUser, permissions: Me['permissions']): Me {
     email: user.email,
     status: user.status,
     root: user.root,
+    provider: user.provider,
+    claimRoles: user.claimRoles,
+    manualRoles: user.manualRoles,
+    firstSignIn: user.firstSignIn,
+    lastSignIn: user.lastSignIn,
     roles: [...user.claimRoles, ...user.manualRoles],
     permissions,
   };

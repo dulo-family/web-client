@@ -21,8 +21,17 @@ import {
 } from '../../../core/api/api';
 import { ifMatch } from '../../../core/api/if-match';
 import { CurrentUser } from '../../../core/auth/current-user';
+import { dateTime } from '../../../core/i18n/date-time';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { UnsavedChanges } from '../../../core/unsaved/unsaved-changes';
+import {
+  ACCESS_LEVELS,
+  AccessLevel,
+  NO_ACCESS,
+  levelOf,
+  providerName,
+  userName,
+} from '../../../core/users/users';
 import { action } from '../../../ui/action/action';
 import { Button } from '../../../ui/button/button';
 import { ConfirmDialog } from '../../../ui/dialog/confirm-dialog';
@@ -32,16 +41,7 @@ import { ProblemAlert } from '../../../ui/problem-alert/problem-alert';
 import { LevelLadder, LevelOption } from './level-ladder';
 import { UserTotals } from './user-totals';
 import { usersListParams } from './users-query';
-import {
-  ACCESS_LEVELS,
-  AccessLevel,
-  NO_ACCESS,
-  dateTime,
-  levelOf,
-  providerName,
-  statusLock,
-  userName,
-} from './users';
+import { statusLock } from './users';
 
 type Status = AdminUser['status'];
 

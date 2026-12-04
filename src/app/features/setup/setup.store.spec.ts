@@ -13,6 +13,10 @@ describe('SetupStore', () => {
     email: 'ada@example.org',
     status: 'active' as const,
     root: false,
+    provider: 'pocket',
+    claimRoles: [],
+    manualRoles: [],
+    lastSignIn: '2026-11-30T09:30:00Z',
     roles: [],
     permissions: [],
   };

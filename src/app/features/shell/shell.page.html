@@ -22,7 +22,8 @@
       </div>
       <dulo-user-menu
         [account]="account()"
-        [loading]="user.loading()"
+        accountLink="/account"
+        [loading]="user.loading() && !user.me()"
         [busy]="signOut.busy()"
         (signOut)="requestSignOut()"
       />

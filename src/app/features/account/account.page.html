@@ -1,0 +1,70 @@
+<dulo-page [title]="name()" [loading]="loading() && !loadError()">
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'account.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="content" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      <div class="section">
+        <dl class="summary">
+          @if (me()?.email; as email) {
+            <div class="row">
+              <dt>{{ 'account.email' | transloco }}</dt>
+              <dd>{{ email }}</dd>
+            </div>
+          }
+          <div class="row">
+            <dt>{{ 'account.provider' | transloco }}</dt>
+            <dd>{{ provider() }}</dd>
+          </div>
+          @if (firstSignIn(); as firstSignIn) {
+            <div class="row">
+              <dt>{{ 'account.firstSignIn' | transloco }}</dt>
+              <dd>{{ firstSignIn }}</dd>
+            </div>
+          }
+          <div class="row">
+            <dt>{{ 'account.lastSignIn' | transloco }}</dt>
+            <dd>{{ lastSignIn() }}</dd>
+          </div>
+        </dl>
+        <p class="hint">{{ 'account.fromProvider' | transloco }}</p>
+      </div>
+
+      <section class="section" aria-labelledby="account-level">
+        <h2 id="account-level">{{ 'account.level.label' | transloco }}</h2>
+        <div class="level">
+          <p class="level-name">{{ 'role.' + level() | transloco }}</p>
+          <ul class="abilities">
+            @for (key of abilities(); track key) {
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 12l5 5L19 7" />
+                </svg>
+                {{ 'admin.user.level.description.' + key | transloco }}
+              </li>
+            }
+          </ul>
+        </div>
+        <p class="hint">
+          @if (me()?.root) {
+            {{ 'account.level.root' | transloco }}
+          } @else {
+            {{ 'account.level.source.' + source() | transloco }}
+          }
+        </p>
+      </section>
+
+      @if (administrator() && me(); as me) {
+        <div class="actions">
+          <a duloButton variant="secondary" [routerLink]="['/admin/users', me.id]">
+            {{ 'account.manage' | transloco }}
+          </a>
+        </div>
+      }
+    </div>
+  }
+</dulo-page>

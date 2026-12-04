@@ -33,7 +33,8 @@ textarea.field {
   background: var(--color-surface-raised);
 }
 
-.field:hover:not(:read-only) {
+/* Not while focused or invalid: those borders say more, and this selector would outweigh them. */
+.field:hover:not(:read-only, :focus-visible, [aria-invalid='true']) {
   border-color: var(--color-text-muted);
 }
 

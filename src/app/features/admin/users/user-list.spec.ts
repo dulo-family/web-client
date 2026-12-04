@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DISABLED, PENDING, ROOT, USERS } from '../../../../testing/users';
+import { DISABLED, PENDING, ROOT, USERS, usersPage } from '../../../../testing/users';
 import { API_BASE_URL } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserList } from './user-list';
 
-const USERS_URL = 'http://api.test/api/v1/admin/users';
+const USERS_URL = 'http://api.test/api/v1/admin/users?limit=200';
 
 describe('UserList', () => {
   const userId = signal<string | null>('root');
@@ -35,7 +35,7 @@ describe('UserList', () => {
     const second = list.load();
     expect(list.loading()).toBe(true);
 
-    http.expectOne(USERS_URL).flush(USERS);
+    http.expectOne(USERS_URL).flush(usersPage(USERS));
     await Promise.all([first, second]);
 
     expect(list.loading()).toBe(false);
@@ -45,7 +45,7 @@ describe('UserList', () => {
 
   it('reads them again on the next load, and keeps them when that fails', async () => {
     const loaded = list.load();
-    http.expectOne(USERS_URL).flush(USERS);
+    http.expectOne(USERS_URL).flush(usersPage(USERS));
     await loaded;
 
     const again = list.load();
@@ -58,7 +58,7 @@ describe('UserList', () => {
 
   it('takes in a changed user', async () => {
     const loaded = list.load();
-    http.expectOne(USERS_URL).flush(USERS);
+    http.expectOne(USERS_URL).flush(usersPage(USERS));
     await loaded;
 
     list.replace({ ...PENDING, status: 'active', version: 5 });
@@ -69,7 +69,7 @@ describe('UserList', () => {
 
   it('belongs to the sign-in that read it', async () => {
     const loaded = list.load();
-    http.expectOne(USERS_URL).flush([ROOT, DISABLED]);
+    http.expectOne(USERS_URL).flush(usersPage([ROOT, DISABLED]));
     await loaded;
 
     userId.set('someone-else');

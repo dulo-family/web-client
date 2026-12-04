@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { settle } from '../../../../testing/http';
 import { provideI18nTesting } from '../../../../testing/i18n';
@@ -86,6 +87,12 @@ describe('UserPage', () => {
     [...page.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find(
       (radio) => text(radio.querySelector('.label')) === label,
     )!;
+  /** The summary's rows: label and value. */
+  const summary = (page: HTMLElement) =>
+    [...page.querySelectorAll('.summary .row')].map((row) => [
+      text(row.querySelector('dt')),
+      text(row.querySelector('dd')),
+    ]);
   const levelNotes = (page: HTMLElement) =>
     [...page.querySelectorAll('#user-level-notes p')].map((p) => text(p));
   it('shows a blurred placeholder while the user loads', () => {
@@ -107,9 +114,10 @@ describe('UserPage', () => {
     expect(text(element.querySelector('h1'))).toBe('Edna');
     expect(element.querySelector('h1')?.getAttribute('aria-busy')).toBeNull();
     expect(element.querySelector('a[href="/admin/users"]')).not.toBeNull();
-    expect([...element.querySelectorAll('.summary dd')].map((dd) => text(dd))).toEqual([
-      'PocketID',
-      expect.stringMatching(/^Nov 30, 2026/),
+    expect(summary(element)).toEqual([
+      ['Signs in with', 'PocketID'],
+      ['First sign-in', expect.stringMatching(/^Oct 12, 2026/)],
+      ['Last sign-in', expect.stringMatching(/^Nov 30, 2026/)],
     ]);
     expect(text(element.querySelector('.status'))).toBe(
       'Active Edna can use Dulo with the access level selected below.',
@@ -123,6 +131,28 @@ describe('UserPage', () => {
     // Nothing below Viewer, so nothing to explain.
     expect(levelNotes(element)).toEqual([]);
     expect(button(element, 'Save')?.disabled).toBe(true);
+  });
+
+  it('leaves the first sign-in out when it isn’t known', async () => {
+    const element = await open(ROOT_ME, {
+      ...EDITOR,
+      email: 'edna@example.com',
+      firstSignIn: null,
+    });
+
+    expect(summary(element)).toEqual([
+      ['Email', 'edna@example.com'],
+      ['Signs in with', 'PocketID'],
+      ['Last sign-in', expect.stringMatching(/^Nov 30, 2026/)],
+    ]);
+  });
+
+  it('names one user’s status, not the list’s group', async () => {
+    const element = await open(ROOT_ME, PENDING);
+    TestBed.inject(TranslocoService).setActiveLang('bg');
+    await page();
+
+    expect(text(element.querySelector('.status .badge'))).toBe('Очаква одобрение');
   });
 
   it('doesn’t offer levels below the one the provider gives', async () => {

@@ -30,6 +30,12 @@
           <dt>{{ 'admin.user.provider' | transloco }}</dt>
           <dd>{{ provider() }}</dd>
         </div>
+        @if (firstSignIn(); as firstSignIn) {
+          <div class="row">
+            <dt>{{ 'admin.user.firstSignIn' | transloco }}</dt>
+            <dd>{{ firstSignIn }}</dd>
+          </div>
+        }
         <div class="row">
           <dt>{{ 'admin.user.lastSignIn' | transloco }}</dt>
           <dd>{{ lastSignIn() }}</dd>
@@ -41,7 +47,7 @@
         @let status = current()?.status ?? 'active';
         <p class="status">
           <span class="badge" [class]="'badge--' + status">
-            {{ 'admin.users.group.' + status | transloco }}
+            {{ 'admin.users.status.' + status | transloco }}
           </span>
           <span>{{ 'admin.user.statusNote.' + status | transloco: { name: name() } }}</span>
         </p>

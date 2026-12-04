@@ -25,12 +25,8 @@ describe('AccessStep', () => {
       identityProviders: [
         {
           ...DEFAULTS.identityProviders[0],
-          roleMappings: { 'dulo-admins': 'admin', 'dulo-genealogists': 'genealogist' },
+          roleMappings: { 'dulo-admins': 'admin', 'dulo-genealogists': 'editor' },
         },
-      ],
-      roles: [
-        ...DEFAULTS.roles,
-        { key: 'genealogist', name: 'Genealogist', builtIn: false, version: 0, permissions: [] },
       ],
     });
     const fixture = TestBed.createComponent(AccessStep);
@@ -41,7 +37,7 @@ describe('AccessStep', () => {
     );
     expect(items).toEqual([
       '“dulo-admins” gets Administrator',
-      '“dulo-genealogists” gets Genealogist',
+      '“dulo-genealogists” gets Editor',
       'Everyone else gets Viewer',
     ]);
   });

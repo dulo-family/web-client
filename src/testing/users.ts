@@ -1,5 +1,5 @@
 import { Provider, signal } from '@angular/core';
-import { AdminUser, IdentityProvider, Me } from '../app/core/api/api';
+import { AdminUser, IdentityProvider, Me, Schemas } from '../app/core/api/api';
 import { Access, CurrentUser, canAccess } from '../app/core/auth/current-user';
 
 const ALL: Me['permissions'][number]['access'] = ['view', 'create', 'edit', 'delete'];
@@ -22,6 +22,7 @@ function user(fields: Partial<AdminUser> & Pick<AdminUser, 'id'>): AdminUser {
     root: false,
     claimRoles: [],
     manualRoles: [],
+    firstSignIn: '2026-10-12T16:45:00Z',
     lastSignIn: '2026-11-30T09:30:00Z',
     version: 1,
     ...fields,
@@ -109,5 +110,16 @@ export function provideCurrentUser(me: Me): Provider {
       reload,
       load: reload,
     },
+  };
+}
+
+/** The users as the one page `GET /admin/users` answers. */
+export function usersPage(users: readonly AdminUser[]): Schemas['UserPageResponse'] {
+  const count = (status: AdminUser['status']) =>
+    users.filter((user) => user.status === status).length;
+  return {
+    items: [...users],
+    next: null,
+    counts: { pending: count('pending'), active: count('active'), disabled: count('disabled') },
   };
 }

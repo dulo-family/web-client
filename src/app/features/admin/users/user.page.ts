@@ -112,6 +112,14 @@ export class UserPage {
       ? providerName(user.provider, this.providers())
       : this.transloco.translate('placeholder.provider');
   });
+  /** Null for users from before the change history, whose first sign-in isn't known. */
+  protected readonly firstSignIn = computed(() => {
+    const user = this.current();
+    if (!user) {
+      return this.transloco.translate('placeholder.dateTime');
+    }
+    return user.firstSignIn ? dateTime(user.firstSignIn, this.locale.active()) : null;
+  });
   protected readonly lastSignIn = computed(() => {
     const user = this.current();
     return user

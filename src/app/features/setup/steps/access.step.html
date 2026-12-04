@@ -18,7 +18,7 @@
                     | transloco
                       : {
                           claim: mapping[0],
-                          role: (mapping[1] | roleName: roles()),
+                          role: ('role.' + mapping[1] | transloco),
                         }
                 }}
               </li>
@@ -27,7 +27,7 @@
               <li>
                 {{
                   'setup.access.defaultRole'
-                    | transloco: { role: (defaultRole | roleName: roles()) }
+                    | transloco: { role: ('role.' + defaultRole | transloco) }
                 }}
               </li>
             }
@@ -43,7 +43,7 @@
       <h2>{{ 'setup.access.roles' | transloco }}</h2>
       @for (role of roles(); track role.key) {
         <details class="card">
-          <summary>{{ role.key | roleName: roles() }}</summary>
+          <summary>{{ 'role.' + role.key | transloco }}</summary>
           <dl class="permissions">
             @for (permission of role.permissions; track permission.feature) {
               <dt>{{ 'feature.' + permission.feature + '.name' | transloco }}</dt>

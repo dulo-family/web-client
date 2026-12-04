@@ -30,6 +30,12 @@
           <dt>{{ 'admin.user.provider' | transloco }}</dt>
           <dd>{{ provider() }}</dd>
         </div>
+        @if (firstSignIn(); as firstSignIn) {
+          <div class="row">
+            <dt>{{ 'admin.user.firstSignIn' | transloco }}</dt>
+            <dd>{{ firstSignIn }}</dd>
+          </div>
+        }
         <div class="row">
           <dt>{{ 'admin.user.lastSignIn' | transloco }}</dt>
           <dd>{{ lastSignIn() }}</dd>

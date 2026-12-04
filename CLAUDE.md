@@ -178,9 +178,11 @@ public/i18n/ translations (en, bg)
   passes `[loading]` to blur it meanwhile; a link back to its list goes above the title, marked
   `pageTop`.
 - Users (`features/admin/users`): `UserList` (root) holds `GET /admin/users` for the list page
-  and the navigation's count of users waiting for approval (`waiting()`); the shell reads it again
-  on every page change for users who may view the administration, and pages put changed users in
-  with `replace()`. The user's page changes the status at once (disabling after a
+  and the navigation's count of users waiting for approval (`waiting()`); for now it reads one
+  page of the largest size (`USERS_PAGE_SIZE`), until the list gets its filters and pages (#56).
+  The user's page shows the first sign-in only when the server knows it. The shell reads the list
+  again on every page change for users who may view the administration, and pages put changed
+  users in with `replace()`. The user's page changes the status at once (disabling after a
   `ConfirmDialog`) and the access level with a Save.
 - Roles are only the built-in ones (user decision: a family tree needs no custom roles), shown as
   access levels from the fewest permissions to the most (`ACCESS_LEVELS` in

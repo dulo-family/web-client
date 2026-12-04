@@ -11,6 +11,7 @@ import {
   ROOT_ME,
   USERS,
   provideCurrentUser,
+  usersPage,
 } from '../../../../testing/users';
 import { API_BASE_URL, Me } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -41,7 +42,7 @@ describe('UsersPage', () => {
   }
 
   function answer(): void {
-    http.expectOne(`${API}/admin/users`).flush(USERS);
+    http.expectOne(`${API}/admin/users?limit=200`).flush(usersPage(USERS));
     http.expectOne(`${API}/identity-providers`).flush(PROVIDERS);
   }
 
@@ -152,7 +153,7 @@ describe('UsersPage', () => {
     [...element.querySelectorAll('button')]
       .find((b) => b.textContent?.trim() === 'Reload')!
       .click();
-    http.expectOne(`${API}/admin/users`).flush(USERS);
+    http.expectOne(`${API}/admin/users?limit=200`).flush(usersPage(USERS));
     element = await page();
     expect(element.querySelector('[role="alert"]')).toBeNull();
   });
@@ -168,7 +169,7 @@ describe('UsersPage', () => {
 
   it('says why the users can’t be loaded and tries again', async () => {
     create(ROOT_ME);
-    http.expectOne(`${API}/admin/users`).error(new ProgressEvent('error'));
+    http.expectOne(`${API}/admin/users?limit=200`).error(new ProgressEvent('error'));
     http.expectOne(`${API}/identity-providers`).flush(PROVIDERS);
     let element = await page();
 
@@ -176,7 +177,7 @@ describe('UsersPage', () => {
       'Can’t reach the Dulo server.',
     );
     element.querySelector<HTMLButtonElement>('.load-error button')!.click();
-    http.expectOne(`${API}/admin/users`).flush(USERS);
+    http.expectOne(`${API}/admin/users?limit=200`).flush(usersPage(USERS));
     element = await page();
 
     expect(groups(element)).toHaveLength(3);

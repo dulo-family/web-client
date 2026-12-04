@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { RoleNamePipe } from '../role-name.pipe';
 import { action } from '../../../ui/action/action';
 import { SetupStep } from '../setup-step';
 import { SetupNavigator } from '../setup-navigator';
@@ -9,7 +8,7 @@ import { SetupStore } from '../setup.store';
 /** A read-only summary of who gets access; roles are edited later in the admin screens. */
 @Component({
   selector: 'dulo-access-step',
-  imports: [RoleNamePipe, SetupStep, TranslocoPipe],
+  imports: [SetupStep, TranslocoPipe],
   templateUrl: './access.step.html',
   styleUrl: './steps.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

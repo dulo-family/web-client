@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { API_BASE_URL, AdminUser, apiUrl } from '../../../core/api/api';
+import { API_BASE_URL, AdminUser, Schemas, apiUrl } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 
 /**
@@ -9,7 +9,13 @@ import { AuthService } from '../../../core/auth/auth.service';
  * users waiting for approval. The shell reads it again on every page change, for users who may
  * view the administration; changes made here go in with `replace()`, so the count follows at
  * once. It belongs to the sign-in that read it, like `CurrentUser`.
+ *
+ * The server answers in pages; until the list gets its filters and pages (#56), this reads one
+ * page of the largest size, which holds every user of a family.
  */
+/** The largest page `GET /admin/users` answers. */
+export const USERS_PAGE_SIZE = 200;
+
 @Injectable({ providedIn: 'root' })
 export class UserList {
   private readonly http = inject(HttpClient);
@@ -50,11 +56,13 @@ export class UserList {
       return this.pending;
     }
     const request: Promise<void> = firstValueFrom(
-      this.http.get<AdminUser[]>(apiUrl(this.base, '/admin/users')),
+      this.http.get<Schemas['UserPageResponse']>(apiUrl(this.base, '/admin/users'), {
+        params: { limit: USERS_PAGE_SIZE },
+      }),
     )
       .then(
-        (users) => {
-          this.state.set({ userId, users });
+        (page) => {
+          this.state.set({ userId, users: page.items });
           this.error.set(null);
         },
         (error: unknown) => this.error.set(error),

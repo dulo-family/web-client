@@ -62,7 +62,7 @@
                   <button
                     duloButton
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('active')"
                   >
                     {{ 'admin.users.approve' | transloco }}
@@ -73,7 +73,7 @@
                     duloButton
                     variant="secondary"
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('disabled')"
                   >
                     {{ 'admin.user.disable' | transloco }}
@@ -83,12 +83,23 @@
                   <button
                     duloButton
                     type="button"
-                    [disabled]="changeStatus.busy()"
+                    [disabled]="changeStatus.busy() || remove.busy()"
                     (click)="changeStatus('active')"
                   >
                     {{ 'admin.user.reactivate' | transloco }}
                   </button>
                 }
+              }
+              @if (deletable()) {
+                <button
+                  duloButton
+                  variant="secondary"
+                  type="button"
+                  [disabled]="changeStatus.busy() || remove.busy()"
+                  (click)="remove()"
+                >
+                  {{ 'admin.user.delete' | transloco }}
+                </button>
               }
             </div>
           }

@@ -198,7 +198,10 @@ public/i18n/ translations (en, bg)
   (`waiting()`); the shell reads them again on every page change for users who may view the
   administration, and a page that changes a user's status calls `refresh()`. The user's page
   shows the first sign-in only when the server knows it, changes the status at once (disabling
-  after a `ConfirmDialog`) and the access level with a Save.
+  after a `ConfirmDialog`) and the access level with a Save. A user who waits for approval or is
+  disabled can be deleted there (`administration: delete`, after a `ConfirmDialog`; active users
+  are disabled first); the page then drops any unsaved level, refreshes `UserTotals` and goes back
+  to the list it came from.
 - Roles are only the built-in ones (user decision: a family tree needs no custom roles), shown as
   access levels from the fewest permissions to the most (`ACCESS_LEVELS` in
   `features/admin/users/users.ts`: viewer, contributor, editor, admin), shown as a ladder

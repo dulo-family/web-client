@@ -269,7 +269,36 @@
     },
     "users": {
       "readOnly": "You can see the users, but you can’t change them.",
-      "group": {
+      "tabs": "Status",
+      "find": "Find users",
+      "search": "Name or email",
+      "level": {
+        "label": "Access level",
+        "any": "Any"
+      },
+      "provider": {
+        "label": "Signs in with",
+        "any": "Any"
+      },
+      "sort": {
+        "label": "Sort by",
+        "by": {
+          "first-sign-in": "First sign-in",
+          "name": "Name",
+          "last-sign-in": "Last sign-in"
+        },
+        "option": "{key} {order, select, asc {▴} other {▾}}"
+      },
+      "matching": "{count, plural, =0 {No users match} one {# user matches} other {# users match}}",
+      "empty": {
+        "filtered": "No users match these filters.",
+        "pending": "Nobody is waiting for approval.",
+        "active": "There are no active users.",
+        "disabled": "Nobody is disabled."
+      },
+      "clearFilters": "Clear filters",
+      "showMore": "Show more",
+      "tab": {
         "pending": "Waiting for approval",
         "active": "Active",
         "disabled": "Disabled"

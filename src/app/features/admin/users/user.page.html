@@ -1,5 +1,5 @@
 <dulo-page [title]="name()" [loading]="loading() && !loadError()">
-  <a pageTop class="back" routerLink="/admin/users">
+  <a pageTop class="back" routerLink="/admin/users" [queryParams]="listParams">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M15 6l-6 6 6 6" />
     </svg>

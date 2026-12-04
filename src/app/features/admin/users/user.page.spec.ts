@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -23,7 +24,7 @@ import { API_BASE_URL, AdminUser, Me } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CurrentUser } from '../../../core/auth/current-user';
 import { ConfirmDialog } from '../../../ui/dialog/confirm-dialog';
-import { UserList } from './user-list';
+import { UserTotals } from './user-totals';
 import { UserPage } from './user.page';
 
 const API = 'http://api.test/api/v1';
@@ -31,8 +32,10 @@ const API = 'http://api.test/api/v1';
 describe('UserPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<UserPage>;
+  const refreshTotals = vi.fn();
 
-  function create(me: Me, user: AdminUser): void {
+  function create(me: Me, user: AdminUser, state?: unknown): void {
+    refreshTotals.mockReset().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -42,16 +45,20 @@ describe('UserPage', () => {
         { provide: API_BASE_URL, useValue: 'http://api.test' },
         { provide: AuthService, useValue: { userId: signal(me.id) } },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: user.id })) } },
+        { provide: UserTotals, useValue: { refresh: refreshTotals } },
         provideCurrentUser(me),
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    if (state) {
+      TestBed.inject(Location).replaceState(`/admin/users/${user.id}`, '', state);
+    }
     fixture = TestBed.createComponent(UserPage);
     TestBed.tick();
   }
 
-  async function open(me: Me, user: AdminUser): Promise<HTMLElement> {
-    create(me, user);
+  async function open(me: Me, user: AdminUser, state?: unknown): Promise<HTMLElement> {
+    create(me, user, state);
     http.expectOne(`${API}/admin/users/${user.id}`).flush(user);
     http.expectOne(`${API}/identity-providers`).flush(PROVIDERS);
     return page();
@@ -197,7 +204,6 @@ describe('UserPage', () => {
 
   it('saves the level against the version it read', async () => {
     let element = await open(ROOT_ME, EDITOR);
-    const replace = vi.spyOn(TestBed.inject(UserList), 'replace');
 
     level(element, 'Administrator').click();
     element = await page();
@@ -213,7 +219,8 @@ describe('UserPage', () => {
 
     expect(text(element.querySelector('[role="status"]'))).toBe('Access level saved.');
     expect(button(element, 'Save')?.disabled).toBe(true);
-    expect(replace).toHaveBeenCalledWith(saved);
+    // The status stays, so the counts do too.
+    expect(refreshTotals).not.toHaveBeenCalled();
   });
 
   it('assigns nothing by hand when the provider’s level is picked, and keeps other roles', async () => {
@@ -265,6 +272,16 @@ describe('UserPage', () => {
 
     expect(confirm).not.toHaveBeenCalled();
     expect(button(element, 'Disable')).toBeDefined();
+    // The navigation's count of users waiting for approval follows.
+    expect(refreshTotals).toHaveBeenCalled();
+  });
+
+  it('leads back to the list it was opened from', async () => {
+    const element = await open(ROOT_ME, EDITOR, { usersList: { status: 'active', q: 'edna' } });
+
+    expect(element.querySelector('.back')?.getAttribute('href')).toBe(
+      '/admin/users?status=active&q=edna',
+    );
   });
 
   it('keeps an unsaved level when the status changes', async () => {

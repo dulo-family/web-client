@@ -113,13 +113,24 @@ export function provideCurrentUser(me: Me): Provider {
   };
 }
 
-/** The users as the one page `GET /admin/users` answers. */
-export function usersPage(users: readonly AdminUser[]): Schemas['UserPageResponse'] {
+/** How many of the users there are per status. */
+export function countsOf(users: readonly AdminUser[]): Schemas['UserCounts'] {
   const count = (status: AdminUser['status']) =>
     users.filter((user) => user.status === status).length;
+  return { pending: count('pending'), active: count('active'), disabled: count('disabled') };
+}
+
+/**
+ * A page as `GET /admin/users` answers it: `items` with `counts` of every user given (or
+ * `options.counts`), and the cursor of the next page, if any.
+ */
+export function usersPage(
+  items: readonly AdminUser[],
+  options: { readonly next?: string; readonly counts?: Schemas['UserCounts'] } = {},
+): Schemas['UserPageResponse'] {
   return {
-    items: [...users],
-    next: null,
-    counts: { pending: count('pending'), active: count('active'), disabled: count('disabled') },
+    items: [...items],
+    next: options.next ?? null,
+    counts: options.counts ?? countsOf(items),
   };
 }

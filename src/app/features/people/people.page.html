@@ -1,0 +1,93 @@
+<dulo-page [title]="'shell.nav.people' | transloco">
+  <div class="find" role="search" [attr.aria-label]="'people.find' | transloco">
+    <div class="filters">
+      <dulo-search-field
+        class="search"
+        [label]="'people.search' | transloco"
+        [maxLength]="searchMaxLength"
+        [active]="filtered()"
+        [value]="search.text()"
+        (valueChange)="search.type($event)"
+      />
+      <dulo-select-field
+        [label]="'people.sort.label' | transloco"
+        [options]="orderOptions()"
+        [active]="ordered()"
+        [value]="orderValue()"
+        (valueChange)="orderBy($event)"
+      />
+    </div>
+    <!-- The line is kept while empty, so the list doesn't move when the link comes and goes. -->
+    <div class="clear-line">
+      @if (anyFilterOn()) {
+        <button type="button" class="clear" (click)="clearFilters()">
+          {{ 'people.clearFilters' | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <p class="visually-hidden" role="status">
+    @if (shown(); as shown) {
+      {{ 'people.shown' | transloco: shown }}
+    }
+  </p>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="list.reload()">
+        {{ 'people.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="results" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (rows().length > 0) {
+        <ul class="people">
+          @for (row of rows(); track row.id) {
+            <li class="person">
+              <span class="name" [class.unnamed]="row.label === null">
+                {{ row.label ?? ('records.unnamedPerson' | transloco) }}
+              </span>
+              @if (row.facts.length > 0) {
+                <ul class="facts">
+                  @for (fact of row.facts; track $index) {
+                    <li>{{ fact }}</li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty">
+          @if (filtered()) {
+            <p>{{ 'people.empty.filtered' | transloco }}</p>
+            <button duloButton variant="secondary" type="button" (click)="clearFilters()">
+              {{ 'people.clearFilters' | transloco }}
+            </button>
+          } @else {
+            <p>{{ 'people.empty.none' | transloco }}</p>
+          }
+        </div>
+      }
+    </div>
+
+    @if (list.moreError(); as error) {
+      <dulo-problem-alert [error]="error" />
+    }
+    @if (list.hasMore() && !loading()) {
+      <div class="more">
+        <button
+          duloButton
+          variant="secondary"
+          type="button"
+          [disabled]="list.more.busy()"
+          (click)="list.more()"
+        >
+          {{ 'people.showMore' | transloco }}
+        </button>
+      </div>
+    }
+  }
+</dulo-page>

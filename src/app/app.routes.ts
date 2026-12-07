@@ -50,6 +50,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
       },
       {
+        path: 'people',
+        canActivate: [permissionGuard('people', 'view')],
+        // Asked again on every navigation, so a lost permission leads out (see ShellPage).
+        runGuardsAndResolvers: 'always',
+        loadChildren: () => import('./features/people/people.routes').then((m) => m.PEOPLE_ROUTES),
+      },
+      {
         path: 'admin',
         canActivate: [permissionGuard('administration', 'view')],
         // Asked again on every navigation, so a lost permission leads out (see ShellPage).

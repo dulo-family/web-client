@@ -19,6 +19,8 @@
     "nav": {
       "label": "Основно меню",
       "home": "Начало",
+      "familyTree": "Родословно дърво",
+      "people": "Хора",
       "administration": "Администрация",
       "users": "Потребители",
       "tree": "Настройки на дървото",
@@ -248,6 +250,104 @@
     "edit": "промяна",
     "delete": "изтриване"
   },
+  "records": {
+    "unnamedPerson": "Човек без име",
+    "sex": {
+      "female": "Жена",
+      "male": "Мъж",
+      "other": "Друго",
+      "unknown": "Полът не е известен"
+    },
+    "nameType": {
+      "birth": "Рождено име",
+      "married": "Име след брака",
+      "also-known-as": "Известен/известна още като",
+      "religious": "Религиозно име",
+      "other": "Друго име"
+    },
+    "relationship": {
+      "married": "Брак",
+      "civil-union": "Граждански съюз",
+      "partners": "Партньори",
+      "unknown": "Връзката не е известна"
+    },
+    "childRelation": {
+      "birth": "Биологично",
+      "adopted": "Осиновено",
+      "foster": "Приемно",
+      "step": "Доведено"
+    },
+    "eventType": {
+      "birth": "Раждане",
+      "baptism": "Кръщене",
+      "engagement": "Годеж",
+      "marriage": "Сватба",
+      "divorce": "Развод",
+      "education": "Образование",
+      "occupation": "Професия",
+      "military": "Военна служба",
+      "residence": "Местоживеене",
+      "emigration": "Емиграция",
+      "immigration": "Имиграция",
+      "death": "Смърт",
+      "burial": "Погребение",
+      "cremation": "Кремация",
+      "custom": "Нещо друго"
+    },
+    "participantRole": {
+      "principal": "Главно лице",
+      "witness": "Свидетел",
+      "godparent": "Кръстник",
+      "officiant": "Водещ церемонията",
+      "other": "Друга роля"
+    },
+    "placeType": {
+      "country": "Държава",
+      "region": "Регион",
+      "county": "Област",
+      "city": "Град",
+      "town": "Населено място",
+      "village": "Село",
+      "parish": "Община",
+      "address": "Адрес",
+      "building": "Сграда",
+      "cemetery": "Гробище",
+      "other": "Друго място"
+    },
+    "dateModifier": {
+      "exact": "Точно",
+      "about": "Около",
+      "estimated": "Приблизително",
+      "before": "Преди",
+      "after": "След",
+      "between": "Между"
+    }
+  },
+  "people": {
+    "find": "Търсене на хора",
+    "search": "Име",
+    "sort": {
+      "label": "Подреждане по",
+      "option": "{sort, select, given {Собствено име} other {Фамилия}}, {order, select, asc {от А до Я} other {от Я до А}}"
+    },
+    "clearFilters": "Изчисти филтрите",
+    "shown": "{count, plural, =0 {Няма хора} one {Показан е # човек} other {Показани са # души}}{more, select, yes {, има и още} other {}}",
+    "empty": {
+      "filtered": "Няма хора, които отговарят на тези филтри.",
+      "none": "В родословното дърво още няма хора."
+    },
+    "showMore": "Покажи още",
+    "retry": "Опитайте отново",
+    "otherName": "{name} ({type})",
+    "otherNameType": {
+      "birth": "рождено име",
+      "married": "име след брака",
+      "also-known-as": "известен/известна още като",
+      "religious": "религиозно име",
+      "other": "друго име"
+    },
+    "otherNames": "Също {names}"
+  },
   "placeholder": {
     "name": "Вашето име",
     "treeName": "Родословното дърво",
@@ -257,7 +357,9 @@
     "version": "0.0.0",
     "userName": "Член на семейството",
     "provider": "Доставчик на самоличност",
-    "dateTime": "1.01.2026 г., 12:00 ч."
+    "dateTime": "1.01.2026 г., 12:00 ч.",
+    "personName": "Член на семейството",
+    "personFacts": "Жена · Също друго име"
   },
   "problemAlert": {
     "reload": "Презареди"

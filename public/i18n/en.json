@@ -19,6 +19,8 @@
     "nav": {
       "label": "Main",
       "home": "Home",
+      "familyTree": "Family tree",
+      "people": "People",
       "administration": "Administration",
       "users": "Users",
       "tree": "Tree settings",
@@ -248,6 +250,104 @@
     "edit": "edit",
     "delete": "delete"
   },
+  "records": {
+    "unnamedPerson": "Unnamed person",
+    "sex": {
+      "female": "Female",
+      "male": "Male",
+      "other": "Other",
+      "unknown": "Sex not known"
+    },
+    "nameType": {
+      "birth": "Birth name",
+      "married": "Married name",
+      "also-known-as": "Also known as",
+      "religious": "Religious name",
+      "other": "Other name"
+    },
+    "relationship": {
+      "married": "Married",
+      "civil-union": "Civil union",
+      "partners": "Partners",
+      "unknown": "Relationship not known"
+    },
+    "childRelation": {
+      "birth": "Birth",
+      "adopted": "Adopted",
+      "foster": "Foster",
+      "step": "Stepchild"
+    },
+    "eventType": {
+      "birth": "Birth",
+      "baptism": "Baptism",
+      "engagement": "Engagement",
+      "marriage": "Marriage",
+      "divorce": "Divorce",
+      "education": "Education",
+      "occupation": "Occupation",
+      "military": "Military service",
+      "residence": "Residence",
+      "emigration": "Emigration",
+      "immigration": "Immigration",
+      "death": "Death",
+      "burial": "Burial",
+      "cremation": "Cremation",
+      "custom": "Something else"
+    },
+    "participantRole": {
+      "principal": "Main person",
+      "witness": "Witness",
+      "godparent": "Godparent",
+      "officiant": "Officiant",
+      "other": "Other role"
+    },
+    "placeType": {
+      "country": "Country",
+      "region": "Region",
+      "county": "County",
+      "city": "City",
+      "town": "Town",
+      "village": "Village",
+      "parish": "Parish",
+      "address": "Address",
+      "building": "Building",
+      "cemetery": "Cemetery",
+      "other": "Other place"
+    },
+    "dateModifier": {
+      "exact": "Exactly",
+      "about": "About",
+      "estimated": "Estimated",
+      "before": "Before",
+      "after": "After",
+      "between": "Between"
+    }
+  },
+  "people": {
+    "find": "Find people",
+    "search": "Name",
+    "sort": {
+      "label": "Sort by",
+      "option": "{sort, select, given {Given name} other {Surname}}, {order, select, asc {A to Z} other {Z to A}}"
+    },
+    "clearFilters": "Clear filters",
+    "shown": "{count, plural, =0 {No people} one {# person shown} other {# people shown}}{more, select, yes {, and there are more} other {}}",
+    "empty": {
+      "filtered": "No one matches these filters.",
+      "none": "No people in the family tree yet."
+    },
+    "showMore": "Show more",
+    "retry": "Try again",
+    "otherName": "{name} ({type})",
+    "otherNameType": {
+      "birth": "birth name",
+      "married": "married name",
+      "also-known-as": "also known as",
+      "religious": "religious name",
+      "other": "other name"
+    },
+    "otherNames": "Also {names}"
+  },
   "placeholder": {
     "name": "Your Name",
     "treeName": "The family tree",
@@ -257,7 +357,9 @@
     "version": "0.0.0",
     "userName": "A family member",
     "provider": "An identity provider",
-    "dateTime": "Jan 1, 2026, 12:00 PM"
+    "dateTime": "Jan 1, 2026, 12:00 PM",
+    "personName": "A family member",
+    "personFacts": "Female · Also another name"
   },
   "problemAlert": {
     "reload": "Reload"

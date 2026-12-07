@@ -1,0 +1,140 @@
+import { Schemas } from '../api/api';
+
+/** The genealogy records of the server's API (people, families, events, places). */
+export type Person = Schemas['Person'];
+export type PersonName = Schemas['PersonName'];
+export type PersonPage = Schemas['PageResponsePerson'];
+export type Sex = Person['sex'];
+export type NameType = PersonName['type'];
+export type RelationshipType = Schemas['Family']['relationshipType'];
+export type ChildRelation = Schemas['Child']['relation'];
+export type ParticipantRole = Schemas['Participant']['role'];
+export type PlaceType = Schemas['Place']['type'];
+export type DateModifier = Schemas['GenealogicalDate']['modifier'];
+
+/** The server's limits on records, as it checks them. */
+export const PERSON_NAMES_MAX = 20;
+export const NAME_PART_MAX_LENGTH = 100;
+export const NOTES_MAX_LENGTH = 10_000;
+export const FAMILY_PARTNERS_MAX = 2;
+export const FAMILY_CHILDREN_MAX = 100;
+export const EVENT_PARTICIPANTS_MAX = 100;
+export const CUSTOM_EVENT_TYPE_MAX_LENGTH = 100;
+export const DATE_TEXT_MAX_LENGTH = 100;
+export const PLACE_NAME_MAX_LENGTH = 200;
+export const LATITUDE_MAX = 90;
+export const LONGITUDE_MAX = 180;
+export const YEAR_MIN = 1;
+export const YEAR_MAX = 9999;
+/** The longest search (`q`) the record lists take. */
+export const RECORD_SEARCH_MAX_LENGTH = 100;
+
+/**
+ * The sexes a person can be given. The server also knows `other` and `unknown`: a person whose
+ * sex isn't chosen is saved as `unknown`, and `other` is shown when it comes but not offered.
+ */
+export const SEXES: readonly Sex[] = ['female', 'male'];
+export const NAME_TYPES: readonly NameType[] = [
+  'birth',
+  'married',
+  'also-known-as',
+  'religious',
+  'other',
+];
+export const RELATIONSHIP_TYPES: readonly RelationshipType[] = [
+  'married',
+  'civil-union',
+  'partners',
+  'unknown',
+];
+export const CHILD_RELATIONS: readonly ChildRelation[] = ['birth', 'adopted', 'foster', 'step'];
+/** The server's event types (the API declares them as text); `custom` takes its own name. */
+export const EVENT_TYPES = [
+  'birth',
+  'baptism',
+  'engagement',
+  'marriage',
+  'divorce',
+  'education',
+  'occupation',
+  'military',
+  'residence',
+  'emigration',
+  'immigration',
+  'death',
+  'burial',
+  'cremation',
+  'custom',
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+export const PARTICIPANT_ROLES: readonly ParticipantRole[] = [
+  'principal',
+  'witness',
+  'godparent',
+  'officiant',
+  'other',
+];
+export const PLACE_TYPES: readonly PlaceType[] = [
+  'country',
+  'region',
+  'county',
+  'city',
+  'town',
+  'village',
+  'parish',
+  'address',
+  'building',
+  'cemetery',
+  'other',
+];
+export const DATE_MODIFIERS: readonly DateModifier[] = [
+  'exact',
+  'about',
+  'estimated',
+  'before',
+  'after',
+  'between',
+];
+
+const joined = (...parts: (string | null | undefined)[]): string =>
+  parts
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(' ');
+
+/**
+ * A name as it's read: prefix, given names, surname and suffix ("Dr. Jürgen Müller",
+ * "John Smith Jr."). Empty when the name has none of them.
+ */
+export function nameLabel(name: PersonName): string {
+  return joined(name.prefix, name.given, name.surname, name.suffix);
+}
+
+/**
+ * A name surname first, for lists sorted by surname: "van der Berg, Pieter",
+ * "Smith, John Jr.". Without a surname, as it's read.
+ */
+export function nameLabelSurnameFirst(name: PersonName): string {
+  const surname = name.surname?.trim();
+  const rest = joined(name.prefix, name.given, name.suffix);
+  if (!surname) {
+    return rest;
+  }
+  return rest ? `${surname}, ${rest}` : surname;
+}
+
+/**
+ * How a person is named everywhere: their first name, the one shown. Null for a person without
+ * names, whom pages show as "Unnamed person" (`records.unnamedPerson`).
+ */
+export function personLabel(
+  person: Pick<Person, 'names'>,
+  order: 'given' | 'surname' = 'given',
+): string | null {
+  const name = person.names[0];
+  if (!name) {
+    return null;
+  }
+  const label = order === 'surname' ? nameLabelSurnameFirst(name) : nameLabel(name);
+  return label || null;
+}

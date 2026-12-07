@@ -31,8 +31,8 @@
         [label]="'admin.users.search' | transloco"
         [maxLength]="searchMaxLength"
         [active]="query().q !== ''"
-        [value]="search()"
-        (valueChange)="searchFor($event)"
+        [value]="search.text()"
+        (valueChange)="search.type($event)"
       />
       <dulo-select-field
         [label]="'admin.users.level.label' | transloco"

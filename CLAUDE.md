@@ -158,8 +158,9 @@ public/i18n/ translations (en, bg)
   renders inside it. Its navigation (`ShellNav`) is a side rail from `48rem` (`WIDE_SCREEN`), and
   below that a drawer (a CDK dialog with the global `.dulo-drawer` styles in
   `src/styles/drawer.css`) behind the top bar's menu button. Sections a user may not use are
-  hidden; the administration pages (`ADMIN_LINKS`, routes in `features/admin/admin.routes.ts`)
-  need `administration: view`.
+  hidden: the family tree's records (`RECORD_LINKS`, under "Family tree", each with the feature
+  it needs `view` on) and the administration pages (`ADMIN_LINKS`, routes in
+  `features/admin/admin.routes.ts`), which need `administration: view`.
 - Top bar and user menu: every page has `<dulo-app-bar>` at its top (the shell's holds the menu
   button and wordmark on small screens in its `[start]` slot) with `<dulo-user-menu>`
   (`src/app/ui/user-menu`) at its right, so theme and language are always in the same place, in
@@ -186,11 +187,27 @@ public/i18n/ translations (en, bg)
   changes what's held after an action. A navigation that only changes the query isn't a page
   change (`pagePath()`, `src/app/core/loading/page-path.ts`): the loading bar and the shell
   ignore it. Filters use `<dulo-search-field>` and `<dulo-select-field>` (`src/app/ui/filters`);
-  a search goes into the address `SEARCH_DELAY` after typing stops, with `replaceUrl`. The filters
-  are always shown; one that differs from its default is marked (`active`: a dot before its label
-  and an accent border), and a Clear filters link (which also resets the order) shows under them
-  then, on a line kept while empty so the list doesn't move. Changes build on the address a
-  change still on its way leads to, so quick changes don't undo each other.
+  a search goes into the address `SEARCH_DELAY` after typing stops, with `replaceUrl`
+  (`addressSearch()` in `src/app/core/api/list-address.ts`, which keeps the text as typed while
+  the address holds the same search), and `queryChanger()` puts every change into the address.
+  The filters are always shown; one that differs from its default is marked (`active`: a dot
+  before its label and an accent border), and a Clear filters link (which also resets the order)
+  shows under them then, on a line kept while empty so the list doesn't move. Changes build on
+  the address a change still on its way leads to, so quick changes don't undo each other.
+- Records (`src/app/core/records`): the genealogy records' types (`Person`, `PersonName`, …),
+  the server's limits on them, their values in the order forms offer them, and labels:
+  `personLabel(person, order)` is the first name (the shown one) as it's read ("Dr. Jürgen
+  Müller", "John Smith Jr."), or surname first for lists sorted by surname ("van der Berg,
+  Pieter"); null for a person without names, shown as `records.unnamedPerson`. The nickname
+  isn't part of a label. `RecordOptions` (root) has each field's choices translated
+  (`records.<field>.<value>`), computed again when the language changes. Sex offers only Female
+  and Male (user decision; more may become an administrator setting): a person without a choice
+  is saved as `unknown`, and the server's `other` is shown but never offered. Example data in
+  tests and docs mixes European and American names and places, with diacritics, Cyrillic,
+  several surnames, prefixes and suffixes.
+- People (`features/people`, `/people` behind `people: view`): the list searches (`q`) and sorts
+  by given name (the default) or surname, each A to Z or Z to A, all in the address
+  (`people-query.ts`); each row has the name, the sex (none when unknown) and the other names.
 - Users (`features/admin/users`): the list (`users.page.ts`, address model in `users-query.ts`)
   has a tab per status with the counts of the answer, and opens on Waiting when someone waits for
   approval, else on Active; a link to a user's page carries the list's query as history state

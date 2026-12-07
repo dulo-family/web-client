@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   booleanAttribute,
+  computed,
   inject,
   input,
   output,
@@ -20,6 +21,16 @@ interface NavLink {
   readonly waitingUsers?: boolean;
 }
 
+/** A page of the family tree's records, shown to users who may view its feature. */
+interface RecordLink extends NavLink {
+  readonly feature: string;
+}
+
+/** The family tree's records; families, events, places and changes join as their pages come. */
+export const RECORD_LINKS: readonly RecordLink[] = [
+  { path: '/people', label: 'shell.nav.people', feature: 'people' },
+];
+
 /** The administration pages, for users who may view `administration`. */
 export const ADMIN_LINKS: readonly NavLink[] = [
   { path: '/admin/users', label: 'shell.nav.users', waitingUsers: true },
@@ -28,9 +39,9 @@ export const ADMIN_LINKS: readonly NavLink[] = [
 ];
 
 /**
- * The navigation's content: the wordmark and the sections the user may open, with the number of
- * users waiting for approval beside Users. The shell shows it as a side rail, or in a drawer on
- * small screens.
+ * The navigation's content: the wordmark and the sections the user may open (the family tree's
+ * records, the administration), with the number of users waiting for approval beside Users. The
+ * shell shows it as a side rail, or in a drawer on small screens.
  */
 @Component({
   selector: 'dulo-shell-nav',
@@ -43,6 +54,10 @@ export class ShellNav {
   protected readonly user = inject(CurrentUser);
   protected readonly users = inject(UserTotals);
   protected readonly adminLinks = ADMIN_LINKS;
+  /** The record pages the user may view; a feature switched off gives no permission either. */
+  protected readonly recordLinks = computed(() =>
+    RECORD_LINKS.filter((link) => this.user.can(link.feature, 'view')),
+  );
 
   /** Shows a close button (in the drawer). */
   readonly closable = input(false, { transform: booleanAttribute });

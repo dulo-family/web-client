@@ -91,14 +91,22 @@ describe('ShellPage', () => {
   });
 
   it('shows the administration only to users who may view it', async () => {
-    expect(links(rail(await open(VIEWER)))).toEqual(['Home']);
+    expect(links(rail(await open(VIEWER)))).toEqual(['Home', 'People']);
   });
 
-  it('lists the administration pages for administrators', async () => {
+  it('lists the family tree’s records and the administration pages for administrators', async () => {
     const shell = await open(ME);
 
-    expect(rail(shell).querySelector('h2')?.textContent).toContain('Administration');
-    expect(links(rail(shell))).toEqual(['Home', 'Users', 'Tree settings', 'About']);
+    const sections = [...rail(shell).querySelectorAll('h2')].map((h2) => h2.textContent?.trim());
+    expect(sections).toEqual(['Family tree', 'Administration']);
+    expect(links(rail(shell))).toEqual(['Home', 'People', 'Users', 'Tree settings', 'About']);
+  });
+
+  it('shows the family tree’s records only to users who may view them', async () => {
+    const shell = await open({ ...VIEWER, permissions: [] });
+
+    expect(rail(shell).querySelector('h2')).toBeNull();
+    expect(links(rail(shell))).toEqual(['Home']);
   });
 
   it('shows administrators how many users wait for approval, read again on every page change', async () => {
@@ -214,7 +222,7 @@ describe('ShellPage', () => {
     const drawer = document.querySelector<HTMLElement>('.dulo-drawer [role=dialog]')!;
     expect(drawer.getAttribute('aria-label')).toBe('Main');
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
-    expect(links(drawer)).toEqual(['Home', 'Users', 'Tree settings', 'About']);
+    expect(links(drawer)).toEqual(['Home', 'People', 'Users', 'Tree settings', 'About']);
 
     drawer.querySelector<HTMLAnchorElement>('a[href="/admin/tree"]')!.click();
     await harness.fixture.whenStable();

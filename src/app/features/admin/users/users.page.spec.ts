@@ -29,7 +29,8 @@ import {
 import { API_BASE_URL, IdentityProvider, Me } from '../../../core/api/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserTotals } from './user-totals';
-import { SEARCH_DELAY, UsersPage } from './users.page';
+import { SEARCH_DELAY } from '../../../core/api/list-address';
+import { UsersPage } from './users.page';
 
 const API = 'http://api.test/api/v1';
 const USERS_URL = `${API}/admin/users`;

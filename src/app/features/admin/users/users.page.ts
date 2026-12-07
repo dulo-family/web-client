@@ -1,16 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  InjectionToken,
-  computed,
-  inject,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -22,6 +13,7 @@ import {
   apiUrl,
 } from '../../../core/api/api';
 import { ifMatch } from '../../../core/api/if-match';
+import { addressSearch, queryChanger } from '../../../core/api/list-address';
 import { pagedList } from '../../../core/api/paged-list';
 import { CurrentUser } from '../../../core/auth/current-user';
 import { LocaleService } from '../../../core/i18n/locale.service';
@@ -49,12 +41,6 @@ import {
   usersQueryParams,
   usersRequestParams,
 } from './users-query';
-
-/** How long after the last keystroke the search goes into the address. */
-export const SEARCH_DELAY = new InjectionToken<number>('SEARCH_DELAY', {
-  providedIn: 'root',
-  factory: () => 300,
-});
 
 /** A user as the list shows them; `placeholder` rows give the list its shape while it loads. */
 interface UserRow {
@@ -109,13 +95,11 @@ const PLACEHOLDER_ROWS: readonly UserRow[] = [1, 2, 3].map((n) => ({
 export class UsersPage {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
-  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
   private readonly currentUser = inject(CurrentUser);
   private readonly totals = inject(UserTotals);
-  private readonly searchDelay = inject(SEARCH_DELAY);
 
   protected readonly statuses = USER_STATUSES;
   protected readonly searchMaxLength = USER_SEARCH_MAX_LENGTH;
@@ -198,20 +182,13 @@ export class UsersPage {
       }));
   });
 
-  /** The search as typed; it follows the address when that changes otherwise (Back, Clear filters). */
-  protected readonly search = linkedSignal<string, string>({
-    source: () => this.query().q,
-    computation: (q, previous) => {
-      const typed = previous !== undefined && q === this.sentSearch;
-      this.sentSearch = null;
-      return typed ? previous.value : q;
-    },
-  });
-  /** The search last put into the address from the field, until the address has it. */
-  private sentSearch: string | null = null;
-  private searchTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The query of the address a change is taking the page to, until it's there. */
-  private pendingParams: Params | null = null;
+  /** Puts a change of the filters into the address. */
+  private readonly changeQuery = queryChanger();
+  /** The search field; its text goes into the address once typing stops. */
+  protected readonly search = addressSearch(
+    () => this.query().q,
+    (q) => this.change({ q }, true),
+  );
 
   /** The filter's options, translated. */
   protected readonly levelOptions = computed<readonly SelectOption[]>(() => {
@@ -256,20 +233,6 @@ export class UsersPage {
 
   constructor() {
     void this.totals.load();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
-  }
-
-  /** Puts the search into the address a moment after typing stops, replacing the entry. */
-  protected searchFor(text: string): void {
-    this.search.set(text);
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => {
-      const q = text.trim();
-      if (q !== this.query().q) {
-        this.sentSearch = q;
-        this.change({ q }, true);
-      }
-    }, this.searchDelay);
   }
 
   protected filterLevel(level: string): void {
@@ -289,14 +252,8 @@ export class UsersPage {
 
   /** Drops the search and the filters, and goes back to the default order; the tab stays. */
   protected clearFilters(): void {
-    this.dropSearch();
+    this.search.clear();
     this.change({ q: '', level: null, provider: null, ...DEFAULT_ORDER });
-  }
-
-  /** Empties the search field, also of text not yet in the address. */
-  private dropSearch(): void {
-    clearTimeout(this.searchTimer);
-    this.search.set('');
   }
 
   /** The tab's link: the same filters with another status. */
@@ -338,27 +295,7 @@ export class UsersPage {
     void this.totals.refresh();
   }
 
-  /**
-   * Puts a change into the address. It builds on the address a change still on its way leads to,
-   * rather than the current one, so two quick changes (a filter while the search is pending, say)
-   * don't undo each other.
-   */
   private change(change: Partial<UsersQuery>, replaceUrl = false): void {
-    const merged: Params = { ...(this.pendingParams ?? this.route.snapshot.queryParams) };
-    for (const [key, value] of Object.entries(usersQueryParams(change))) {
-      if (value === null) {
-        delete merged[key];
-      } else {
-        merged[key] = value;
-      }
-    }
-    this.pendingParams = merged;
-    void this.router
-      .navigate([], { relativeTo: this.route, queryParams: merged, replaceUrl })
-      .finally(() => {
-        if (this.pendingParams === merged) {
-          this.pendingParams = null;
-        }
-      });
+    this.changeQuery(usersQueryParams(change), replaceUrl);
   }
 }

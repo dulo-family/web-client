@@ -30,6 +30,27 @@
     </li>
   </ul>
 
+  @if (recordLinks().length > 0) {
+    <div class="section">
+      <h2 class="section-label">{{ 'shell.nav.familyTree' | transloco }}</h2>
+      <ul class="links">
+        @for (link of recordLinks(); track link.path) {
+          <li>
+            <a
+              class="link"
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              (click)="navigated.emit()"
+            >
+              {{ link.label | transloco }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
   @if (user.can('administration', 'view')) {
     <div class="section">
       <h2 class="section-label">{{ 'shell.nav.administration' | transloco }}</h2>

@@ -2,8 +2,19 @@ import { Schemas } from '../api/api';
 
 /** The genealogy records of the server's API (people, families, events, places). */
 export type Person = Schemas['Person'];
+/** A person as `GET /people/{id}` and saves answer: with summaries of the records they link to. */
+export type PersonWithRelated = Schemas['WithRelatedPerson'];
+export type PersonRequest = Schemas['PersonRequest'];
 export type PersonName = Schemas['PersonName'];
-export type PersonPage = Schemas['PageResponsePerson'];
+export type PersonPage = Schemas['PageWithRelatedPerson'];
+/** Summaries of the records an answer names, by type and id. */
+export type Related = Schemas['Related'];
+export type PersonSummary = Schemas['PersonSummary'];
+export type FamilySummary = Schemas['FamilySummary'];
+export type EventSummary = Schemas['EventSummary'];
+export type PlaceSummary = Schemas['PlaceSummary'];
+export type GenealogicalDate = Schemas['GenealogicalDate'];
+export type PartialDate = Schemas['PartialDate'];
 export type Sex = Person['sex'];
 export type NameType = PersonName['type'];
 export type RelationshipType = Schemas['Family']['relationshipType'];

@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { LANGUAGES, LanguageId, resolveLanguage } from './languages';
 
 export const LANGUAGE_STORAGE_KEY = 'dulo.lang';
@@ -12,13 +12,28 @@ export class LocaleService {
   private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
 
+  /**
+   * Each language once its translations are loaded. Transloco reports a switch at once, before a
+   * language's file has arrived the first time; texts made in code (`translate()` in a `computed`
+   * that reads `active()`) would then come out in the fallback language and stay so, as nothing
+   * asks them again when the file arrives. A file that fails to load still switches (to the
+   * fallback texts), as Transloco does.
+   */
+  private readonly loaded$: Observable<string> = this.transloco.langChanges$.pipe(
+    switchMap((lang) =>
+      this.transloco.load(lang).pipe(
+        map(() => lang),
+        catchError(() => of(lang)),
+      ),
+    ),
+  );
+
   readonly languages = LANGUAGES;
-  readonly active = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
+  /** The active language, once its translations are loaded: read it in `computed`s that translate. */
+  readonly active = toSignal(this.loaded$, { initialValue: this.transloco.getActiveLang() });
 
   constructor() {
-    this.transloco.langChanges$.pipe(takeUntilDestroyed()).subscribe((lang) => {
+    this.loaded$.pipe(takeUntilDestroyed()).subscribe((lang) => {
       this.document.documentElement.lang = lang;
     });
   }

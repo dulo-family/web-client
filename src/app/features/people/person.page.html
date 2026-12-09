@@ -1,0 +1,83 @@
+<dulo-page [title]="name()" [subtitle]="sex()" [loading]="loading() && !loadError()">
+  <a pageTop class="back" routerLink="/people" [queryParams]="listParams">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {{ 'person.back' | transloco }}
+  </a>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'person.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="content" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (editable() || deletable()) {
+        <div class="actions">
+          @if (editable()) {
+            <a duloButton variant="secondary" routerLink="edit" [state]="linkState">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 20h4L19 9l-4-4L4 16z" />
+              </svg>
+              {{ 'person.edit' | transloco }}
+            </a>
+          }
+          @if (deletable()) {
+            <button
+              duloButton
+              variant="danger"
+              type="button"
+              [disabled]="remove.busy()"
+              (click)="remove()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+              </svg>
+              {{ 'person.delete' | transloco }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (deleteError(); as error) {
+        <dulo-problem-alert [error]="error" (reload)="reload()" />
+      }
+
+      <section class="section" aria-labelledby="person-names">
+        <h2 id="person-names">{{ 'person.names' | transloco }}</h2>
+        @if (names().length > 0) {
+          <ul class="names">
+            @for (name of names(); track $index) {
+              <li class="name">
+                <span class="line">
+                  <span class="text">{{ name.text }}</span>
+                  @if ($first) {
+                    <span class="tag">{{ 'person.shown' | transloco }}</span>
+                  }
+                </span>
+                <span class="hint">
+                  {{ name.type }}
+                  @if (name.nickname; as nickname) {
+                    · {{ 'person.nickname' | transloco: { nickname } }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ 'person.noNames' | transloco }}</p>
+        }
+      </section>
+
+      @if (notes(); as notes) {
+        <section class="section" aria-labelledby="person-notes">
+          <h2 id="person-notes">{{ 'person.notes' | transloco }}</h2>
+          <p class="notes">{{ notes }}</p>
+        </section>
+      }
+    </div>
+  }
+</dulo-page>

@@ -22,7 +22,13 @@ import {
 } from '../../../testing/people';
 import { API_BASE_URL } from '../../core/api/api';
 import { SEARCH_DELAY } from '../../core/api/list-address';
+import { ME, VIEWER } from '../../../testing/me';
+import { provideCurrentUser } from '../../../testing/users';
+import { Me } from '../../core/api/api';
 import { PeoplePage } from './people.page';
+
+/** A user who may also create people. */
+const CREATOR: Me = { ...ME, permissions: [{ feature: 'people', access: ['view', 'create'] }] };
 
 const PEOPLE_URL = 'http://api.test/api/v1/people';
 
@@ -31,21 +37,29 @@ describe('PeoplePage', () => {
   let harness: RouterTestingHarness;
   let router: Router;
 
-  async function create(url = '/people'): Promise<void> {
+  async function create(url = '/people', me: Me = VIEWER, state?: unknown): Promise<void> {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideI18nTesting(),
-        provideRouter([{ path: 'people', component: PeoplePage }]),
+        provideRouter([
+          { path: 'people', component: PeoplePage },
+          { path: 'people/:id', children: [] },
+        ]),
         { provide: API_BASE_URL, useValue: 'http://api.test' },
         { provide: SEARCH_DELAY, useValue: 0 },
+        provideCurrentUser(me),
       ],
     });
     http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(url);
+    if (state) {
+      await router.navigateByUrl(url, { state });
+    } else {
+      await harness.navigateByUrl(url);
+    }
   }
 
   afterEach(() => http.verify());
@@ -112,16 +126,14 @@ describe('PeoplePage', () => {
       'Unnamed person',
       'François Dubois',
       'John Smith Jr.',
-      'Lucía Hernández García',
+      'Lucía Hernández García (Lucha)',
       'Pieter van der Berg',
       'Иван Петров',
     ]);
     expect(element.querySelector('.name.unnamed')).not.toBeNull();
-    expect(facts(element, 'Lucía Hernández García')).toEqual([
-      'Female',
-      'Also Lucía Dubois (married name)',
-    ]);
-    expect(facts(element, 'Иван Петров')).toEqual(['Male', 'Also Ivan Petrov (also known as)']);
+    // Only the sex: the other names are on the person's page.
+    expect(facts(element, 'Lucía Hernández García (Lucha)')).toEqual(['Female']);
+    expect(facts(element, 'Иван Петров')).toEqual(['Male']);
     // An unknown sex says nothing.
     expect(facts(element, 'Pieter van der Berg')).toEqual([]);
     expect(status(element)).toBe('6 people shown');
@@ -136,7 +148,7 @@ describe('PeoplePage', () => {
     const element = await page();
 
     // Sorted by the shown name's surname: Lucía's is Hernández García.
-    expect(names(element)).toEqual(['Hernández García, Lucía', 'Dubois, François']);
+    expect(names(element)).toEqual(['Hernández García, Lucía (Lucha)', 'Dubois, François']);
     expect(search(element).value).toBe('dubois');
     expect(sortSelect(element).value).toBe('surname:desc');
     expect([...sortSelect(element).options].map((option) => text(option))).toEqual([
@@ -231,7 +243,7 @@ describe('PeoplePage', () => {
     button(element, 'Try again')!.click();
     (await expectRequest(people({ limit: '50' }))).flush(peoplePage([LUCIA]));
     element = await page();
-    expect(names(element)).toEqual(['Lucía Hernández García']);
+    expect(names(element)).toEqual(['Lucía Hernández García (Lucha)']);
   });
 
   it('speaks Bulgarian', async () => {
@@ -241,10 +253,50 @@ describe('PeoplePage', () => {
     const element = await page();
 
     expect(names(element)).toEqual(['Човек без име', 'Иван Петров']);
-    expect(facts(element, 'Иван Петров')).toEqual([
-      'Мъж',
-      'Също Ivan Petrov (известен/известна още като)',
-    ]);
+    expect(facts(element, 'Иван Петров')).toEqual(['Мъж']);
     expect(status(element)).toBe('Показани са 2 души');
+  });
+
+  it('links each name to the person’s page, carrying the list’s query', async () => {
+    await create('/people?q=dubois');
+    http.expectOne(people({ limit: '50', q: 'dubois' })).flush(peoplePage([LUCIA, FRANCOIS]));
+    const element = await page();
+    const link = element.querySelector<HTMLAnchorElement>('a.name')!;
+
+    expect(link.getAttribute('href')).toBe('/people/p-lucia');
+    link.click();
+    await settle();
+
+    expect(router.url).toBe('/people/p-lucia');
+    expect(router.lastSuccessfulNavigation()?.extras.state).toEqual({
+      peopleList: { q: 'dubois' },
+    });
+  });
+
+  it('offers New person beside the title and in an empty tree, only to those who may create', async () => {
+    await create('/people', CREATOR);
+    http.expectOne(people({ limit: '50' })).flush(peoplePage([]));
+    let element = await page();
+
+    const newLinks = [...element.querySelectorAll('a[href="/people/new"]')];
+    expect(newLinks.map((a) => text(a))).toEqual(['New person', 'New person']);
+    // Both alike, with the plus.
+    expect(newLinks.map((a) => a.querySelector('svg') !== null)).toEqual([true, true]);
+
+    TestBed.resetTestingModule();
+    await create('/people', VIEWER);
+    http.expectOne(people({ limit: '50' })).flush(peoplePage([]));
+    element = await page();
+    expect(element.querySelector('a[href="/people/new"]')).toBeNull();
+  });
+
+  it('says who was deleted, when the person’s page came back after deleting them', async () => {
+    await create('/people', VIEWER, { deletedPerson: { name: 'Lucía Dubois', unlinked: 2 } });
+    (await expectRequest(people({ limit: '50' }))).flush(peoplePage(PEOPLE));
+    const element = await page();
+
+    expect(text(element.querySelector('.deleted'))).toBe(
+      'Lucía Dubois was deleted and removed from 2 records.',
+    );
   });
 });

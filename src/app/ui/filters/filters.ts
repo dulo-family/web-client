@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, model, numberAttribute } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  model,
+  numberAttribute,
+} from '@angular/core';
 
 let nextId = 0;
 
@@ -48,6 +57,64 @@ export class SearchField {
   });
 
   protected readonly id = `dulo-search-field-${nextId++}`;
+
+  protected onInput(event: Event): void {
+    this.value.set((event.target as HTMLInputElement).value);
+  }
+}
+
+/**
+ * A compact labeled text input, as the filters' fields, for the fields of record forms. A `hint`
+ * goes under it. `invalid` gives it a red border and `aria-invalid`; `describedBy` names the
+ * message that says why.
+ */
+@Component({
+  selector: 'dulo-input-field',
+  template: `
+    <label class="label" [for]="id">{{ label() }}</label>
+    <input
+      class="field"
+      type="text"
+      autocomplete="off"
+      [class.invalid]="invalid()"
+      [id]="id"
+      [value]="value()"
+      [attr.placeholder]="placeholder()"
+      [attr.maxlength]="maxLength() ?? null"
+      [attr.aria-invalid]="invalid() ? true : null"
+      [attr.aria-describedby]="descriptions()"
+      (input)="onInput($event)"
+    />
+    @if (hint(); as hint) {
+      <p class="hint" [id]="id + '-hint'">{{ hint }}</p>
+    }
+  `,
+  styleUrl: './filters.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InputField {
+  readonly value = model('');
+  readonly label = input.required<string>();
+  readonly placeholder = input<string | null>(null);
+  readonly hint = input<string | null>(null);
+  readonly invalid = input(false);
+  readonly describedBy = input<string | null>(null);
+  readonly maxLength = input<number | undefined, unknown>(undefined, {
+    transform: (value: unknown) => (value == null ? undefined : numberAttribute(value)),
+  });
+
+  protected readonly id = `dulo-input-field-${nextId++}`;
+  protected readonly descriptions = computed(
+    () =>
+      [this.hint() ? `${this.id}-hint` : null, this.describedBy()].filter(Boolean).join(' ') ||
+      null,
+  );
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Moves the focus into the field. */
+  focus(): void {
+    this.host.nativeElement.querySelector('input')?.focus();
+  }
 
   protected onInput(event: Event): void {
     this.value.set((event.target as HTMLInputElement).value);

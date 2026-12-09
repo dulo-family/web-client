@@ -7,11 +7,15 @@ import { Button } from '../button/button';
 /** What a confirmation asks, in the active language. */
 export interface ConfirmOptions {
   readonly title: string;
+  /** Things the question is about, listed between the title and the message. */
+  readonly items?: readonly string[];
   readonly message: string;
   /** The button that goes ahead. */
   readonly confirm: string;
   /** The button that stays; it has the focus when the dialog opens. */
   readonly cancel: string;
+  /** Going ahead destroys something: the button that does it is red. */
+  readonly danger?: boolean;
 }
 
 let nextId = 0;
@@ -22,6 +26,13 @@ let nextId = 0;
   imports: [Button],
   template: `
     <h2 class="title" [id]="id + '-title'">{{ data.title }}</h2>
+    @if (data.items?.length) {
+      <ul class="items">
+        @for (item of data.items; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    }
     <p class="message" [id]="id + '-message'">{{ data.message }}</p>
     <div class="actions">
       <button
@@ -33,7 +44,14 @@ let nextId = 0;
       >
         {{ data.cancel }}
       </button>
-      <button duloButton type="button" (click)="ref.close(true)">{{ data.confirm }}</button>
+      <button
+        duloButton
+        type="button"
+        [variant]="data.danger ? 'danger-filled' : 'primary'"
+        (click)="ref.close(true)"
+      >
+        {{ data.confirm }}
+      </button>
     </div>
   `,
   styles: `
@@ -45,6 +63,15 @@ let nextId = 0;
 
     .title {
       font-size: var(--text-lg);
+    }
+
+    .items {
+      display: grid;
+      gap: var(--space-2);
+      max-height: 40vh;
+      padding-inline-start: var(--space-5);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
     }
 
     .actions {

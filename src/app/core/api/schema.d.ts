@@ -675,8 +675,23 @@ export interface components {
       participants: components['schemas']['Participant'][];
       /** @description The id of the place where it happened. */
       place?: string | null;
-      /** @description baptism, birth, burial, cremation, custom, death, divorce, education, emigration, engagement, immigration, marriage, military, occupation or residence. */
-      type: string;
+      /** @enum {string} */
+      type:
+        | 'baptism'
+        | 'birth'
+        | 'burial'
+        | 'cremation'
+        | 'custom'
+        | 'death'
+        | 'divorce'
+        | 'education'
+        | 'emigration'
+        | 'engagement'
+        | 'immigration'
+        | 'marriage'
+        | 'military'
+        | 'occupation'
+        | 'residence';
       /**
        * Format: int64
        * @description Also the ETag; send it in If-Match to change the event.
@@ -695,10 +710,51 @@ export interface components {
       /** @description The id of the place where it happened. */
       place?: string | null;
       /**
-       * @description baptism, birth, burial, cremation, custom, death, divorce, education, emigration, engagement, immigration, marriage, military, occupation or residence.
        * @example birth
+       * @enum {string}
        */
-      type: string;
+      type:
+        | 'baptism'
+        | 'birth'
+        | 'burial'
+        | 'cremation'
+        | 'custom'
+        | 'death'
+        | 'divorce'
+        | 'education'
+        | 'emigration'
+        | 'engagement'
+        | 'immigration'
+        | 'marriage'
+        | 'military'
+        | 'occupation'
+        | 'residence';
+    };
+    /** @description An event, without its place, family and description. Its participants are among the related people. */
+    EventSummary: {
+      customType?: string | null;
+      date?: components['schemas']['GenealogicalDate'] | null;
+      /** @description Whether the record is deleted. Only change histories name deleted records, and show them as they were last. */
+      deleted: boolean;
+      id: string;
+      participants: components['schemas']['Participant'][];
+      /** @enum {string} */
+      type:
+        | 'baptism'
+        | 'birth'
+        | 'burial'
+        | 'cremation'
+        | 'custom'
+        | 'death'
+        | 'divorce'
+        | 'education'
+        | 'emigration'
+        | 'engagement'
+        | 'immigration'
+        | 'marriage'
+        | 'military'
+        | 'occupation'
+        | 'residence';
     };
     Family: {
       children: components['schemas']['Child'][];
@@ -717,6 +773,16 @@ export interface components {
       /** @description In order of birth, as far as known; may be empty. */
       children: components['schemas']['Child'][];
       /** @description Up to two person ids; may be empty. */
+      partners: string[];
+      /** @enum {string} */
+      relationshipType: 'civil-union' | 'married' | 'partners' | 'unknown';
+    };
+    /** @description A family, without the children. Its partners are among the related people. */
+    FamilySummary: {
+      /** @description Whether the record is deleted. Only change histories name deleted records, and show them as they were last. */
+      deleted: boolean;
+      id: string;
+      /** @description The partners' person ids. */
       partners: string[];
       /** @enum {string} */
       relationshipType: 'civil-union' | 'married' | 'partners' | 'unknown';
@@ -754,6 +820,36 @@ export interface components {
        */
       text?: string | null;
     };
+    HistoryPage: {
+      items: components['schemas']['ChangeEvent'][];
+      /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
+      next?: string | null;
+      /** @description The names of the users and records the changes refer to. */
+      related: components['schemas']['HistoryRelated'];
+    };
+    /** @description Short summaries of what the changes are about, by type and id: the changed records, the records named in their values and removed links, and, as for the records' own responses, the people of the families and events and the places around the places. Deleted records are shown as they were last. A type the caller can't view, or whose feature is off, is left out: show its ids as hidden records. The users are named for everyone who may read the changes. */
+    HistoryRelated: {
+      events: {
+        [key: string]: components['schemas']['EventSummary'];
+      };
+      families: {
+        [key: string]: components['schemas']['FamilySummary'];
+      };
+      people: {
+        [key: string]: components['schemas']['PersonSummary'];
+      };
+      places: {
+        [key: string]: components['schemas']['PlaceSummary'];
+      };
+      /** @description The tree, if changes are about its settings. */
+      trees: {
+        [key: string]: components['schemas']['TreeSummary'];
+      };
+      /** @description The users who made the changes, and the users the changes are about. */
+      users: {
+        [key: string]: components['schemas']['UserSummary'];
+      };
+    };
     IdentityProviderResponse: {
       /** @description Name for the sign-in button. */
       displayName: string;
@@ -774,6 +870,21 @@ export interface components {
       entityType: string;
       /** @description The field of that record that holds the reference. */
       field: string;
+    };
+    /** @description A problem about links between records: `urn:dulo:problem:has-links` or `urn:dulo:problem:restore-conflict`. */
+    LinksProblem: {
+      detail?: string | null;
+      /** Format: uri */
+      instance?: string | null;
+      /** @description The links: the other record and the field. */
+      links: components['schemas']['Link'][];
+      /** @description Summaries of the records the links name. */
+      related: components['schemas']['Related'];
+      /** Format: int32 */
+      status: number;
+      title: string;
+      /** Format: uri */
+      type: string;
     };
     MeResponse: {
       /** @description Roles mapped from the provider's claims at the last sign-in. */
@@ -801,30 +912,33 @@ export interface components {
       /** @enum {string} */
       status: 'active' | 'pending' | 'disabled';
     };
-    PageResponseChangeEvent: {
-      items: components['schemas']['ChangeEvent'][];
-      /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
-      next?: string | null;
-    };
-    PageResponseEvent: {
+    PageWithRelatedEvent: {
       items: components['schemas']['Event'][];
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
+      /** @description Summaries of the records the items link to, for all of them. */
+      related: components['schemas']['Related'];
     };
-    PageResponseFamily: {
+    PageWithRelatedFamily: {
       items: components['schemas']['Family'][];
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
+      /** @description Summaries of the records the items link to, for all of them. */
+      related: components['schemas']['Related'];
     };
-    PageResponsePerson: {
+    PageWithRelatedPerson: {
       items: components['schemas']['Person'][];
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
+      /** @description Summaries of the records the items link to, for all of them. */
+      related: components['schemas']['Related'];
     };
-    PageResponsePlace: {
+    PageWithRelatedPlace: {
       items: components['schemas']['Place'][];
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
+      /** @description Summaries of the records the items link to, for all of them. */
+      related: components['schemas']['Related'];
     };
     PartialDate: {
       /**
@@ -884,6 +998,20 @@ export interface components {
       /** @enum {string} */
       sex: 'female' | 'male' | 'other' | 'unknown';
     };
+    /** @description A person, without the notes. */
+    PersonSummary: {
+      /** @description The date of the earliest dated birth event in which the person is a principal participant. Null without one, and without view access to events. */
+      birth?: components['schemas']['GenealogicalDate'] | null;
+      /** @description The date of the person's death, found like the birth. */
+      death?: components['schemas']['GenealogicalDate'] | null;
+      /** @description Whether the record is deleted. Only change histories name deleted records, and show them as they were last. */
+      deleted: boolean;
+      id: string;
+      /** @description The person's names, the primary one first. */
+      names: components['schemas']['PersonName'][];
+      /** @enum {string} */
+      sex: 'female' | 'male' | 'other' | 'unknown';
+    };
     Place: {
       coordinates?: components['schemas']['Coordinates'] | null;
       /** @description The id of the larger place it lies in. */
@@ -929,18 +1057,53 @@ export interface components {
         | 'town'
         | 'village';
     };
+    /** @description A place, without the coordinates. The places it lies in are among the related places, up to the outermost one. */
+    PlaceSummary: {
+      /** @description Whether the record is deleted. Only change histories name deleted records, and show them as they were last. */
+      deleted: boolean;
+      /** @description The id of the larger place it lies in. */
+      enclosedBy?: string | null;
+      id: string;
+      name: string;
+      /** @enum {string} */
+      type:
+        | 'address'
+        | 'building'
+        | 'cemetery'
+        | 'city'
+        | 'country'
+        | 'county'
+        | 'other'
+        | 'parish'
+        | 'region'
+        | 'town'
+        | 'village';
+    };
     ProblemDetail: {
       detail?: string | null;
       /** Format: uri */
       instance?: string | null;
-      properties?: {
-        [key: string]: unknown;
-      } | null;
       /** Format: int32 */
       status?: number;
       title?: string | null;
       /** Format: uri */
       type?: string | null;
+    };
+    /** @description Short summaries of the records the response links to, by type and id: people, with the partners of the families and the participants of the events, and places, with every place they lie in. A type the caller can't view, or whose feature is off, is left out, and so is a record that no longer exists: show its links as hidden records. */
+    Related: {
+      /** @description Only problems link to events, so records leave this empty. */
+      events: {
+        [key: string]: components['schemas']['EventSummary'];
+      };
+      families: {
+        [key: string]: components['schemas']['FamilySummary'];
+      };
+      people: {
+        [key: string]: components['schemas']['PersonSummary'];
+      };
+      places: {
+        [key: string]: components['schemas']['PlaceSummary'];
+      };
     };
     RestoreRequest: {
       /** @description The id of a change from the record's history: the record gets the state it had right after it. Not a deletion. */
@@ -1027,6 +1190,11 @@ export interface components {
       /** Format: int64 */
       version: number;
     };
+    /** @description The family tree, by name only. */
+    TreeSummary: {
+      id: string;
+      name: string;
+    };
     UserChangeRequest: {
       /** @description Role keys (viewer, contributor, editor, admin), replacing the roles an administrator assigned. */
       manualRoles?: string[] | null;
@@ -1051,6 +1219,106 @@ export interface components {
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
     };
+    /** @description A user, by name only. */
+    UserSummary: {
+      /** @description Whether the user is deleted; the name is then the one they had last. */
+      deleted: boolean;
+      id: string;
+      /** @description The name the identity provider reported at the user's last sign-in. Null without one. */
+      name?: string | null;
+    };
+    WithRelatedEvent: {
+      customType?: string | null;
+      date?: components['schemas']['GenealogicalDate'] | null;
+      description?: string | null;
+      /** @description The id of the family it belongs to. */
+      family?: string | null;
+      id: string;
+      participants: components['schemas']['Participant'][];
+      /** @description The id of the place where it happened. */
+      place?: string | null;
+      /** @description Summaries of the records this one links to. */
+      related: components['schemas']['Related'];
+      /** @enum {string} */
+      type:
+        | 'baptism'
+        | 'birth'
+        | 'burial'
+        | 'cremation'
+        | 'custom'
+        | 'death'
+        | 'divorce'
+        | 'education'
+        | 'emigration'
+        | 'engagement'
+        | 'immigration'
+        | 'marriage'
+        | 'military'
+        | 'occupation'
+        | 'residence';
+      /**
+       * Format: int64
+       * @description Also the ETag; send it in If-Match to change the event.
+       */
+      version: number;
+    };
+    WithRelatedFamily: {
+      children: components['schemas']['Child'][];
+      id: string;
+      /** @description The partners' person ids. */
+      partners: string[];
+      /** @description Summaries of the records this one links to. */
+      related: components['schemas']['Related'];
+      /** @enum {string} */
+      relationshipType: 'civil-union' | 'married' | 'partners' | 'unknown';
+      /**
+       * Format: int64
+       * @description Also the ETag; send it in If-Match to change the family.
+       */
+      version: number;
+    };
+    WithRelatedPerson: {
+      id: string;
+      /** @description The person's names, the primary one first. */
+      names: components['schemas']['PersonName'][];
+      notes?: string | null;
+      /** @description Summaries of the records this one links to. */
+      related: components['schemas']['Related'];
+      /** @enum {string} */
+      sex: 'female' | 'male' | 'other' | 'unknown';
+      /**
+       * Format: int64
+       * @description Also the ETag; send it in If-Match to change the person.
+       */
+      version: number;
+    };
+    WithRelatedPlace: {
+      coordinates?: components['schemas']['Coordinates'] | null;
+      /** @description The id of the larger place it lies in. */
+      enclosedBy?: string | null;
+      id: string;
+      name: string;
+      /** @description Summaries of the records this one links to. */
+      related: components['schemas']['Related'];
+      /** @enum {string} */
+      type:
+        | 'address'
+        | 'building'
+        | 'cemetery'
+        | 'city'
+        | 'country'
+        | 'county'
+        | 'other'
+        | 'parish'
+        | 'region'
+        | 'town'
+        | 'village';
+      /**
+       * Format: int64
+       * @description Also the ETag; send it in If-Match to change the place.
+       */
+      version: number;
+    };
   };
   responses: never;
   parameters: never;
@@ -1066,11 +1334,11 @@ export interface operations {
         /** @description Only users whose display name or email contains every word of this text. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
         q?: string | null;
         /** @description Only users with this level: the highest of their roles, from the provider and assigned by hand, or `none`. */
-        level?: 'none' | 'viewer' | 'contributor' | 'editor' | 'admin';
+        level?: 'none' | 'viewer' | 'contributor' | 'editor' | 'admin' | null;
         /** @description Only users who sign in with this identity provider. */
         provider?: string | null;
         /** @description Only users with this status. */
-        status?: 'pending' | 'active' | 'disabled';
+        status?: 'active' | 'pending' | 'disabled' | null;
         /** @description What to sort by: when the users first or last signed in, or the display name (the email without one). Users with the same value are sorted by when they first signed in, in the same order. */
         sort?: 'first-sign-in' | 'name' | 'last-sign-in';
         /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
@@ -1314,7 +1582,7 @@ export interface operations {
     parameters: {
       query?: {
         /** @description Only changes to records of this type. */
-        entityType?: 'event' | 'family' | 'person' | 'place' | 'role' | 'tree' | 'user';
+        entityType?: 'event' | 'family' | 'person' | 'place' | 'role' | 'tree' | 'user' | null;
         /** @description Only changes to the record with this id. Combine it with `entityType`: role keys are ids too. */
         entityId?: string | null;
         /** @description Only changes by the user with this id. */
@@ -1342,7 +1610,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseChangeEvent'];
+          'application/json': components['schemas']['HistoryPage'];
         };
       };
       /** @description An unknown entity type or order, an invalid cursor, limit or time range, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -1374,10 +1642,26 @@ export interface operations {
         place?: string | null;
         /** @description Only events of this family. */
         family?: string | null;
-        /** @description Only events of this type: baptism, birth, burial, cremation, custom, death, divorce, education, emigration, engagement, immigration, marriage, military, occupation or residence. */
-        type?: string | null;
+        /** @description Only events of this type. */
+        type?:
+          | 'baptism'
+          | 'birth'
+          | 'burial'
+          | 'cremation'
+          | 'custom'
+          | 'death'
+          | 'divorce'
+          | 'education'
+          | 'emigration'
+          | 'engagement'
+          | 'immigration'
+          | 'marriage'
+          | 'military'
+          | 'occupation'
+          | 'residence'
+          | null;
         /** @description `date`: the date, the start of a range; undated events last. `created`: when the event was added. */
-        sort?: 'created' | 'date';
+        sort?: 'date' | 'created';
         /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
         order?: 'asc' | 'desc';
         /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
@@ -1397,7 +1681,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseEvent'];
+          'application/json': components['schemas']['PageWithRelatedEvent'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1443,7 +1727,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Event'];
+          'application/json': components['schemas']['WithRelatedEvent'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1485,7 +1769,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Event'];
+          'application/json': components['schemas']['WithRelatedEvent'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1543,7 +1827,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Event'];
+          'application/json': components['schemas']['WithRelatedEvent'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1691,7 +1975,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseChangeEvent'];
+          'application/json': components['schemas']['HistoryPage'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1752,7 +2036,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Event'];
+          'application/json': components['schemas']['WithRelatedEvent'];
         };
       };
       /** @description An invalid id, body, sort, order, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -1782,13 +2066,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field. */
+      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The event changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -1814,6 +2098,8 @@ export interface operations {
   families: {
     parameters: {
       query?: {
+        /** @description Only families whose partners together have every word of this text in their names: each word may match another partner, so `lucía françois` finds the couple. Children don't count; `member` finds the families a person is a child in. All names and all their parts count. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
+        q?: string | null;
         /** @description Only families with this person as a partner or child. */
         member?: string | null;
         /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
@@ -1835,10 +2121,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseFamily'];
+          'application/json': components['schemas']['PageWithRelatedFamily'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1881,10 +2167,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Family'];
+          'application/json': components['schemas']['WithRelatedFamily'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1923,10 +2209,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Family'];
+          'application/json': components['schemas']['WithRelatedFamily'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -1981,10 +2267,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Family'];
+          'application/json': components['schemas']['WithRelatedFamily'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2055,7 +2341,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2082,13 +2368,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Other records refer to the family and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes. */
+      /** @description Other records refer to the family and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The family changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -2141,10 +2427,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseChangeEvent'];
+          'application/json': components['schemas']['HistoryPage'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2202,10 +2488,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Family'];
+          'application/json': components['schemas']['WithRelatedFamily'];
         };
       };
-      /** @description An invalid id, body, order, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
+      /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2232,13 +2518,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field. */
+      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The family changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -2336,7 +2622,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponsePerson'];
+          'application/json': components['schemas']['PageWithRelatedPerson'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2382,7 +2668,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Person'];
+          'application/json': components['schemas']['WithRelatedPerson'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2424,7 +2710,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Person'];
+          'application/json': components['schemas']['WithRelatedPerson'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2482,7 +2768,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Person'];
+          'application/json': components['schemas']['WithRelatedPerson'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2583,13 +2869,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Other records refer to the person and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes. */
+      /** @description Other records refer to the person and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The person changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -2642,7 +2928,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseChangeEvent'];
+          'application/json': components['schemas']['HistoryPage'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2703,7 +2989,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Person'];
+          'application/json': components['schemas']['WithRelatedPerson'];
         };
       };
       /** @description An invalid id, body, sort, order, search, cursor or limit, or a cursor from another sort or order. The problem type is `urn:dulo:problem:validation`. */
@@ -2733,13 +3019,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field. */
+      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The person changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -2767,6 +3053,8 @@ export interface operations {
       query?: {
         /** @description Only places whose name contains every word of this text. Case and accents don't count, and Cyrillic and Latin letters match each other: `ivan` finds `Иван` and `Iván`. At most 100 characters. */
         q?: string | null;
+        /** @description Only the places that lie directly in this place, such as the towns of a county, without the places in those towns. */
+        enclosedBy?: string | null;
         /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
         order?: 'asc' | 'desc';
         /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */
@@ -2786,7 +3074,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponsePlace'];
+          'application/json': components['schemas']['PageWithRelatedPlace'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -2832,7 +3120,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Place'];
+          'application/json': components['schemas']['WithRelatedPlace'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -2874,7 +3162,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Place'];
+          'application/json': components['schemas']['WithRelatedPlace'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -2932,7 +3220,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Place'];
+          'application/json': components['schemas']['WithRelatedPlace'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -3033,13 +3321,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Other records refer to the place and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes. */
+      /** @description Other records refer to the place and the deletion isn't confirmed. The problem type is `urn:dulo:problem:has-links`. Its `links` member lists the references a confirmed deletion removes; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The place changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */
@@ -3092,7 +3380,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PageResponseChangeEvent'];
+          'application/json': components['schemas']['HistoryPage'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -3153,7 +3441,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Place'];
+          'application/json': components['schemas']['WithRelatedPlace'];
         };
       };
       /** @description An invalid id, body, order, search, cursor or limit, or a cursor from another order. The problem type is `urn:dulo:problem:validation`. */
@@ -3183,13 +3471,13 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field. */
+      /** @description Some links can't come back and the restore isn't confirmed. The problem type is `urn:dulo:problem:restore-conflict`. Its `links` member lists them: the other record and the field; `related` summarizes the records they name. */
       409: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/problem+json': components['schemas']['LinksProblem'];
         };
       };
       /** @description The place changed since it was read. The problem type is `urn:dulo:problem:concurrent-modification`. */

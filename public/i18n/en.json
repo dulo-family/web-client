@@ -321,6 +321,36 @@
       "before": "Before",
       "after": "After",
       "between": "Between"
+    },
+    "date": {
+      "about": "about {date}",
+      "estimated": "estimated {date}",
+      "before": "before {date}",
+      "after": "after {date}",
+      "between": "between {start} and {end}"
+    },
+    "eventLabel": "{type}, {date}",
+    "familyWithoutPartners": "Family without partners",
+    "hiddenPerson": "Someone you can’t view",
+    "link": {
+      "hidden": "{type, select, person {A person} family {A family} event {An event} place {A place} other {A record}} you can’t view",
+      "partner": "{alone, select, yes {Partner in a family} other {Partner in the family with {others}}}",
+      "child": "{none, select, yes {Child in a family without parents} other {Child in the family of {parents}}}",
+      "participant": "{event} ({role, select, principal {main person} witness {witness} godparent {godparent} officiant {officiant} other {other role}})"
+    },
+    "delete": {
+      "confirm": {
+        "title": "Delete {name}?",
+        "message": "{type, select, person {The person can be restored later from their history.} other {It can be restored later from its history.}}",
+        "confirm": "Delete",
+        "cancel": "Keep"
+      },
+      "links": {
+        "title": "{name} is linked to other records",
+        "message": "{type, select, person {Deleting removes the person from these records.} other {Deleting removes it from these records.}} The records themselves stay.",
+        "confirm": "Unlink and delete",
+        "cancel": "Keep"
+      }
     }
   },
   "people": {
@@ -338,15 +368,9 @@
     },
     "showMore": "Show more",
     "retry": "Try again",
-    "otherName": "{name} ({type})",
-    "otherNameType": {
-      "birth": "birth name",
-      "married": "married name",
-      "also-known-as": "also known as",
-      "religious": "religious name",
-      "other": "other name"
-    },
-    "otherNames": "Also {names}"
+    "new": "New person",
+    "deleted": "{unlinked, plural, =0 {{name} was deleted.} one {{name} was deleted and removed from # record.} other {{name} was deleted and removed from # records.}}",
+    "withNickname": "{name} ({nickname})"
   },
   "placeholder": {
     "name": "Your Name",
@@ -359,7 +383,7 @@
     "provider": "An identity provider",
     "dateTime": "Jan 1, 2026, 12:00 PM",
     "personName": "A family member",
-    "personFacts": "Female · Also another name"
+    "personFacts": "Female"
   },
   "problemAlert": {
     "reload": "Reload"
@@ -496,5 +520,44 @@
     "message": "You have changes that aren’t saved yet. If you leave now, they’re lost.",
     "discard": "Discard changes",
     "keep": "Keep editing"
+  },
+  "person": {
+    "new": "New person",
+    "back": "People",
+    "retry": "Try again",
+    "edit": "Edit",
+    "delete": "Delete",
+    "names": "Names",
+    "shown": "Shown",
+    "nickname": "called “{nickname}”",
+    "noNames": "No names yet.",
+    "notes": "Notes",
+    "form": {
+      "backToPerson": "Back to the person",
+      "addName": "Add name",
+      "namesHint": "The first name is the one shown everywhere. To show another one, move it to the top.",
+      "name": "Name {number}",
+      "moveUp": "Move name {number} up",
+      "moveDown": "Move name {number} down",
+      "remove": "Remove name {number}",
+      "type": "Kind of name",
+      "given": "Given names",
+      "givenHint": "With the father’s name, if one is used",
+      "surname": "Surnames",
+      "nickname": "Nickname",
+      "prefix": "Before the given names",
+      "prefixExample": "Dr., Sir",
+      "suffix": "After the surname",
+      "suffixExample": "Jr., III",
+      "nameRequired": "Enter a given name or a surname.",
+      "noNames": "No names. The person is shown as “Unnamed person”.",
+      "sex": "Sex",
+      "clearSex": "Clear",
+      "sexHint": "Leave it empty if it isn’t known.",
+      "save": "Save",
+      "create": "Create",
+      "cancel": "Cancel",
+      "moved": "Moved to place {place} of {count}."
+    }
   }
 }

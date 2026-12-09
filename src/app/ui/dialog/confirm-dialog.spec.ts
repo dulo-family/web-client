@@ -58,4 +58,23 @@ describe('ConfirmDialog', () => {
     second.panel.dispatchEvent(escape);
     await expect(second.answer).resolves.toBe(false);
   });
+
+  it('lists the items between the title and the message, and makes a destructive answer red', async () => {
+    const answer = TestBed.inject(ConfirmDialog).confirm({
+      ...OPTIONS,
+      items: ['Partner in the family with François Dubois', 'Birth, about 1890 (main person)'],
+      danger: true,
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    const panel = document.querySelector<HTMLElement>('.dulo-dialog')!;
+
+    expect([...panel.querySelectorAll('.items li')].map((li) => li.textContent?.trim())).toEqual([
+      'Partner in the family with François Dubois',
+      'Birth, about 1890 (main person)',
+    ]);
+    expect(button(panel, 'Discard').classList).toContain('button--danger-filled');
+    button(panel, 'Keep editing').click();
+    await expect(answer).resolves.toBe(false);
+  });
 });

@@ -1,4 +1,4 @@
-import { Person, PersonPage } from '../app/core/records/records';
+import { Person, PersonPage, PersonWithRelated, Related } from '../app/core/records/records';
 
 function person(id: string, names: Person['names'], sex: Person['sex'] = 'unknown'): Person {
   return { id, names, sex, notes: null, version: 1 };
@@ -39,6 +39,16 @@ export const UNNAMED = person('p-unnamed', []);
 /** As the server lists them by default: given name, people without a name first, Cyrillic last. */
 export const PEOPLE: Person[] = [UNNAMED, FRANCOIS, JOHN, LUCIA, PIETER, IVAN];
 
+/** An answer's `related` with nothing in it. */
+export function noRelated(): Related {
+  return { people: {}, families: {}, events: {}, places: {} };
+}
+
 export function peoplePage(items: Person[], next: string | null = null): PersonPage {
-  return { items, next };
+  return { items, next, related: noRelated() };
+}
+
+/** A person as `GET /people/{id}` answers. */
+export function withRelated(person: Person, related: Related = noRelated()): PersonWithRelated {
+  return { ...person, related };
 }

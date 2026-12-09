@@ -132,12 +132,8 @@
           }
         </div>
 
-        @if (levelError(); as error) {
-          <dulo-problem-alert [error]="error" (reload)="reload()" />
-        }
-
         @if (levelEditable()) {
-          <div class="actions">
+          <dulo-form-actions [error]="levelError()" (reload)="reload()">
             <button duloButton type="submit" [disabled]="saveLevel.busy() || !changed()">
               {{ 'admin.user.level.save' | transloco }}
             </button>
@@ -146,7 +142,9 @@
                 {{ 'admin.user.level.saved' | transloco }}
               }
             </p>
-          </div>
+          </dulo-form-actions>
+        } @else if (levelError(); as error) {
+          <dulo-problem-alert [error]="error" (reload)="reload()" />
         }
       </form>
     </div>

@@ -1,5 +1,13 @@
 import { convertToParamMap } from '@angular/router';
-import { isOrdered, peopleQueryParams, peopleRequestParams, readPeopleQuery } from './people-query';
+import {
+  deletedPerson,
+  fromPeopleList,
+  isOrdered,
+  peopleListParams,
+  peopleQueryParams,
+  peopleRequestParams,
+  readPeopleQuery,
+} from './people-query';
 
 describe('people query', () => {
   it('reads the address, with defaults for what it lacks or doesn’t know', () => {
@@ -49,5 +57,22 @@ describe('people query', () => {
     expect(isOrdered({ q: 'x', sort: 'given', order: 'asc' })).toBe(false);
     expect(isOrdered({ q: '', sort: 'surname', order: 'asc' })).toBe(true);
     expect(isOrdered({ q: '', sort: 'given', order: 'desc' })).toBe(true);
+  });
+
+  it('carries the list’s query through history state, and reads it back', () => {
+    const state = fromPeopleList(convertToParamMap({ q: 'müller', sort: 'surname' }));
+
+    expect(peopleListParams(state)).toEqual({ q: 'müller', sort: 'surname' });
+    expect(peopleListParams(null)).toBeNull();
+    expect(peopleListParams({ navigationId: 3 })).toBeNull();
+  });
+
+  it('reads who was deleted from history state', () => {
+    expect(deletedPerson({ deletedPerson: { name: 'Иван Петров', unlinked: 0 } })).toEqual({
+      name: 'Иван Петров',
+      unlinked: 0,
+    });
+    expect(deletedPerson({ deletedPerson: { name: 'x' } })).toBeNull();
+    expect(deletedPerson(null)).toBeNull();
   });
 });

@@ -112,7 +112,10 @@ public/i18n/ translations (en, bg)
   pipe or `TranslocoService`). Keys are nested by area (`setup.token.title`,
   `problem.invalid-setup-token`, `feature.people.name`). Messages are ICU MessageFormat: use
   `{name}` placeholders, `plural` and `select`, never Transloco's `{{ }}` syntax, so the files stay
-  usable on any translation platform. Add each key to every language;
+  usable on any translation platform. In Bulgarian, buttons, menu items and other action labels
+  are verbal nouns (отглаголни съществителни: "Изтриване", "Запазване на промените"), never the
+  imperative, informal or formal ("Изтрий", "Опитайте отново": "Нов опит"); sentences address
+  the user formally ("Въведете собствено име или фамилия."). Add each key to every language;
   `src/app/core/i18n/translations.spec.ts` fails on missing keys or messages that don't parse.
   `IcuTranspiler` formats them with `intl-messageformat`, which interprets messages: the image's
   Content Security Policy has no `'unsafe-eval'`, so no code may compile strings with `eval` or
@@ -205,9 +208,40 @@ public/i18n/ translations (en, bg)
   is saved as `unknown`, and the server's `other` is shown but never offered. Example data in
   tests and docs mixes European and American names and places, with diacritics, Cyrillic,
   several surnames, prefixes and suffixes.
+  Answers name the records they link to in `related` (summaries by type and id). `RecordLabels`
+  (root) names them in the active language: people by their shown name, families by their
+  partners ("A & B"), events by type and date ("Birth, about May 1890", dates from `dates.ts`:
+  only the known parts, through `Intl`, with `records.date.<modifier>` around them), places by
+  name, and the links of a `has-links` or `restore-conflict` problem ("Partner in the family with
+  …", "Child in the family of …", "Marriage, June 12, 1912 (main person)"); a record the user may
+  not view is named by its type only.
+- Deleting a record (`RecordDeletion`, `core/records/delete-record.ts`, the same for every type):
+  a `ConfirmDialog` asks, `DELETE` goes with `If-Match`; on 409 `has-links` a second dialog lists
+  what gets unlinked (`items`), and once confirmed `DELETE ?confirmed=true` deletes with them. It
+  answers null when the user kept the record and rejects with a failed request, for
+  `<dulo-problem-alert>`; the page decides where to go. Destructive buttons use the `danger`
+  variant (outlined), and dialogs that destroy something pass `danger: true` (a filled red
+  confirm button, `danger-filled`).
 - People (`features/people`, `/people` behind `people: view`): the list searches (`q`) and sorts
   by given name (the default) or surname, each A to Z or Z to A, all in the address
-  (`people-query.ts`); each row has the name, the sex (none when unknown) and the other names.
+  (`people-query.ts`); each row has the name (a link to the person's page, carrying the list's
+  query as history state, `fromPeopleList()`) with the shown name's nickname in parentheses, and
+  the sex (none when unknown); the other names are on the person's page.
+  "New person" sits beside the title (`pageActions` of `<dulo-page>`) and in an empty tree's empty
+  state, for `people: create`. After a deletion the list says in a line who was deleted (history
+  state `deletedPerson`). `/people/:id` shows a person read-only (shown name as title, sex as
+  `subtitle`, every name with the first tagged Shown, notes), with Edit (`people: edit`) and
+  Delete (`people: delete`; back to the list with `replaceUrl`, since the page is gone).
+  `/people/new` (`people: create`) and `/people/:id/edit` (`people: edit`) are one form
+  (`person-form.page.ts`, model in `person-form.ts`): a card per name in order, its move up, move
+  down and remove in a pill on the card's top border; a move slides the cards to their new places
+  and lights up the moved one (`injectReorderMotion()`, `src/app/ui/reorder`, for every ordered
+  list of cards), keeps the focus on its button and tells screen readers the new place; each name needs a given name or a surname; a father's name
+  (Bulgarian бащино име) goes with the given names (user decision: it then reads, sorts and
+  searches right, and GEDCOM has no part for it either), as the field's hint says;
+  sex is a radio per choice with Clear (`unknown`); notes with a counter. A save replaces the form
+  in the history with the person's page. Record forms use the compact fields of the filters
+  (`<dulo-input-field>`, `<dulo-select-field>`).
 - Users (`features/admin/users`): the list (`users.page.ts`, address model in `users-query.ts`)
   has a tab per status with the counts of the answer, and opens on Waiting when someone waits for
   approval, else on Active; a link to a user's page carries the list's query as history state
@@ -244,8 +278,15 @@ public/i18n/ translations (en, bg)
   the ETag, so response headers aren't read. Show a failed save with
   `<dulo-problem-alert [error] (reload)>` (`src/app/ui/problem-alert`): on 412
   `concurrent-modification` it offers Reload, and the page then reads the record again and its
-  form starts over from it. Keep the form's values in `linkedSignal`s of the loaded record, so a
-  reload or the saved answer (`resource.set(saved)`) resets them.
+  form starts over from it. A form's buttons go in `<dulo-form-actions [error] (reload)>`
+  (`src/app/ui/form-actions`), its last child, which also shows the failed save: while the end of
+  a long form is out of sight, it sticks to the bottom of the window (then with more room around
+  the buttons, and the fields blur and fade into it as they scroll in under it). Whether it
+  sticks comes from its position, checked on every scroll and change of window or page size (an
+  `IntersectionObserver` missed a form that grows past the window while its data loads). So Save
+  is always at hand, and its error shows where Save was pressed. Keep the form's values in
+  `linkedSignal`s of the loaded record, so a reload or the saved answer (`resource.set(saved)`)
+  resets them.
 - Unsaved changes (`src/app/core/unsaved/unsaved-changes.ts`): a page with a form calls
   `inject(UnsavedChanges).track(changed)` and its route gets
   `unsavedChangesGuard` in `canDeactivate`. Leaving it inside the app then asks in a `ConfirmDialog`

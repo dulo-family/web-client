@@ -34,6 +34,7 @@ import {
 } from '../../../core/users/users';
 import { action } from '../../../ui/action/action';
 import { Button } from '../../../ui/button/button';
+import { FormActions } from '../../../ui/form-actions/form-actions';
 import { ConfirmDialog } from '../../../ui/dialog/confirm-dialog';
 import { Loading } from '../../../ui/loading/loading';
 import { Page } from '../../../ui/page/page';
@@ -63,7 +64,16 @@ function sameKeys(a: readonly string[], b: readonly string[]): boolean {
  */
 @Component({
   selector: 'dulo-user-page',
-  imports: [Button, LevelLadder, Loading, Page, ProblemAlert, RouterLink, TranslocoPipe],
+  imports: [
+    Button,
+    FormActions,
+    LevelLadder,
+    Loading,
+    Page,
+    ProblemAlert,
+    RouterLink,
+    TranslocoPipe,
+  ],
   templateUrl: './user.page.html',
   styleUrl: './user.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

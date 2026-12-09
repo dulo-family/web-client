@@ -121,10 +121,12 @@ export class UserPage {
   );
 
   protected readonly name = computed(() => {
+    this.locale.active();
     const user = this.current();
     return user ? userName(user) : this.transloco.translate('placeholder.userName');
   });
   protected readonly provider = computed(() => {
+    this.locale.active();
     const user = this.current();
     return user
       ? providerName(user.provider, this.providers())

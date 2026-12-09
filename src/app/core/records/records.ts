@@ -7,6 +7,14 @@ export type PersonWithRelated = Schemas['WithRelatedPerson'];
 export type PersonRequest = Schemas['PersonRequest'];
 export type PersonName = Schemas['PersonName'];
 export type PersonPage = Schemas['PageWithRelatedPerson'];
+export type Place = Schemas['Place'];
+/** A place as `GET /places/{id}` and saves answer: with the places it lies in, up to the outermost. */
+export type PlaceWithRelated = Schemas['WithRelatedPlace'];
+export type PlaceRequest = Schemas['PlaceRequest'];
+export type PlacePage = Schemas['PageWithRelatedPlace'];
+export type Coordinates = Schemas['Coordinates'];
+export type Event = Schemas['Event'];
+export type EventPage = Schemas['PageWithRelatedEvent'];
 /** Summaries of the records an answer names, by type and id. */
 export type Related = Schemas['Related'];
 export type PersonSummary = Schemas['PersonSummary'];
@@ -33,6 +41,8 @@ export const EVENT_PARTICIPANTS_MAX = 100;
 export const CUSTOM_EVENT_TYPE_MAX_LENGTH = 100;
 export const DATE_TEXT_MAX_LENGTH = 100;
 export const PLACE_NAME_MAX_LENGTH = 200;
+/** What kind of place an "other place" is, such as "Околия" or "Farm". */
+export const PLACE_CUSTOM_TYPE_MAX_LENGTH = 100;
 export const LATITUDE_MAX = 90;
 export const LONGITUDE_MAX = 180;
 export const YEAR_MIN = 1;
@@ -89,6 +99,7 @@ export const PLACE_TYPES: readonly PlaceType[] = [
   'country',
   'region',
   'county',
+  'municipality',
   'city',
   'town',
   'village',

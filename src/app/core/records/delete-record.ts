@@ -31,7 +31,7 @@ export interface Deleted {
  * 1. a `ConfirmDialog` asks first;
  * 2. `DELETE`, against the version the record was read at;
  * 3. when other records refer to it (409 `has-links`), a second dialog lists them, named from the
- *    problem's `related`;
+ *    problem's `related`, each with a link to its page in a new tab where it has one;
  * 4. once that is confirmed, `DELETE ?confirmed=true` removes those references with it.
  *
  * Answers null when the user kept the record; a failed request (412 included) rejects with the
@@ -72,7 +72,12 @@ export class RecordDeletion {
       const related = problem['related'] as Related | undefined;
       const unlink = await this.dialog.confirm({
         title: t('links.title'),
-        items: related ? links.map((link) => this.labels.link(link, record.id, related)) : [],
+        items: related
+          ? links.map((link) => ({
+              text: this.labels.link(link, record.id, related),
+              href: this.labels.linkPage(link, related),
+            }))
+          : [],
         message: t('links.message'),
         confirm: t('links.confirm'),
         cancel: t('links.cancel'),

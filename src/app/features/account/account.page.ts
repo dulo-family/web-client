@@ -58,10 +58,12 @@ export class AccountPage {
     this.me() === null && !this.user.loading() ? this.user.error() : null,
   );
 
-  protected readonly name = computed(
-    () => this.user.name() ?? this.transloco.translate('placeholder.userName'),
-  );
+  protected readonly name = computed(() => {
+    this.locale.active();
+    return this.user.name() ?? this.transloco.translate('placeholder.userName');
+  });
   protected readonly provider = computed(() => {
+    this.locale.active();
     const me = this.me();
     return me && this.providersResource.hasValue()
       ? providerName(me.provider, this.providersResource.value())

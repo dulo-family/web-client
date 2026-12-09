@@ -169,7 +169,7 @@ describe('UsersPage', () => {
       { text: 'Disabled 1', current: false },
     ]);
     expect(names(element)).toEqual(['new@example.com', 'Bea Boss']);
-    expect(status(element)).toBe('2 users match');
+    expect(status(element)).toBe('2 users');
     // The name is the email, so it isn't repeated.
     expect(row(element, 'new@example.com').querySelector('.email')).toBeNull();
   });
@@ -401,8 +401,9 @@ describe('UsersPage', () => {
     http.expectOne(`${API}/identity-providers`).flush(PROVIDERS);
     http
       .expectOne(users({ status: 'active', limit: '50' }))
-      .flush(usersPage([ROOT, ADMIN], { next: 'c1', counts: ALL_COUNTS }));
+      .flush(usersPage([ROOT, ADMIN], { next: 'c1', counts: ALL_COUNTS, total: 3 }));
     let element = await page();
+    expect(text(element.querySelector('.more .shown'))).toBe('2 of 3 shown');
 
     button(element, 'Show more')!.click();
     expect(button(element, 'Show more')!.disabled).toBe(false);

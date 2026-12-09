@@ -1,0 +1,138 @@
+<dulo-page [title]="title()" [loading]="loading() && !loadError()">
+  <a
+    pageTop
+    class="back"
+    [routerLink]="back().link"
+    [queryParams]="back().link.length === 1 ? listParams : null"
+    [state]="linkState"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {{ back().label }}
+  </a>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'place.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <form
+      class="form"
+      novalidate
+      [duloLoading]="loading()"
+      [attr.inert]="loading() ? '' : null"
+      (submit)="submit($event)"
+    >
+      <div class="name-type">
+        <dulo-input-field
+          [label]="'place.form.name' | transloco"
+          [maxLength]="nameMaxLength"
+          [invalid]="problems().name"
+          [describedBy]="problems().name ? 'place-name-error' : null"
+          [value]="name()"
+          (valueChange)="name.set($event)"
+        />
+        <dulo-select-field
+          [label]="'place.form.type' | transloco"
+          [placeholder]="'place.form.chooseType' | transloco"
+          [options]="types()"
+          [invalid]="problems().type"
+          [describedBy]="problems().type ? 'place-type-error' : null"
+          [value]="type()"
+          (valueChange)="setType($event)"
+        />
+        @if (problems().name) {
+          <p class="error name-error" id="place-name-error">
+            {{ 'place.form.nameRequired' | transloco }}
+          </p>
+        }
+        @if (problems().type) {
+          <p class="error type-error" id="place-type-error">
+            {{ 'place.form.typeRequired' | transloco }}
+          </p>
+        }
+      </div>
+
+      @if (type() === 'other') {
+        <dulo-input-field
+          class="custom-type"
+          [label]="'place.form.customType' | transloco"
+          [placeholder]="'place.form.customTypeExample' | transloco"
+          [hint]="'place.form.customTypeHint' | transloco"
+          [maxLength]="customTypeMaxLength"
+          [value]="customType()"
+          (valueChange)="customType.set($event)"
+        />
+      }
+
+      <dulo-record-picker
+        [label]="'place.liesIn' | transloco"
+        [placeholder]="'place.form.searchPlaces' | transloco"
+        [search]="searchPlaces"
+        [hint]="enclosedByHint()"
+        [error]="enclosedByError()"
+        [value]="enclosedBy()"
+        (valueChange)="setEnclosedBy($event)"
+      />
+
+      <fieldset class="coordinates" aria-describedby="place-coordinates-hint">
+        <legend class="legend">{{ 'place.coordinates' | transloco }}</legend>
+        <div class="pair">
+          <dulo-input-field
+            #latitudeField
+            inputMode="decimal"
+            [label]="'place.form.latitude' | transloco"
+            [placeholder]="'place.form.latitudeExample' | transloco"
+            [invalid]="
+              problems().coordinates === 'latitudeMissing' ||
+              problems().coordinates === 'latitudeRange'
+            "
+            [describedBy]="problems().coordinates ? 'place-coordinates-error' : null"
+            [value]="latitude()"
+            (valueChange)="setCoordinate('latitude', $event)"
+          />
+          <dulo-input-field
+            #longitudeField
+            inputMode="decimal"
+            [label]="'place.form.longitude' | transloco"
+            [placeholder]="'place.form.longitudeExample' | transloco"
+            [invalid]="
+              problems().coordinates === 'longitudeMissing' ||
+              problems().coordinates === 'longitudeRange'
+            "
+            [describedBy]="problems().coordinates ? 'place-coordinates-error' : null"
+            [value]="longitude()"
+            (valueChange)="setCoordinate('longitude', $event)"
+          />
+        </div>
+        @if (problems().coordinates; as problem) {
+          <p class="error" id="place-coordinates-error">
+            {{ 'place.form.coordinatesProblem.' + problem | transloco }}
+          </p>
+        }
+        <p class="hint" id="place-coordinates-hint">
+          {{ 'place.form.coordinatesHint' | transloco }}
+        </p>
+      </fieldset>
+
+      <dulo-form-actions [error]="saveError()" (reload)="reload()">
+        <button duloButton type="submit" [disabled]="save.busy()">
+          {{ (id() ? 'place.form.save' : 'place.form.create') | transloco }}
+        </button>
+        <a
+          duloButton
+          variant="secondary"
+          [routerLink]="back().link"
+          [queryParams]="back().link.length === 1 ? listParams : null"
+          [state]="linkState"
+        >
+          {{ 'place.form.cancel' | transloco }}
+        </a>
+      </dulo-form-actions>
+    </form>
+  }
+</dulo-page>

@@ -149,12 +149,11 @@ export class UsersPage {
 
   /** How many users per status match the filters, from the latest answer. */
   protected readonly counts = computed(() => this.list.pages().at(-1)?.counts ?? null);
-  /** How many users match on the tab shown; null while that isn't known. */
-  protected readonly matching = computed(() => {
-    const status = this.status();
-    const counts = this.counts();
-    return status && counts && !this.loading() ? counts[status] : null;
-  });
+  /** How many users match on the tab shown, on all pages; null before the first answer. */
+  protected readonly total = computed(() => this.list.pages().at(-1)?.total ?? null);
+  protected readonly shown = computed(() =>
+    this.list.pages().reduce((count, page) => count + page.items.length, 0),
+  );
   protected readonly filtered = computed(() => hasFilters(this.query()));
   /** What a link to a user's page carries, for its link back to this list. */
   protected readonly linkState = computed(() => fromUsersList(this.params()));
@@ -276,6 +275,7 @@ export class UsersPage {
       this.list.edit((page) => ({
         ...page,
         items: page.items.filter((item) => item.id !== saved.id),
+        total: Math.max(0, page.total - 1),
         counts: {
           ...page.counts,
           pending: Math.max(0, page.counts.pending - 1),

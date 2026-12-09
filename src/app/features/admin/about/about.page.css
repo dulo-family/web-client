@@ -1,5 +1,5 @@
 .intro {
-  max-width: 40rem;
+  max-width: var(--prose-width);
   color: var(--color-text-muted);
 }
 
@@ -7,7 +7,6 @@
 .load-error {
   display: grid;
   gap: var(--space-3);
-  max-width: 40rem;
 }
 
 .load-error {

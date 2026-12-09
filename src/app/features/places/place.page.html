@@ -1,0 +1,200 @@
+<dulo-page [title]="name()" [subtitle]="type()" [loading]="loading() && !loadError()">
+  <a pageTop class="back" routerLink="/places" [queryParams]="listParams">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {{ 'place.back' | transloco }}
+  </a>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'place.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="content" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (editable() || deletable()) {
+        <div class="actions">
+          @if (editable()) {
+            <a
+              duloButton
+              variant="secondary"
+              [routerLink]="['/places', id(), 'edit']"
+              [state]="linkState"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 20h4L19 9l-4-4L4 16z" />
+              </svg>
+              {{ 'place.edit' | transloco }}
+            </a>
+          }
+          @if (deletable()) {
+            <button
+              duloButton
+              variant="danger"
+              type="button"
+              [disabled]="remove.busy()"
+              (click)="remove()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+              </svg>
+              {{ 'place.delete' | transloco }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (deleteError(); as error) {
+        <dulo-problem-alert [error]="error" (reload)="reload()" />
+      }
+
+      @if (chain().length > 0 || coordinates()) {
+        <section class="section" aria-labelledby="place-details">
+          <h2 id="place-details">{{ 'place.details' | transloco }}</h2>
+          <dl class="details">
+            @if (chain().length > 0) {
+              <div class="detail">
+                <dt>{{ 'place.liesIn' | transloco }}</dt>
+                <dd>
+                  @for (larger of chain(); track larger.id) {
+                    <a class="link" [routerLink]="['/places', larger.id]" [state]="linkState">{{
+                      larger.label
+                    }}</a>
+                    @if (!$last) {
+                      <span>, </span>
+                    }
+                  }
+                </dd>
+              </div>
+            }
+            @if (coordinates(); as coordinates) {
+              <div class="detail">
+                <dt>{{ 'place.coordinates' | transloco }}</dt>
+                <dd class="numbers">{{ coordinates }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+
+      <section class="section" aria-labelledby="place-inside">
+        <div class="section-head">
+          <h2 id="place-inside">{{ 'place.inside.title' | transloco }}</h2>
+          @if (creatable()) {
+            <a
+              duloButton
+              variant="secondary"
+              class="small"
+              routerLink="/places/new"
+              [queryParams]="{ in: id() }"
+              [state]="linkState"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              {{ 'place.inside.new' | transloco }}
+            </a>
+          }
+        </div>
+        @if (inside.error() && !insideLoading()) {
+          <dulo-problem-alert [error]="inside.error()" />
+        } @else if (insideRows().length > 0) {
+          <ul class="rows" [duloLoading]="insideLoading()">
+            @for (row of insideRows(); track row.id) {
+              <li class="row">
+                <a class="name" [routerLink]="['/places', row.id]" [state]="linkState">{{
+                  row.name
+                }}</a>
+                <span class="hint">{{ row.type }}</span>
+              </li>
+            }
+          </ul>
+          @if (inside.moreError(); as error) {
+            <dulo-problem-alert [error]="error" />
+          }
+          @if (inside.hasMore() && !insideLoading()) {
+            <div class="more">
+              <button
+                duloButton
+                variant="secondary"
+                type="button"
+                [disabled]="inside.more.busy()"
+                (click)="inside.more()"
+              >
+                {{ 'place.showMore' | transloco }}
+              </button>
+            </div>
+          }
+        } @else {
+          <p class="muted" [duloLoading]="insideLoading()">
+            {{ 'place.inside.none' | transloco: { name: name() } }}
+          </p>
+        }
+      </section>
+
+      @if (eventsShown()) {
+        <section class="section" aria-labelledby="place-events">
+          <h2 id="place-events">{{ 'place.events.title' | transloco: { name: name() } }}</h2>
+          @if (events.error() && !eventsLoading()) {
+            <dulo-problem-alert [error]="events.error()" />
+          } @else if (eventRows().length > 0) {
+            <ul class="rows" [duloLoading]="eventsLoading()">
+              @for (event of eventRows(); track event.id) {
+                <li class="row event">
+                  <span class="when" [class.muted]="!event.date">{{
+                    event.date ?? ('place.events.noDate' | transloco)
+                  }}</span>
+                  <span class="what">
+                    <span class="type">{{ event.type }}</span>
+                    @if (event.people.length > 0) {
+                      <span class="people">
+                        @for (person of event.people; track $index) {
+                          @if (person.id; as personId) {
+                            <a class="link" [routerLink]="['/people', personId]">{{
+                              person.name
+                            }}</a>
+                          } @else {
+                            <span class="muted">{{ person.name }}</span>
+                          }
+                          @if (!$last) {
+                            <span> &amp; </span>
+                          }
+                        }
+                      </span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+            @if (events.moreError(); as error) {
+              <dulo-problem-alert [error]="error" />
+            }
+            @if (events.hasMore() && !eventsLoading()) {
+              <div class="more">
+                <button
+                  duloButton
+                  variant="secondary"
+                  type="button"
+                  [disabled]="events.more.busy()"
+                  (click)="events.more()"
+                >
+                  {{ 'place.showMore' | transloco }}
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="muted" [duloLoading]="eventsLoading()">
+              {{ 'place.events.none' | transloco: { name: name() } }}
+            </p>
+          }
+          @if (insideRows().length > 0) {
+            <p class="hint">{{ 'place.events.insideHint' | transloco }}</p>
+          }
+        </section>
+      }
+    </div>
+  }
+</dulo-page>

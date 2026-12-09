@@ -19,14 +19,17 @@
   --color-surface-raised: light-dark(#f3f0e8, #29251e);
   --color-text: light-dark(#221e18, #ece8e1);
   --color-text-muted: light-dark(#5f584c, #aca596);
+  /* Example text in empty fields: paler than muted so it doesn't read as typed, still 4.5:1 on the
+     field and page backgrounds. */
+  --color-text-placeholder: light-dark(#7a7263, #8c8577);
   --color-border: light-dark(#dcd6cb, #3a352c);
   --color-accent: var(--color-brand);
   --color-accent-hover: light-dark(#e3a51f, #f8c75a);
   --color-on-accent: var(--color-brand-ink);
   --color-accent-strong: light-dark(#965f00, #f5b82e);
-  --color-danger: light-dark(#b3261e, #f2b8b5);
-  --color-danger-hover: light-dark(#8c1d18, #f9dedc);
-  --color-on-danger: light-dark(#ffffff, #601410);
+  --color-danger: light-dark(#b3261e, #ff6b5e);
+  --color-danger-hover: light-dark(#8c1d18, #ff8f84);
+  --color-on-danger: light-dark(#ffffff, #2b0a07);
   --color-focus: light-dark(#965f00, #f5b82e);
   /* Behind a drawer or dialog */
   --color-scrim: light-dark(rgb(34 30 24 / 0.4), rgb(0 0 0 / 0.6));
@@ -56,6 +59,10 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
+
+  /* Page widths: pages in the shell, and lines of prose in them */
+  --page-width: 48rem;
+  --prose-width: 65ch;
 
   /* Shape */
   --radius-sm: 0.25rem;

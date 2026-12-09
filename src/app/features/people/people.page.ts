@@ -114,11 +114,10 @@ export class PeoplePage {
       });
   });
 
-  /** What screen readers hear once the people for the address have come. */
+  /** How many people match, on all pages; null before the first answer. */
+  protected readonly total = computed(() => this.list.pages().at(-1)?.total ?? null);
   protected readonly shown = computed(() =>
-    this.loading() || this.loadError()
-      ? null
-      : { count: this.rows().length, more: this.list.hasMore() ? 'yes' : 'no' },
+    this.list.pages().reduce((count, page) => count + page.items.length, 0),
   );
 
   protected readonly filtered = computed(() => this.query().q !== '');

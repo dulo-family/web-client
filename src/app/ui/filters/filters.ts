@@ -80,6 +80,7 @@ export class SearchField {
       [id]="id"
       [value]="value()"
       [attr.placeholder]="placeholder()"
+      [attr.inputmode]="inputMode()"
       [attr.maxlength]="maxLength() ?? null"
       [attr.aria-invalid]="invalid() ? true : null"
       [attr.aria-describedby]="descriptions()"
@@ -96,6 +97,8 @@ export class InputField {
   readonly value = model('');
   readonly label = input.required<string>();
   readonly placeholder = input<string | null>(null);
+  /** The keyboard a touch screen shows, such as `decimal`. */
+  readonly inputMode = input<string | null>(null);
   readonly hint = input<string | null>(null);
   readonly invalid = input(false);
   readonly describedBy = input<string | null>(null);
@@ -122,8 +125,10 @@ export class InputField {
 }
 
 /**
- * A compact labeled drop-down (the browser's own `<select>`) for the filters above a list.
- * `active` marks a choice other than the default, as on `<dulo-search-field>`.
+ * A compact labeled drop-down (the browser's own `<select>`) for the filters above a list and the
+ * fields of record forms. `active` marks a choice other than the default, as on
+ * `<dulo-search-field>`. A `placeholder` is an option that can't be chosen, shown while the value
+ * is empty ("Choose a type"); `invalid` and `describedBy` as on `<dulo-input-field>`.
  */
 @Component({
   selector: 'dulo-select-field',
@@ -131,7 +136,17 @@ export class InputField {
   template: `
     <label class="label" [for]="id">{{ label() }}</label>
     <span class="control">
-      <select class="field" [id]="id" (change)="onChange($event)">
+      <select
+        class="field"
+        [class.invalid]="invalid()"
+        [id]="id"
+        [attr.aria-invalid]="invalid() ? true : null"
+        [attr.aria-describedby]="describedBy()"
+        (change)="onChange($event)"
+      >
+        @if (placeholder(); as placeholder) {
+          <option value="" disabled [selected]="value() === ''">{{ placeholder }}</option>
+        }
         @for (option of options(); track option.value) {
           <option [value]="option.value" [selected]="option.value === value()">
             {{ option.label }}
@@ -152,6 +167,9 @@ export class SelectField {
   readonly options = input.required<readonly SelectOption[]>();
   /** The choice differs from the default. */
   readonly active = input(false);
+  readonly placeholder = input<string | null>(null);
+  readonly invalid = input(false);
+  readonly describedBy = input<string | null>(null);
 
   protected readonly id = `dulo-select-field-${nextId++}`;
 

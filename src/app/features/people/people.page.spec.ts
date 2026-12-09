@@ -136,7 +136,7 @@ describe('PeoplePage', () => {
     expect(facts(element, 'Иван Петров')).toEqual(['Male']);
     // An unknown sex says nothing.
     expect(facts(element, 'Pieter van der Berg')).toEqual([]);
-    expect(status(element)).toBe('6 people shown');
+    expect(status(element)).toBe('6 people');
     expect(button(element, 'Show more')).toBeUndefined();
   });
 
@@ -149,6 +149,8 @@ describe('PeoplePage', () => {
 
     // Sorted by the shown name's surname: Lucía's is Hernández García.
     expect(names(element)).toEqual(['Hernández García, Lucía (Lucha)', 'Dubois, François']);
+    // A search makes it a count of those that match.
+    expect(status(element)).toBe('2 people match');
     expect(search(element).value).toBe('dubois');
     expect(sortSelect(element).value).toBe('surname:desc');
     expect([...sortSelect(element).options].map((option) => text(option))).toEqual([
@@ -195,12 +197,14 @@ describe('PeoplePage', () => {
 
   it('adds the next page with Show more', async () => {
     await create();
-    http.expectOne(people({ limit: '50' })).flush(peoplePage([UNNAMED, FRANCOIS], 'c1'));
+    http.expectOne(people({ limit: '50' })).flush(peoplePage([UNNAMED, FRANCOIS], 'c1', 4));
     let element = await page();
-    expect(status(element)).toBe('2 people shown, and there are more');
+    // How many there are in all, and how many of them are shown.
+    expect(status(element)).toBe('4 people');
+    expect(text(element.querySelector('.more .shown'))).toBe('2 of 4 shown');
 
     button(element, 'Show more')!.click();
-    http.expectOne(people({ limit: '50', after: 'c1' })).flush(peoplePage([JOHN, IVAN]));
+    http.expectOne(people({ limit: '50', after: 'c1' })).flush(peoplePage([JOHN, IVAN], null, 4));
     element = await page();
 
     expect(names(element)).toEqual([
@@ -218,7 +222,7 @@ describe('PeoplePage', () => {
     const element = await page();
 
     expect(text(element.querySelector('.empty p'))).toBe('No one matches these filters.');
-    expect(status(element)).toBe('No people');
+    expect(status(element)).toBe('No people match');
     button(element, 'Clear filters')!.click();
     (await expectRequest(people({ limit: '50' }))).flush(peoplePage(PEOPLE));
     expect(router.url).toBe('/people');
@@ -254,7 +258,7 @@ describe('PeoplePage', () => {
 
     expect(names(element)).toEqual(['Човек без име', 'Иван Петров']);
     expect(facts(element, 'Иван Петров')).toEqual(['Мъж']);
-    expect(status(element)).toBe('Показани са 2 души');
+    expect(status(element)).toBe('2 души');
   });
 
   it('links each name to the person’s page, carrying the list’s query', async () => {

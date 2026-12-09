@@ -29,7 +29,6 @@
 .section {
   display: grid;
   gap: var(--space-5);
-  max-width: 40rem;
 }
 
 .load-error {

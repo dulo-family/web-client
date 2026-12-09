@@ -34,7 +34,6 @@ svg {
 .form {
   display: grid;
   gap: var(--space-6);
-  max-width: 48rem;
 }
 
 .load-error {

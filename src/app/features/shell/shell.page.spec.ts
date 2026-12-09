@@ -94,6 +94,14 @@ describe('ShellPage', () => {
     expect(links(rail(await open(VIEWER)))).toEqual(['Home', 'People']);
   });
 
+  it('shows each record page to users who may view its records', async () => {
+    const placesToo = {
+      ...VIEWER,
+      permissions: [...VIEWER.permissions, { feature: 'places', access: ['view'] }],
+    };
+    expect(links(rail(await open(placesToo)))).toEqual(['Home', 'People', 'Places']);
+  });
+
   it('lists the family tree’s records and the administration pages for administrators', async () => {
     const shell = await open(ME);
 

@@ -2,12 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { LocaleService } from '../i18n/locale.service';
 import { genealogicalDate } from './dates';
+import { placeChain } from './places';
 import {
+  Coordinates,
   EventSummary,
   FamilySummary,
   GenealogicalDate,
   Person,
   PlaceSummary,
+  PlaceType,
   Related,
   personLabel,
 } from './records';
@@ -25,8 +28,9 @@ export interface RecordLink {
 /**
  * Labels of records in the active language, for pages that name records from a `related` map:
  * people by their shown name, families by their partners ("Lucía Dubois & François Dubois"),
- * events by type and date ("Birth, about May 1890"), places by name. Read `LocaleService.active()`
- * in the `computed` that calls them, so they change with the language.
+ * events by type and date ("Birth, about May 1890"), places by name. They read
+ * `LocaleService.active()`, so a `computed` that calls them follows the language; call them in
+ * `untracked` where that must not happen (a form's starting values).
  */
 @Injectable({ providedIn: 'root' })
 export class RecordLabels {
@@ -42,12 +46,16 @@ export class RecordLabels {
     return genealogicalDate(date, this.locale.active(), (key, params) => this.t(key, params));
   }
 
+  /** The event's type ("Birth"); an event of the custom type goes by its own name. */
+  eventType(event: Pick<EventSummary, 'type' | 'customType'>): string {
+    return event.type === 'custom' && event.customType?.trim()
+      ? event.customType.trim()
+      : this.t(`records.eventType.${event.type}`);
+  }
+
   /** "Birth, about May 1890"; an event of the custom type goes by its own name. */
   event(event: EventSummary): string {
-    const type =
-      event.type === 'custom' && event.customType?.trim()
-        ? event.customType.trim()
-        : this.t(`records.eventType.${event.type}`);
+    const type = this.eventType(event);
     const date = event.date ? this.date(event.date) : null;
     return date ? this.t('records.eventLabel', { type, date }) : type;
   }
@@ -60,6 +68,67 @@ export class RecordLabels {
 
   place(place: PlaceSummary): string {
     return place.name;
+  }
+
+  /** The type ("City"), or what kind of place an other place is, as typed ("Околия"). */
+  placeType(place: { readonly type: PlaceType; readonly customType?: string | null }): string {
+    const custom = place.type === 'other' ? place.customType?.trim() : null;
+    return custom
+      ? capitalize(custom, this.locale.active())
+      : this.t(`records.placeType.${place.type}`);
+  }
+
+  /**
+   * A place with its type before the name, as running text names it ("municipality Габрово"), so
+   * places of the same name tell apart in a chain. The kind of an other place goes as typed; an
+   * other place without one has its name only.
+   */
+  placeWithType(place: {
+    readonly name: string;
+    readonly type: PlaceType;
+    readonly customType?: string | null;
+  }): string {
+    const custom = place.type === 'other' ? place.customType?.trim() : null;
+    if (place.type === 'other' && !custom) {
+      return place.name;
+    }
+    const type =
+      custom || this.t(`records.placeType.${place.type}`).toLocaleLowerCase(this.locale.active());
+    return this.t('records.placeWithType', { type, name: place.name });
+  }
+
+  /**
+   * The places a place lies in, the nearest first, each with its type ("city Lyon, region
+   * Auvergne-Rhône-Alpes, country France"), from `related`; null when it lies in none.
+   */
+  placeChain(place: { readonly enclosedBy?: string | null }, related: Related): string | null {
+    const chain = placeChain(place, related);
+    return chain.length > 0 ? chain.map((larger) => this.placeWithType(larger)).join(', ') : null;
+  }
+
+  /** What tells places of the same name apart: "City · region Auvergne-Rhône-Alpes, country France". */
+  placeDetail(
+    place: {
+      readonly type: PlaceType;
+      readonly customType?: string | null;
+      readonly enclosedBy?: string | null;
+    },
+    related: Related,
+  ): string {
+    const type = this.placeType(place);
+    const chain = this.placeChain(place, related);
+    return chain ? this.t('records.placeDetail', { type, chain }) : type;
+  }
+
+  /** "45.764° N, 4.8357° E", with the numbers as the language writes them. */
+  coordinates(coordinates: Coordinates): string {
+    const number = new Intl.NumberFormat(this.locale.active(), { maximumFractionDigits: 6 });
+    return this.t('records.coordinates', {
+      latitude: number.format(Math.abs(coordinates.latitude)),
+      north: coordinates.latitude < 0 ? 'no' : 'yes',
+      longitude: number.format(Math.abs(coordinates.longitude)),
+      east: coordinates.longitude < 0 ? 'no' : 'yes',
+    });
   }
 
   /**
@@ -94,7 +163,31 @@ export class RecordLabels {
       const role = event.participants.find((p) => p.person === target)?.role ?? 'other';
       return this.t('records.link.participant', { event: this.event(event), role });
     }
+    if (type === 'place' && link.field === 'enclosedBy') {
+      return this.t('records.link.enclosed', { place: this.place(summary as PlaceSummary) });
+    }
     return this.label(type, summary, related);
+  }
+
+  /**
+   * The app's page of the record a link comes from (`/people/{id}`), so the user can look at it
+   * first; null when the user may not view it, or its type has no page yet (events come with
+   * web-client#71, families with #72).
+   */
+  linkPage(link: RecordLink, related: Related): string | null {
+    const type = link.entityType.toLowerCase();
+    if (!this.summary(type, link.entityId, related)) {
+      return null;
+    }
+    const id = encodeURIComponent(link.entityId);
+    switch (type) {
+      case 'person':
+        return `/people/${id}`;
+      case 'place':
+        return `/places/${id}`;
+      default:
+        return null;
+    }
   }
 
   /** Names the people (from `related`) joined with "&"; null without any. */
@@ -134,7 +227,14 @@ export class RecordLabels {
     }
   }
 
+  /** Reads the language, so a `computed` that names records follows it. */
   private t(key: string, params?: Record<string, unknown>): string {
+    this.locale.active();
     return this.transloco.translate(key, params);
   }
+}
+
+/** The text with its first letter upper case, as the language writes it ("околия" → "Околия"). */
+export function capitalize(text: string, locale: string): string {
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }

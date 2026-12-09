@@ -44,8 +44,13 @@ export function noRelated(): Related {
   return { people: {}, families: {}, events: {}, places: {} };
 }
 
-export function peoplePage(items: Person[], next: string | null = null): PersonPage {
-  return { items, next, related: noRelated() };
+/** A page of `GET /people`: `total` is how many match on all pages, the items given by default. */
+export function peoplePage(
+  items: Person[],
+  next: string | null = null,
+  total = items.length,
+): PersonPage {
+  return { items, next, related: noRelated(), total };
 }
 
 /** A person as `GET /people/{id}` answers. */

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideI18nTesting } from '../../../testing/i18n';
 import { FRANCOIS, LUCIA, noRelated } from '../../../testing/people';
+import { ELLIS_ISLAND, GUADALAJARA, LOYASSE, LYON, relatedPlaces } from '../../../testing/places';
 import { LocaleService } from '../i18n/locale.service';
 import { RecordLabels } from './record-labels';
 import { EventSummary, PersonSummary, Related } from './records';
@@ -93,5 +94,91 @@ describe('RecordLabels', () => {
     expect(link('event', BIRTH.id, 'participants')).toBe(
       'Раждане, около май 1890 г. (главно лице)',
     );
+  });
+
+  it('tells places apart by their type and the places they lie in', () => {
+    const related = relatedPlaces(LOYASSE);
+
+    expect(labels.placeChain(LOYASSE, related)).toBe(
+      'city Lyon, region Auvergne-Rhône-Alpes, country France',
+    );
+    expect(labels.placeDetail(LOYASSE, related)).toBe(
+      'Cemetery · city Lyon, region Auvergne-Rhône-Alpes, country France',
+    );
+    expect(labels.placeChain(ELLIS_ISLAND, related)).toBeNull();
+    expect(labels.placeDetail(ELLIS_ISLAND, related)).toBe('Other place');
+  });
+
+  it('names the kind of an other place as typed, and only of other places', () => {
+    expect(labels.placeType({ type: 'other', customType: 'immigration station' })).toBe(
+      'Immigration station',
+    );
+    expect(labels.placeType({ type: 'other', customType: ' ' })).toBe('Other place');
+    expect(labels.placeType({ type: 'city', customType: 'околия' })).toBe('City');
+    expect(labels.placeType({ type: 'municipality' })).toBe('Municipality');
+  });
+
+  it('names each place of a chain with its type, so places of one name tell apart', () => {
+    const bulgaria = { id: 'bg', name: 'България', type: 'country' as const, enclosedBy: null };
+    const oblast = { id: 'ob', name: 'Габрово', type: 'county' as const, enclosedBy: 'bg' };
+    const obshtina = { id: 'mu', name: 'Габрово', type: 'municipality' as const, enclosedBy: 'ob' };
+    const related = {
+      ...noRelated(),
+      places: Object.fromEntries(
+        [bulgaria, oblast, obshtina].map((place) => [
+          place.id,
+          { ...place, customType: null, deleted: false },
+        ]),
+      ),
+    };
+
+    expect(labels.placeChain({ enclosedBy: 'mu' }, related)).toBe(
+      'municipality Габрово, county Габрово, country България',
+    );
+    TestBed.inject(TranslocoService).setActiveLang('bg');
+    expect(labels.placeChain({ enclosedBy: 'mu' }, related)).toBe(
+      'община Габрово, област Габрово, държава България',
+    );
+    expect(labels.placeWithType({ name: 'Габрово', type: 'other', customType: 'околия' })).toBe(
+      'околия Габрово',
+    );
+    expect(labels.placeWithType({ name: 'Ellis Island', type: 'other' })).toBe('Ellis Island');
+  });
+
+  it('writes coordinates with the hemispheres, as the language writes numbers', () => {
+    expect(labels.coordinates(LYON.coordinates!)).toBe('45.764° N, 4.8357° E');
+    expect(labels.coordinates(GUADALAJARA.coordinates!)).toBe('20.6767° N, 103.3475° W');
+    expect(labels.coordinates({ latitude: -33.8688, longitude: 151.2093 })).toBe(
+      '33.8688° S, 151.2093° E',
+    );
+
+    TestBed.inject(LocaleService);
+    TestBed.inject(TranslocoService).setActiveLang('bg');
+    expect(labels.coordinates(GUADALAJARA.coordinates!)).toBe('20,6767° с. ш., 103,3475° з. д.');
+  });
+
+  it('says that a place lies in the one deleted, and links the records that have pages', () => {
+    const related: Related = { ...RELATED, places: relatedPlaces(LOYASSE).places };
+    related.places[LOYASSE.id] = {
+      id: LOYASSE.id,
+      name: LOYASSE.name,
+      type: 'cemetery',
+      enclosedBy: LYON.id,
+      deleted: false,
+    };
+    const placeLink = { entityType: 'place', entityId: LOYASSE.id, field: 'enclosedBy' };
+
+    expect(labels.link(placeLink, LYON.id, related)).toBe('Cimetière de Loyasse (lies in it)');
+    expect(labels.linkPage(placeLink, related)).toBe('/places/pl-loyasse');
+    expect(
+      labels.linkPage({ entityType: 'PERSON', entityId: FRANCOIS.id, field: 'x' }, related),
+    ).toBe('/people/p-francois');
+    // Events and families have no pages yet, and a hidden record never gets a link.
+    expect(
+      labels.linkPage({ entityType: 'event', entityId: BIRTH.id, field: 'place' }, related),
+    ).toBeNull();
+    expect(
+      labels.linkPage({ entityType: 'place', entityId: 'pl-hidden', field: 'enclosedBy' }, related),
+    ).toBeNull();
   });
 });

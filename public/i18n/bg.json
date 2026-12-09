@@ -21,6 +21,7 @@
       "home": "Начало",
       "familyTree": "Родословно дърво",
       "people": "Хора",
+      "places": "Места",
       "administration": "Администрация",
       "users": "Потребители",
       "tree": "Настройки на дървото",
@@ -305,15 +306,33 @@
       "country": "Държава",
       "region": "Регион",
       "county": "Област",
+      "municipality": "Община",
       "city": "Град",
-      "town": "Населено място",
+      "town": "Градче",
       "village": "Село",
-      "parish": "Община",
+      "parish": "Енория",
       "address": "Адрес",
       "building": "Сграда",
       "cemetery": "Гробище",
       "other": "Друго място"
     },
+    "placeTypePlural": {
+      "country": "държави",
+      "region": "региони",
+      "county": "области",
+      "municipality": "общини",
+      "city": "градове",
+      "town": "градчета",
+      "village": "села",
+      "parish": "енории",
+      "address": "адреси",
+      "building": "сгради",
+      "cemetery": "гробища",
+      "other": "други места"
+    },
+    "placeDetail": "{type} · {chain}",
+    "placeWithType": "{type} {name}",
+    "coordinates": "{latitude}° {north, select, yes {с. ш.} other {ю. ш.}}, {longitude}° {east, select, yes {и. д.} other {з. д.}}",
     "dateModifier": {
       "exact": "Точно",
       "about": "Около",
@@ -336,7 +355,8 @@
       "hidden": "{type, select, person {Човек} family {Семейство} event {Събитие} place {Място} other {Запис}}, {type, select, person {който} family {което} event {което} place {което} other {който}} не можете да видите",
       "partner": "{alone, select, yes {Партньор в семейство} other {Партньор в семейството с {others}}}",
       "child": "{none, select, yes {Дете в семейство без родители} other {Дете в семейството на {parents}}}",
-      "participant": "{event} ({role, select, principal {главно лице} witness {свидетел} godparent {кръстник} officiant {водещ церемонията} other {друга роля}})"
+      "participant": "{event} ({role, select, principal {главно лице} witness {свидетел} godparent {кръстник} officiant {водещ церемонията} other {друга роля}})",
+      "enclosed": "{place} (намира се в него)"
     },
     "delete": {
       "confirm": {
@@ -347,7 +367,7 @@
       },
       "links": {
         "title": "{name} е свързан(а) с други записи",
-        "message": "{type, select, person {Изтриването премахва човека от тези записи.} other {Изтриването го премахва от тези записи.}} Самите записи остават.",
+        "message": "{type, select, person {Изтриването премахва човека от тези записи.} place {Изтриването премахва мястото от тези записи: събитията остават без място, а местата в него вече не се намират в друго място.} other {Изтриването го премахва от тези записи.}} Самите записи остават.",
         "confirm": "Премахване на връзките и изтриване",
         "cancel": "Отказ"
       }
@@ -361,7 +381,7 @@
       "option": "{sort, select, given {Собствено име} other {Фамилия}}, {order, select, asc {от А до Я} other {от Я до А}}"
     },
     "clearFilters": "Изчистване на филтрите",
-    "shown": "{count, plural, =0 {Няма хора} one {Показан е # човек} other {Показани са # души}}{more, select, yes {, има и още} other {}}",
+    "count": "{filtered, select, yes {{count, plural, =0 {Няма съвпадащи хора} one {# съвпадащ човек} other {# съвпадащи души}}} other {{count, plural, =0 {Няма хора} one {# човек} other {# души}}}}",
     "empty": {
       "filtered": "Няма хора, които отговарят на тези филтри.",
       "none": "В родословното дърво все още няма хора."
@@ -371,6 +391,25 @@
     "new": "Добавяне на човек",
     "deleted": "{unlinked, plural, =0 {{name} беше изтрит(а).} one {{name} беше изтрит(а) и премахнат(а) от # запис.} other {{name} беше изтрит(а) и премахнат(а) от # записа.}}",
     "withNickname": "{name} ({nickname})"
+  },
+  "places": {
+    "find": "Търсене на места",
+    "search": "Име",
+    "order": {
+      "label": "Подреждане",
+      "option": "{order, select, asc {От А до Я} other {От Я до А}}"
+    },
+    "clearFilters": "Изчистване на филтрите",
+    "count": "{filtered, select, yes {{count, plural, =0 {Няма съвпадащи места} one {# съвпадащо място} other {# съвпадащи места}}} other {{count, plural, =0 {Няма места} one {# място} other {# места}}}}",
+    "in": "в {chain}",
+    "empty": {
+      "filtered": "Няма места, които отговарят на тези филтри.",
+      "none": "В родословното дърво все още няма места."
+    },
+    "showMore": "Показване на още",
+    "retry": "Нов опит",
+    "new": "Добавяне на място",
+    "deleted": "{unlinked, plural, =0 {{kind, select, custom {Мястото {name} ({type})} other {{type} {name}}} беше {kind, select, region {изтрит} city {изтрит} address {изтрит} country {изтрита} county {изтрита} municipality {изтрита} parish {изтрита} building {изтрита} other {изтрито}}.} one {{kind, select, custom {Мястото {name} ({type})} other {{type} {name}}} беше {kind, select, region {изтрит} city {изтрит} address {изтрит} country {изтрита} county {изтрита} municipality {изтрита} parish {изтрита} building {изтрита} other {изтрито}} и {kind, select, region {премахнат} city {премахнат} address {премахнат} country {премахната} county {премахната} municipality {премахната} parish {премахната} building {премахната} other {премахнато}} от # запис.} other {{kind, select, custom {Мястото {name} ({type})} other {{type} {name}}} беше {kind, select, region {изтрит} city {изтрит} address {изтрит} country {изтрита} county {изтрита} municipality {изтрита} parish {изтрита} building {изтрита} other {изтрито}} и {kind, select, region {премахнат} city {премахнат} address {премахнат} country {премахната} county {премахната} municipality {премахната} parish {премахната} building {премахната} other {премахнато}} от # записа.}}"
   },
   "placeholder": {
     "name": "Вашето име",
@@ -383,7 +422,24 @@
     "provider": "Доставчик на самоличност",
     "dateTime": "1.01.2026 г., 12:00 ч.",
     "personName": "Член на семейството",
-    "personFacts": "Жена"
+    "personFacts": "Жена",
+    "placeName": "Място",
+    "placeFacts": "Град"
+  },
+  "list": {
+    "shown": "Показани: {shown, number} от {total, number}"
+  },
+  "dialog": {
+    "newTab": "(отваря се в нов раздел)",
+    "moreItems": "И още {count, number}"
+  },
+  "recordPicker": {
+    "searching": "Търсене…",
+    "noMatch": "Нищо не съвпада с „{text}“.",
+    "none": "Още няма от какво да се избира.",
+    "more": "{typed, select, yes {Показани са първите {count, number}. Въведете още от името, за да стесните избора.} other {Показани са първите {count, number}. Започнете да пишете, за да търсите.}}",
+    "clear": "Изчистване на „{label}“",
+    "clearTitle": "Изчистване"
   },
   "problemAlert": {
     "reload": "Презареждане"
@@ -433,7 +489,6 @@
         },
         "option": "{key} {order, select, asc {▴} other {▾}}"
       },
-      "matching": "{count, plural, =0 {Няма съвпадащи потребители} one {# съвпадащ потребител} other {# съвпадащи потребители}}",
       "empty": {
         "filtered": "Няма потребители, които отговарят на тези филтри.",
         "pending": "Никой не чака одобрение.",
@@ -441,6 +496,7 @@
         "disabled": "Няма деактивирани потребители."
       },
       "clearFilters": "Изчистване на филтрите",
+      "count": "{filtered, select, yes {{count, plural, =0 {Няма съвпадащи потребители} one {# съвпадащ потребител} other {# съвпадащи потребители}}} other {{count, plural, =0 {Няма потребители} one {# потребител} other {# потребители}}}}",
       "showMore": "Показване на още",
       "tab": {
         "pending": "Очакват одобрение",
@@ -558,6 +614,61 @@
       "create": "Създаване",
       "cancel": "Отказ",
       "moved": "Преместено на място {place} от {count}."
+    }
+  },
+  "place": {
+    "new": "Ново място",
+    "back": "Места",
+    "retry": "Нов опит",
+    "edit": "Редактиране",
+    "delete": "Изтриване",
+    "details": "Подробности",
+    "liesIn": "Намира се в",
+    "coordinates": "Координати",
+    "inside": {
+      "title": "Места в него",
+      "new": "Добавяне на място в него",
+      "none": "Няма места в {name}."
+    },
+    "events": {
+      "title": "Събития в {name}",
+      "none": "Няма събития в {name}.",
+      "noDate": "Неизвестна дата",
+      "insideHint": "Събитията в местата в него са на техните страници."
+    },
+    "showMore": "Показване на още",
+    "form": {
+      "name": "Име",
+      "type": "Вид",
+      "chooseType": "Изберете вид",
+      "nameRequired": "Въведете име.",
+      "typeRequired": "Изберете вид.",
+      "customType": "Вид място",
+      "customTypeExample": "Околия",
+      "customTypeHint": "По желание. Когато никой друг тип не пасва: околия, чифлик, махала.",
+      "searchPlaces": "Търсене на места",
+      "inHint": {
+        "noType": "По-голямото място, в което се намира. Изберете вид, за да стесните списъка.",
+        "any": "Може да се намира във всяко място.",
+        "largest": "Показват се само други места: няма нищо по-голямо от държава.",
+        "larger": "Показват се само по-големи места: {types}."
+      },
+      "misfit": "{type} не могат да се намират в {larger}. Изберете друго място или изчистете полето.",
+      "insideSelf": "Намира се в {name}, затова не може да го съдържа",
+      "latitude": "Географска ширина",
+      "longitude": "Географска дължина",
+      "latitudeExample": "45.764",
+      "longitudeExample": "4.8357",
+      "coordinatesHint": "Десетични градуси, с минус за южна ширина и западна дължина. Ако поставите двете наведнъж, например „45.764, 4.8357“, се попълват и двете полета.",
+      "coordinatesProblem": {
+        "latitudeMissing": "Въведете и географската ширина или изтрийте и двете.",
+        "longitudeMissing": "Въведете и географската дължина или изтрийте и двете.",
+        "latitudeRange": "Въведете ширина от −90 до 90.",
+        "longitudeRange": "Въведете дължина от −180 до 180."
+      },
+      "save": "Запазване",
+      "create": "Създаване",
+      "cancel": "Отказ"
     }
   }
 }

@@ -1,0 +1,187 @@
+/* As the compact fields of the filters and forms (`src/app/ui/filters/filters.css`). */
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* The field, with the magnifier before the text and Clear after it. */
+.box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 2.75rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.box:hover:not(:focus-within) {
+  border-color: var(--color-text-muted);
+}
+
+.box.invalid:not(:focus-within) {
+  border-color: var(--color-danger);
+}
+
+.box:focus-within {
+  border-color: var(--color-focus);
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.field {
+  grid-column: 2;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+}
+
+/* The box shows the focus. */
+.field:focus-visible {
+  outline: none;
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon {
+  margin-inline-start: var(--space-3);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline-end: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.clear svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The list, in an overlay under the field (or above it, near the window's bottom). */
+.panel {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.options {
+  max-height: min(20rem, 50vh);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.options:empty {
+  display: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.option.active {
+  background: var(--color-surface-raised);
+  box-shadow: inset 3px 0 0 var(--color-accent-strong);
+}
+
+/* Can't be chosen: greyed, with the reason in place of its detail. */
+.option.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.option-text {
+  display: grid;
+  min-width: 0;
+}
+
+.option-label {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.option-detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.check {
+  flex: none;
+  color: var(--color-accent-strong);
+}
+
+.status {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.status:empty {
+  display: none;
+}
+
+.options:not(:empty) + .status {
+  border-top: var(--border-width) solid var(--color-border);
+}

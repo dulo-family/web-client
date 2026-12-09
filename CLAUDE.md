@@ -176,7 +176,10 @@ public/i18n/ translations (en, bg)
   sign-in step. The setup takes the account from its store (`menuAccount()`), never from `/me`;
   the "setup done" page, after the store is cleared, from `CurrentUser`.
 - Pages inside the shell put their content in `<dulo-page [title]>` (`src/app/ui/page`), which
-  has the title and the page margins. Administration pages are `features/admin/<page>`, loaded
+  has the title and the page margins. Pages are left-aligned beside the rail and `--page-width`
+  (48rem) wide by default, the title included, so pages don't set widths of their own; lines of
+  prose stop at `--prose-width` (65ch). A view that needs the whole area (the tree chart, wide
+  tables) gets a full-width option when it is built. Administration pages are `features/admin/<page>`, loaded
   from `admin.routes.ts`. A page whose user may
   view but not edit shows the same form read-only (`readonly` text fields, disabled switches, no
   Save) with a note, rather than hiding it. A page whose title comes from data (a user's name)
@@ -195,7 +198,10 @@ public/i18n/ translations (en, bg)
   the address holds the same search), and `queryChanger()` puts every change into the address.
   The filters are always shown; one that differs from its default is marked (`active`: a dot
   before its label and an accent border), and a Clear filters link (which also resets the order)
-  shows under them then, on a line kept while empty so the list doesn't move. Changes build on
+  shows under them then, on a line kept while empty so the list doesn't move. That line also
+  says how many match on all pages, from the answer's `total` ("42 places", "12 places match"
+  with a search or filter; a `role="status"`), and Show more has "15 of 42 shown" beside it
+  (`list.shown`). Changes build on
   the address a change still on its way leads to, so quick changes don't undo each other.
 - Records (`src/app/core/records`): the genealogy records' types (`Person`, `PersonName`, …),
   the server's limits on them, their values in the order forms offer them, and labels:
@@ -217,7 +223,11 @@ public/i18n/ translations (en, bg)
   not view is named by its type only.
 - Deleting a record (`RecordDeletion`, `core/records/delete-record.ts`, the same for every type):
   a `ConfirmDialog` asks, `DELETE` goes with `If-Match`; on 409 `has-links` a second dialog lists
-  what gets unlinked (`items`), and once confirmed `DELETE ?confirmed=true` deletes with them. It
+  what gets unlinked (`items`), and once confirmed `DELETE ?confirmed=true` deletes with them.
+  The dialog lists the first five items, then "And 3 more", which shows the rest in the same
+  scrolling list (`CONFIRM_ITEMS_SHOWN`). Each item that has a page (`RecordLabels.linkPage`:
+  people and places now; events and families once their pages exist; never a record the user may
+  not view) links to it in a new tab, so the user can look first. It
   answers null when the user kept the record and rejects with a failed request, for
   `<dulo-problem-alert>`; the page decides where to go. Destructive buttons use the `danger`
   variant (outlined), and dialogs that destroy something pass `danger: true` (a filled red
@@ -242,6 +252,35 @@ public/i18n/ translations (en, bg)
   sex is a radio per choice with Clear (`unknown`); notes with a counter. A save replaces the form
   in the history with the person's page. Record forms use the compact fields of the filters
   (`<dulo-input-field>`, `<dulo-select-field>`).
+- Places (`features/places`, `/places` behind `places: view`): the list searches (`q`) and orders
+  by name A to Z or Z to A, in the address (`places-query.ts`); each row has the type and the
+  places it lies in, the nearest first, each named with its type in lower case so places of one
+  name tell apart ("in municipality Габрово, county Габрово, country България", from `related`,
+  `placeChain()` in `core/records/places.ts`, `RecordLabels.placeWithType()`; an other place
+  without a kind has its name only). `/places/:id` shows the type, "Lies in" as links,
+  the coordinates ("45.764° N, 4.8357° E", `RecordLabels.coordinates`), the places directly inside
+  it (`GET /places?enclosedBy=`, with "New place inside" for `places: create`, which opens
+  `/places/new?in={id}`) and the events at the place itself in date order
+  (`GET /events?place=&sort=date`, for `events: view`). The form (`place-form.page.ts`, model in
+  `place-form.ts`) has no default type; coordinates are both or neither, in range, with a decimal
+  point or comma, and a pair pasted into either field ("45.764, 4.8357") fills both. "Lies in"
+  is a `<dulo-record-picker>` that lists only places of the levels above the type (user decision,
+  `canLieIn()` / `enclosingTypes()`: country › region › county › municipality › city, town,
+  village, parish › address › building, cemetery, so Bulgaria's държава › област › община › град
+  and a US country › state › county › city fit; "other place" has no level and fits anywhere),
+  through `GET /places?type=`. Place types are built in, not configurable (user decision): units
+  no type covers (a historical околия, a farm) are other places with their own "Kind of place"
+  (`customType`), which `RecordLabels.placeType()` shows in place of the type. The place being edited is left out and the places inside it are greyed
+  (the server refuses a loop); a type that no longer fits the chosen place is an error on the
+  field. Deleting a place also unlinks the places inside it.
+- Picking a record (`src/app/ui/record-picker`): `<dulo-record-picker [search] [(value)]>` is an
+  ARIA combobox on a CDK connected overlay, fed by a `PickerSearch` (`text → { options, more }`),
+  called when the list opens (records A to Z, before any typing) and `SEARCH_DELAY` after typing
+  stops. Each option has the label and a detail line that tells records apart; one that can't be
+  chosen is greyed with the reason (`disabled`). The focus stays in the field: arrow keys move
+  past greyed options, Enter picks; Escape, Tab or a click outside close the list and keep the
+  value, which changes only when an option is picked or cleared. `hint` and `error` go under it.
+  Events and families pick people and places with it too.
 - Users (`features/admin/users`): the list (`users.page.ts`, address model in `users-query.ts`)
   has a tab per status with the counts of the answer, and opens on Waiting when someone waits for
   approval, else on Active; a link to a user's page carries the list's query as history state

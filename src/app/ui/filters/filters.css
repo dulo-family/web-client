@@ -65,7 +65,8 @@
 }
 
 .field::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-placeholder);
+  opacity: 1;
 }
 
 .field:focus-visible {

@@ -1,16 +1,11 @@
-:host {
-  --users-width: 48rem;
-}
-
 .note {
-  max-width: var(--users-width);
+  max-width: var(--prose-width);
   margin-bottom: var(--space-5);
   color: var(--color-text-muted);
 }
 
 /* Status tabs: links that keep the filters, the current one underlined in the accent. */
 .tabs {
-  max-width: var(--users-width);
   margin-bottom: var(--space-5);
 }
 
@@ -64,14 +59,22 @@
 
 /* The filters, and the line under them that holds Clear filters when something is set. */
 .find {
-  max-width: var(--users-width);
   margin-bottom: var(--space-3);
 }
 
+/* How many match, and Clear filters at the end of the same line. */
 .clear-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
   min-height: 2.5rem;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .clear {
@@ -106,7 +109,6 @@
 .results {
   display: grid;
   gap: var(--space-5);
-  max-width: var(--users-width);
 }
 
 .load-error {
@@ -115,7 +117,6 @@
 
 dulo-problem-alert {
   display: block;
-  max-width: var(--users-width);
   margin-bottom: var(--space-5);
 }
 
@@ -221,7 +222,16 @@ a.name:hover {
   color: var(--color-text-muted);
 }
 
+/* Show more, and how many of all are shown. */
 .more {
-  max-width: var(--users-width);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
   margin-top: var(--space-5);
+}
+
+.shown {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }

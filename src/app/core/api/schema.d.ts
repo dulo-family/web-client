@@ -826,6 +826,11 @@ export interface components {
       next?: string | null;
       /** @description The names of the users and records the changes refer to. */
       related: components['schemas']['HistoryRelated'];
+      /**
+       * Format: int64
+       * @description How many changes match the filters, on all pages.
+       */
+      total: number;
     };
     /** @description Short summaries of what the changes are about, by type and id: the changed records, the records named in their values and removed links, and, as for the records' own responses, the people of the families and events and the places around the places. Deleted records are shown as they were last. A type the caller can't view, or whose feature is off, is left out: show its ids as hidden records. The users are named for everyone who may read the changes. */
     HistoryRelated: {
@@ -918,6 +923,11 @@ export interface components {
       next?: string | null;
       /** @description Summaries of the records the items link to, for all of them. */
       related: components['schemas']['Related'];
+      /**
+       * Format: int64
+       * @description How many items match the filters, on all pages.
+       */
+      total: number;
     };
     PageWithRelatedFamily: {
       items: components['schemas']['Family'][];
@@ -925,6 +935,11 @@ export interface components {
       next?: string | null;
       /** @description Summaries of the records the items link to, for all of them. */
       related: components['schemas']['Related'];
+      /**
+       * Format: int64
+       * @description How many items match the filters, on all pages.
+       */
+      total: number;
     };
     PageWithRelatedPerson: {
       items: components['schemas']['Person'][];
@@ -932,6 +947,11 @@ export interface components {
       next?: string | null;
       /** @description Summaries of the records the items link to, for all of them. */
       related: components['schemas']['Related'];
+      /**
+       * Format: int64
+       * @description How many items match the filters, on all pages.
+       */
+      total: number;
     };
     PageWithRelatedPlace: {
       items: components['schemas']['Place'][];
@@ -939,6 +959,11 @@ export interface components {
       next?: string | null;
       /** @description Summaries of the records the items link to, for all of them. */
       related: components['schemas']['Related'];
+      /**
+       * Format: int64
+       * @description How many items match the filters, on all pages.
+       */
+      total: number;
     };
     PartialDate: {
       /**
@@ -1014,6 +1039,8 @@ export interface components {
     };
     Place: {
       coordinates?: components['schemas']['Coordinates'] | null;
+      /** @description What kind of place it is, for the type `other` only. */
+      customType?: string | null;
       /** @description The id of the larger place it lies in. */
       enclosedBy?: string | null;
       id: string;
@@ -1026,6 +1053,7 @@ export interface components {
         | 'city'
         | 'country'
         | 'county'
+        | 'municipality'
         | 'other'
         | 'parish'
         | 'region'
@@ -1039,6 +1067,8 @@ export interface components {
     };
     PlaceRequest: {
       coordinates?: components['schemas']['Coordinates'] | null;
+      /** @description What kind of place it is, for the type `other` only, such as a historical district. */
+      customType?: string | null;
       /** @description The id of the larger place it lies in. */
       enclosedBy?: string | null;
       /** @example Plovdiv */
@@ -1051,6 +1081,7 @@ export interface components {
         | 'city'
         | 'country'
         | 'county'
+        | 'municipality'
         | 'other'
         | 'parish'
         | 'region'
@@ -1059,6 +1090,8 @@ export interface components {
     };
     /** @description A place, without the coordinates. The places it lies in are among the related places, up to the outermost one. */
     PlaceSummary: {
+      /** @description What kind of place it is, for the type `other` only. */
+      customType?: string | null;
       /** @description Whether the record is deleted. Only change histories name deleted records, and show them as they were last. */
       deleted: boolean;
       /** @description The id of the larger place it lies in. */
@@ -1073,6 +1106,7 @@ export interface components {
         | 'city'
         | 'country'
         | 'county'
+        | 'municipality'
         | 'other'
         | 'parish'
         | 'region'
@@ -1218,6 +1252,11 @@ export interface components {
       items: components['schemas']['AdminUserResponse'][];
       /** @description Opaque cursor of the next page: pass it as `after`. Null on the last page. */
       next?: string | null;
+      /**
+       * Format: int64
+       * @description How many users match the filters, on all pages.
+       */
+      total: number;
     };
     /** @description A user, by name only. */
     UserSummary: {
@@ -1294,6 +1333,8 @@ export interface components {
     };
     WithRelatedPlace: {
       coordinates?: components['schemas']['Coordinates'] | null;
+      /** @description What kind of place it is, for the type `other` only. */
+      customType?: string | null;
       /** @description The id of the larger place it lies in. */
       enclosedBy?: string | null;
       id: string;
@@ -1308,6 +1349,7 @@ export interface components {
         | 'city'
         | 'country'
         | 'county'
+        | 'municipality'
         | 'other'
         | 'parish'
         | 'region'
@@ -3055,6 +3097,23 @@ export interface operations {
         q?: string | null;
         /** @description Only the places that lie directly in this place, such as the towns of a county, without the places in those towns. */
         enclosedBy?: string | null;
+        /** @description Only places of these types; repeat it for several, such as `type=county&type=region`. Leave it out for all. */
+        type?:
+          | (
+              | 'address'
+              | 'building'
+              | 'cemetery'
+              | 'city'
+              | 'country'
+              | 'county'
+              | 'municipality'
+              | 'other'
+              | 'parish'
+              | 'region'
+              | 'town'
+              | 'village'
+            )[]
+          | null;
         /** @description `asc` (the default): A to Z, oldest first. `desc`: the other way. */
         order?: 'asc' | 'desc';
         /** @description The `next` cursor of the previous page; leave it out for the first page. It must come from the same sort and order. */

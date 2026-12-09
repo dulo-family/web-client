@@ -117,15 +117,68 @@ describe('RecordDeletion', () => {
     await expect(deleted).resolves.toEqual<Deleted>({ unlinked: 2 });
     expect(confirm).toHaveBeenLastCalledWith({
       title: 'Lucía Hernández García is linked to other records',
+      // Families and events have no pages yet, so no links.
       items: [
-        'Partner in the family with François Dubois',
-        'Marriage, June 12, 1912 (main person)',
+        { text: 'Partner in the family with François Dubois', href: null },
+        { text: 'Marriage, June 12, 1912 (main person)', href: null },
       ],
       message: 'Deleting removes the person from these records. The records themselves stay.',
       confirm: 'Unlink and delete',
       cancel: 'Keep',
       danger: true,
     });
+  });
+
+  it('links what a place is linked to to its page, unless the user may not view it', async () => {
+    confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const lyon: RecordToDelete = {
+      type: 'place',
+      id: 'pl-lyon',
+      url: 'http://api.test/api/v1/places/pl-lyon',
+      version: 2,
+      label: 'Lyon',
+    };
+
+    const deleted = deletion.delete(lyon);
+    await settle();
+    http
+      .expectOne((request) => request.url === lyon.url)
+      .flush(
+        {
+          type: 'urn:dulo:problem:has-links',
+          status: 409,
+          links: [
+            { entityType: 'place', entityId: 'pl-loyasse', field: 'enclosedBy' },
+            { entityType: 'event', entityId: 'e-hidden', field: 'place' },
+          ],
+          related: {
+            ...noRelated(),
+            places: {
+              'pl-loyasse': {
+                id: 'pl-loyasse',
+                name: 'Cimetière de Loyasse',
+                type: 'cemetery',
+                enclosedBy: 'pl-lyon',
+                deleted: false,
+              },
+            },
+          },
+        },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await expect(deleted).resolves.toBeNull();
+
+    expect(confirm).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        items: [
+          { text: 'Cimetière de Loyasse (lies in it)', href: '/places/pl-loyasse' },
+          { text: 'An event you can’t view', href: null },
+        ],
+        message:
+          'Deleting takes the place out of these records: events keep no place, and places' +
+          ' inside it lie in no place. The records themselves stay.',
+      }),
+    );
   });
 
   it('keeps the record when the links are not confirmed', async () => {

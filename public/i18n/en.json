@@ -21,6 +21,7 @@
       "home": "Home",
       "familyTree": "Family tree",
       "people": "People",
+      "places": "Places",
       "administration": "Administration",
       "users": "Users",
       "tree": "Tree settings",
@@ -305,6 +306,7 @@
       "country": "Country",
       "region": "Region",
       "county": "County",
+      "municipality": "Municipality",
       "city": "City",
       "town": "Town",
       "village": "Village",
@@ -314,6 +316,23 @@
       "cemetery": "Cemetery",
       "other": "Other place"
     },
+    "placeTypePlural": {
+      "country": "countries",
+      "region": "regions",
+      "county": "counties",
+      "municipality": "municipalities",
+      "city": "cities",
+      "town": "towns",
+      "village": "villages",
+      "parish": "parishes",
+      "address": "addresses",
+      "building": "buildings",
+      "cemetery": "cemeteries",
+      "other": "other places"
+    },
+    "placeDetail": "{type} · {chain}",
+    "placeWithType": "{type} {name}",
+    "coordinates": "{latitude}° {north, select, yes {N} other {S}}, {longitude}° {east, select, yes {E} other {W}}",
     "dateModifier": {
       "exact": "Exactly",
       "about": "About",
@@ -336,7 +355,8 @@
       "hidden": "{type, select, person {A person} family {A family} event {An event} place {A place} other {A record}} you can’t view",
       "partner": "{alone, select, yes {Partner in a family} other {Partner in the family with {others}}}",
       "child": "{none, select, yes {Child in a family without parents} other {Child in the family of {parents}}}",
-      "participant": "{event} ({role, select, principal {main person} witness {witness} godparent {godparent} officiant {officiant} other {other role}})"
+      "participant": "{event} ({role, select, principal {main person} witness {witness} godparent {godparent} officiant {officiant} other {other role}})",
+      "enclosed": "{place} (lies in it)"
     },
     "delete": {
       "confirm": {
@@ -347,7 +367,7 @@
       },
       "links": {
         "title": "{name} is linked to other records",
-        "message": "{type, select, person {Deleting removes the person from these records.} other {Deleting removes it from these records.}} The records themselves stay.",
+        "message": "{type, select, person {Deleting removes the person from these records.} place {Deleting takes the place out of these records: events keep no place, and places inside it lie in no place.} other {Deleting removes it from these records.}} The records themselves stay.",
         "confirm": "Unlink and delete",
         "cancel": "Keep"
       }
@@ -361,7 +381,7 @@
       "option": "{sort, select, given {Given name} other {Surname}}, {order, select, asc {A to Z} other {Z to A}}"
     },
     "clearFilters": "Clear filters",
-    "shown": "{count, plural, =0 {No people} one {# person shown} other {# people shown}}{more, select, yes {, and there are more} other {}}",
+    "count": "{filtered, select, yes {{count, plural, =0 {No people match} one {# person matches} other {# people match}}} other {{count, plural, =0 {No people} one {# person} other {# people}}}}",
     "empty": {
       "filtered": "No one matches these filters.",
       "none": "No people in the family tree yet."
@@ -371,6 +391,25 @@
     "new": "New person",
     "deleted": "{unlinked, plural, =0 {{name} was deleted.} one {{name} was deleted and removed from # record.} other {{name} was deleted and removed from # records.}}",
     "withNickname": "{name} ({nickname})"
+  },
+  "places": {
+    "find": "Find places",
+    "search": "Name",
+    "order": {
+      "label": "Order",
+      "option": "{order, select, asc {A to Z} other {Z to A}}"
+    },
+    "clearFilters": "Clear filters",
+    "count": "{filtered, select, yes {{count, plural, =0 {No places match} one {# place matches} other {# places match}}} other {{count, plural, =0 {No places} one {# place} other {# places}}}}",
+    "in": "in {chain}",
+    "empty": {
+      "filtered": "No places match these filters.",
+      "none": "No places in the family tree yet."
+    },
+    "showMore": "Show more",
+    "retry": "Try again",
+    "new": "New place",
+    "deleted": "{unlinked, plural, =0 {{type} {name} was deleted.} one {{type} {name} was deleted and taken out of # record.} other {{type} {name} was deleted and taken out of # records.}}"
   },
   "placeholder": {
     "name": "Your Name",
@@ -383,7 +422,24 @@
     "provider": "An identity provider",
     "dateTime": "Jan 1, 2026, 12:00 PM",
     "personName": "A family member",
-    "personFacts": "Female"
+    "personFacts": "Female",
+    "placeName": "A place",
+    "placeFacts": "City"
+  },
+  "list": {
+    "shown": "{shown, number} of {total, number} shown"
+  },
+  "dialog": {
+    "newTab": "(opens in a new tab)",
+    "moreItems": "And {count, number} more"
+  },
+  "recordPicker": {
+    "searching": "Searching…",
+    "noMatch": "Nothing matches “{text}”.",
+    "none": "Nothing to choose from yet.",
+    "more": "{typed, select, yes {Showing the first {count, number}. Type more of the name to narrow it down.} other {Showing the first {count, number}. Type to search.}}",
+    "clear": "Clear {label}",
+    "clearTitle": "Clear"
   },
   "problemAlert": {
     "reload": "Reload"
@@ -433,7 +489,6 @@
         },
         "option": "{key} {order, select, asc {▴} other {▾}}"
       },
-      "matching": "{count, plural, =0 {No users match} one {# user matches} other {# users match}}",
       "empty": {
         "filtered": "No users match these filters.",
         "pending": "Nobody is waiting for approval.",
@@ -441,6 +496,7 @@
         "disabled": "Nobody is disabled."
       },
       "clearFilters": "Clear filters",
+      "count": "{filtered, select, yes {{count, plural, =0 {No users match} one {# user matches} other {# users match}}} other {{count, plural, =0 {No users} one {# user} other {# users}}}}",
       "showMore": "Show more",
       "tab": {
         "pending": "Waiting for approval",
@@ -558,6 +614,61 @@
       "create": "Create",
       "cancel": "Cancel",
       "moved": "Moved to place {place} of {count}."
+    }
+  },
+  "place": {
+    "new": "New place",
+    "back": "Places",
+    "retry": "Try again",
+    "edit": "Edit",
+    "delete": "Delete",
+    "details": "Details",
+    "liesIn": "Lies in",
+    "coordinates": "Coordinates",
+    "inside": {
+      "title": "Places inside",
+      "new": "New place inside",
+      "none": "No places inside {name}."
+    },
+    "events": {
+      "title": "Events at {name}",
+      "none": "No events at {name}.",
+      "noDate": "Date not known",
+      "insideHint": "Events at the places inside it are on their own pages."
+    },
+    "showMore": "Show more",
+    "form": {
+      "name": "Name",
+      "type": "Type",
+      "chooseType": "Choose a type",
+      "nameRequired": "Enter a name.",
+      "typeRequired": "Choose a type.",
+      "customType": "Kind of place",
+      "customTypeExample": "Historical district",
+      "customTypeHint": "Optional. If no other type fits: a historical district, a farm, an estate.",
+      "searchPlaces": "Search places",
+      "inHint": {
+        "noType": "The larger place it lies in. Choose a type to narrow the list.",
+        "any": "It can lie in any place.",
+        "largest": "Lists only other places: nothing is larger than a country.",
+        "larger": "Lists only larger places: {types}."
+      },
+      "misfit": "{type} can’t lie in {larger}. Choose another place or clear it.",
+      "insideSelf": "Lies in {name}, so it can’t hold it",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "latitudeExample": "45.764",
+      "longitudeExample": "4.8357",
+      "coordinatesHint": "Decimal degrees, negative for south and west. Pasting both, such as “45.764, 4.8357”, fills both.",
+      "coordinatesProblem": {
+        "latitudeMissing": "Enter the latitude too, or neither.",
+        "longitudeMissing": "Enter the longitude too, or neither.",
+        "latitudeRange": "Enter a latitude from −90 to 90.",
+        "longitudeRange": "Enter a longitude from −180 to 180."
+      },
+      "save": "Save",
+      "create": "Create",
+      "cancel": "Cancel"
     }
   }
 }

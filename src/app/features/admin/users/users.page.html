@@ -58,8 +58,15 @@
         (valueChange)="orderBy($event)"
       />
     </div>
-    <!-- The line is kept while empty, so the list doesn't move when the link comes and goes. -->
+    <!-- The line is kept while empty, so the list doesn't move when its content comes and goes. -->
     <div class="clear-line">
+      <p class="count" role="status" [duloLoading]="loading()">
+        @if (total() !== null && !loadError()) {
+          {{
+            'admin.users.count' | transloco: { count: total(), filtered: filtered() ? 'yes' : 'no' }
+          }}
+        }
+      </p>
       @if (anyFilterOn()) {
         <button type="button" class="clear" (click)="clearFilters()">
           {{ 'admin.users.clearFilters' | transloco }}
@@ -67,12 +74,6 @@
       }
     </div>
   </div>
-
-  <p class="visually-hidden" role="status">
-    @if (matching() !== null) {
-      {{ 'admin.users.matching' | transloco: { count: matching() } }}
-    }
-  </p>
 
   @if (loadError(); as error) {
     <div class="load-error">
@@ -170,6 +171,9 @@
         >
           {{ 'admin.users.showMore' | transloco }}
         </button>
+        <span class="shown">{{
+          'list.shown' | transloco: { shown: shown(), total: total() }
+        }}</span>
       </div>
     }
   }

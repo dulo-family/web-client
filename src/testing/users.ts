@@ -127,15 +127,21 @@ export function countsOf(users: readonly AdminUser[]): Schemas['UserCounts'] {
 
 /**
  * A page as `GET /admin/users` answers it: `items` with `counts` of every user given (or
- * `options.counts`), and the cursor of the next page, if any.
+ * `options.counts`), the cursor of the next page, if any, and how many match on all pages (the
+ * items given, or `options.total`).
  */
 export function usersPage(
   items: readonly AdminUser[],
-  options: { readonly next?: string; readonly counts?: Schemas['UserCounts'] } = {},
+  options: {
+    readonly next?: string;
+    readonly counts?: Schemas['UserCounts'];
+    readonly total?: number;
+  } = {},
 ): Schemas['UserPageResponse'] {
   return {
     items: [...items],
     next: options.next ?? null,
     counts: options.counts ?? countsOf(items),
+    total: options.total ?? items.length,
   };
 }

@@ -1,0 +1,211 @@
+<dulo-page [title]="title()" [loading]="loading() && !loadError()">
+  @if (id(); as id) {
+    <a pageTop class="back" [routerLink]="['/people', id]" [state]="linkState">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {{ 'person.form.backToPerson' | transloco }}
+    </a>
+  } @else {
+    <a pageTop class="back" routerLink="/people" [queryParams]="listParams">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {{ 'person.back' | transloco }}
+    </a>
+  }
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'person.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <form
+      class="form"
+      novalidate
+      [duloLoading]="loading()"
+      [attr.inert]="loading() ? '' : null"
+      (submit)="submit($event)"
+    >
+      <section class="section" aria-labelledby="person-form-names">
+        <div class="section-head">
+          <h2 id="person-form-names">{{ 'person.names' | transloco }}</h2>
+          <button
+            duloButton
+            variant="secondary"
+            type="button"
+            class="small"
+            [disabled]="names().length >= namesMax"
+            (click)="addName()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {{ 'person.form.addName' | transloco }}
+          </button>
+        </div>
+        <p class="hint">{{ 'person.form.namesHint' | transloco }}</p>
+        <p class="visually-hidden" role="status">{{ moveStatus() }}</p>
+
+        @for (name of names(); track name.key; let index = $index, first = $first, last = $last) {
+          @let number = index + 1;
+          <fieldset class="name-card" [class.invalid]="invalid(name)" [attr.data-key]="name.key">
+            <legend class="legend">
+              {{ 'person.form.name' | transloco: { number } }}
+              @if (first) {
+                <span class="tag">{{ 'person.shown' | transloco }}</span>
+              }
+            </legend>
+            <div
+              class="tools"
+              role="group"
+              [attr.aria-label]="'person.form.name' | transloco: { number }"
+            >
+              <button
+                type="button"
+                class="tool"
+                [disabled]="first"
+                [attr.aria-label]="'person.form.moveUp' | transloco: { number }"
+                [title]="'person.form.moveUp' | transloco: { number }"
+                data-move="-1"
+                (click)="moveName(index, -1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="tool"
+                [disabled]="last"
+                [attr.aria-label]="'person.form.moveDown' | transloco: { number }"
+                [title]="'person.form.moveDown' | transloco: { number }"
+                data-move="1"
+                (click)="moveName(index, 1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 5v14M6 13l6 6 6-6" />
+                </svg>
+              </button>
+              <span class="separator" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="tool remove"
+                [attr.aria-label]="'person.form.remove' | transloco: { number }"
+                [title]="'person.form.remove' | transloco: { number }"
+                (click)="removeName(index)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="parts">
+              <dulo-select-field
+                [label]="'person.form.type' | transloco"
+                [options]="nameTypes()"
+                [value]="name.type"
+                (valueChange)="setType(index, $event)"
+              />
+              <dulo-input-field
+                #given
+                [label]="'person.form.given' | transloco"
+                [hint]="'person.form.givenHint' | transloco"
+                [maxLength]="namePartMaxLength"
+                [invalid]="invalid(name)"
+                [describedBy]="invalid(name) ? 'person-name-error-' + name.key : null"
+                [value]="name.given"
+                (valueChange)="setPart(index, 'given', $event)"
+              />
+              <dulo-input-field
+                [label]="'person.form.surname' | transloco"
+                [maxLength]="namePartMaxLength"
+                [invalid]="invalid(name)"
+                [describedBy]="invalid(name) ? 'person-name-error-' + name.key : null"
+                [value]="name.surname"
+                (valueChange)="setPart(index, 'surname', $event)"
+              />
+              <dulo-input-field
+                [label]="'person.form.nickname' | transloco"
+                [maxLength]="namePartMaxLength"
+                [value]="name.nickname"
+                (valueChange)="setPart(index, 'nickname', $event)"
+              />
+              <dulo-input-field
+                [label]="'person.form.prefix' | transloco"
+                [placeholder]="'person.form.prefixExample' | transloco"
+                [maxLength]="namePartMaxLength"
+                [value]="name.prefix"
+                (valueChange)="setPart(index, 'prefix', $event)"
+              />
+              <dulo-input-field
+                [label]="'person.form.suffix' | transloco"
+                [placeholder]="'person.form.suffixExample' | transloco"
+                [maxLength]="namePartMaxLength"
+                [value]="name.suffix"
+                (valueChange)="setPart(index, 'suffix', $event)"
+              />
+            </div>
+            @if (invalid(name)) {
+              <p class="error" [id]="'person-name-error-' + name.key">
+                {{ 'person.form.nameRequired' | transloco }}
+              </p>
+            }
+          </fieldset>
+        } @empty {
+          <p class="muted">{{ 'person.form.noNames' | transloco }}</p>
+        }
+      </section>
+
+      <fieldset class="choices" aria-describedby="person-sex-hint">
+        <legend class="choices-label">{{ 'person.form.sex' | transloco }}</legend>
+        @for (option of sexes(); track option.value) {
+          <label class="choice" [class.checked]="sex() === option.value">
+            <input
+              type="radio"
+              name="sex"
+              [value]="option.value"
+              [checked]="sex() === option.value"
+              (change)="setSex(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+        @if (sex() !== 'unknown') {
+          <button type="button" class="clear" (click)="setSex('unknown')">
+            {{ 'person.form.clearSex' | transloco }}
+          </button>
+        }
+        <p class="hint" id="person-sex-hint">{{ 'person.form.sexHint' | transloco }}</p>
+      </fieldset>
+
+      <dulo-text-field
+        [value]="notes()"
+        (valueChange)="notes.set($event)"
+        [label]="'person.notes' | transloco"
+        [multiline]="true"
+        [maxLength]="notesMaxLength"
+        [counter]="true"
+      />
+
+      <dulo-form-actions [error]="saveError()" (reload)="reload()">
+        <button duloButton type="submit" [disabled]="save.busy()">
+          {{ (id() ? 'person.form.save' : 'person.form.create') | transloco }}
+        </button>
+        @if (id(); as id) {
+          <a duloButton variant="secondary" [routerLink]="['/people', id]" [state]="linkState">
+            {{ 'person.form.cancel' | transloco }}
+          </a>
+        } @else {
+          <a duloButton variant="secondary" routerLink="/people" [queryParams]="listParams">
+            {{ 'person.form.cancel' | transloco }}
+          </a>
+        }
+      </dulo-form-actions>
+    </form>
+  }
+</dulo-page>

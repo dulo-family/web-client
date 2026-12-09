@@ -1,17 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { API_BASE_URL, apiUrl } from '../../core/api/api';
 import { addressSearch, queryChanger } from '../../core/api/list-address';
 import { pagedList } from '../../core/api/paged-list';
+import { CurrentUser } from '../../core/auth/current-user';
 import { LocaleService } from '../../core/i18n/locale.service';
-import {
-  PersonPage,
-  RECORD_SEARCH_MAX_LENGTH,
-  nameLabel,
-  personLabel,
-} from '../../core/records/records';
+import { PersonPage, RECORD_SEARCH_MAX_LENGTH, personLabel } from '../../core/records/records';
 import { Button } from '../../ui/button/button';
 import { SearchField, SelectField, SelectOption } from '../../ui/filters/filters';
 import { Loading } from '../../ui/loading/loading';
@@ -21,6 +18,8 @@ import {
   DEFAULT_ORDER,
   PEOPLE_ORDERS,
   PeopleQuery,
+  deletedPerson,
+  fromPeopleList,
   isOrdered,
   peopleQueryParams,
   peopleRequestParams,
@@ -31,9 +30,9 @@ import {
 /** A person as the list shows them; `placeholder` rows give the list its shape while it loads. */
 interface PersonRow {
   readonly id: string;
-  /** The name, already in the list's order; null for a person without names. */
+  /** The name, already in the list's order, with the nickname after it; null without names. */
   readonly label: string | null;
-  /** Sex and other names, translated; may be empty. */
+  /** The sex, translated; empty when it isn't known. Other names are on the person's page. */
   readonly facts: readonly string[];
   readonly placeholder: boolean;
 }
@@ -41,11 +40,21 @@ interface PersonRow {
 /**
  * People: everyone in the family tree, a page at a time. The address holds the search and the
  * order, and each change of it asks the server for the matching people. Sorted by surname, names
- * read surname first.
+ * read surname first. Each name leads to the person's page; "New person" (`people: create`) to the
+ * form. After a deletion, a line says who was deleted.
  */
 @Component({
   selector: 'dulo-people-page',
-  imports: [Button, Loading, Page, ProblemAlert, SearchField, SelectField, TranslocoPipe],
+  imports: [
+    Button,
+    Loading,
+    Page,
+    ProblemAlert,
+    RouterLink,
+    SearchField,
+    SelectField,
+    TranslocoPipe,
+  ],
   templateUrl: './people.page.html',
   styleUrl: './people.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +64,7 @@ export class PeoplePage {
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
+  private readonly currentUser = inject(CurrentUser);
 
   protected readonly searchMaxLength = RECORD_SEARCH_MAX_LENGTH;
 
@@ -62,6 +72,12 @@ export class PeoplePage {
   protected readonly query = computed(() => readPeopleQuery(this.params()), {
     equal: samePeopleQuery,
   });
+
+  /** Who was just deleted, when the person's page came back here after deleting them. */
+  protected readonly deleted = deletedPerson(inject(Location).getState());
+  protected readonly creatable = computed(() => this.currentUser.can('people', 'create'));
+  /** The list's query, carried along to a person's page for its link back. */
+  protected readonly linkState = computed(() => fromPeopleList(this.params()));
 
   protected readonly list = pagedList<PersonPage>(() => ({
     url: apiUrl(this.base, '/people'),
@@ -83,21 +99,18 @@ export class PeoplePage {
     return pages
       .flatMap((page) => page.items)
       .map((person) => {
-        const others = person.names.slice(1).map((name) =>
-          this.transloco.translate('people.otherName', {
-            name: nameLabel(name),
-            type: this.transloco.translate(`people.otherNameType.${name.type}`),
-          }),
-        );
-        const facts = [
-          ...(person.sex === 'unknown'
-            ? []
-            : [this.transloco.translate(`records.sex.${person.sex}`)]),
-          ...(others.length > 0
-            ? [this.transloco.translate('people.otherNames', { names: others.join(', ') })]
-            : []),
-        ];
-        return { id: person.id, label: personLabel(person, order), facts, placeholder: false };
+        const label = personLabel(person, order);
+        const nickname = person.names[0]?.nickname?.trim();
+        return {
+          id: person.id,
+          label:
+            label && nickname
+              ? this.transloco.translate('people.withNickname', { name: label, nickname })
+              : label,
+          facts:
+            person.sex === 'unknown' ? [] : [this.transloco.translate(`records.sex.${person.sex}`)],
+          placeholder: false,
+        };
       });
   });
 

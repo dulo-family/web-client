@@ -1,6 +1,7 @@
 import { Directive, input } from '@angular/core';
 
-export type ButtonVariant = 'primary' | 'secondary';
+/** `danger` (outlined) starts something destructive; `danger-filled` confirms it. */
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'danger-filled';
 export type ButtonSize = 'medium' | 'large';
 
 /** Styles a `<button>` or `<a>` as a button (styles in `src/styles/button.css`). */
@@ -9,6 +10,8 @@ export type ButtonSize = 'medium' | 'large';
   host: {
     class: 'button',
     '[class.button--secondary]': 'variant() === "secondary"',
+    '[class.button--danger]': 'variant() === "danger"',
+    '[class.button--danger-filled]': 'variant() === "danger-filled"',
     '[class.button--large]': 'size() === "large"',
   },
 })

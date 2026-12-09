@@ -55,12 +55,8 @@
         </ul>
       </section>
 
-      @if (saveError(); as error) {
-        <dulo-problem-alert [error]="error" (reload)="reload()" />
-      }
-
       @if (editable()) {
-        <div class="actions">
+        <dulo-form-actions [error]="saveError()" (reload)="reload()">
           <button duloButton type="submit" [disabled]="save.busy() || !changed()">
             {{ 'admin.tree.save' | transloco }}
           </button>
@@ -69,7 +65,9 @@
               {{ 'admin.tree.saved' | transloco }}
             }
           </p>
-        </div>
+        </dulo-form-actions>
+      } @else if (saveError(); as error) {
+        <dulo-problem-alert [error]="error" (reload)="reload()" />
       }
     </form>
   }

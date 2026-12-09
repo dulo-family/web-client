@@ -1,0 +1,263 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--space-3));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back svg,
+.small svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.load-error,
+.form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.load-error {
+  justify-items: start;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.section-head h2 {
+  font-size: var(--text-lg);
+}
+
+.small {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.hint,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+/*
+ * A name: a card whose tools (move up, move down, remove) sit in a pill on its top border, so they
+ * read as acting on the whole name; the border turns Honey while they're hovered or focused.
+ */
+.name-card {
+  /* A fixed height, because the border runs through the legend's middle (see .tools). */
+  --legend-height: 1.5rem;
+
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.name-card:has(.tools :hover),
+.name-card:has(.tools :focus-visible) {
+  border-color: var(--color-accent-strong);
+}
+
+/* Just moved (`injectReorderMotion`): the border lights up in Honey and fades back. */
+.name-card.moved {
+  animation: card-moved calc(3 * var(--duration-slow)) var(--ease-out);
+}
+
+@keyframes card-moved {
+  from {
+    border-color: var(--color-accent-strong);
+    box-shadow: 0 0 0 var(--border-width) var(--color-accent-strong);
+  }
+}
+
+.name-card.invalid {
+  border-color: var(--color-danger);
+}
+
+.legend {
+  display: flex;
+  height: var(--legend-height);
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+/* The shown name: the one every page uses for the person. */
+.tag {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.tools {
+  /* The same gap on every side, so the round buttons follow the pill's rounded ends. */
+  --tools-inset: calc(var(--space-1) / 2);
+
+  position: absolute;
+  /*
+   * Centered on the top border. A fieldset draws that border through its legend's middle and
+   * starts its content below the legend, so the pill goes up by half its own height (1.25rem plus
+   * its inset and border, minus the half of the card's border it straddles) and by half the
+   * legend's.
+   */
+  top: calc(
+    -1 * (1.25rem + var(--tools-inset) + var(--legend-height) / 2 + var(--border-width) / 2)
+  );
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--tools-inset);
+  padding: var(--tools-inset);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tool.remove {
+  color: var(--color-danger);
+}
+
+.separator {
+  width: var(--border-width);
+  height: 1.25rem;
+  background: var(--color-border);
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sex: a radio per choice, Clear beside them while one is chosen. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices-label {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--weight-medium);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.choice.checked {
+  border-color: var(--color-accent-strong);
+  background: var(--color-surface-raised);
+  font-weight: var(--weight-medium);
+}
+
+.choice input {
+  margin: 0;
+  accent-color: var(--color-accent-strong);
+}
+
+.clear {
+  align-self: center;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.choices .hint {
+  flex-basis: 100%;
+}

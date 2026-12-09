@@ -25,6 +25,8 @@
   --color-on-accent: var(--color-brand-ink);
   --color-accent-strong: light-dark(#965f00, #f5b82e);
   --color-danger: light-dark(#b3261e, #f2b8b5);
+  --color-danger-hover: light-dark(#8c1d18, #f9dedc);
+  --color-on-danger: light-dark(#ffffff, #601410);
   --color-focus: light-dark(#965f00, #f5b82e);
   /* Behind a drawer or dialog */
   --color-scrim: light-dark(rgb(34 30 24 / 0.4), rgb(0 0 0 / 0.6));
@@ -65,6 +67,8 @@
   --focus-offset: 2px;
   /* Menus, drawers and dialogs above the page */
   --shadow-overlay: 0 var(--space-2) var(--space-5) rgb(0 0 0 / 0.15);
+  /* How much content blurs as it scrolls in under a bar that floats over it */
+  --blur-edge: 6px;
   /* A control lifted a little above its track (the chosen segment) */
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.15);
   /* Content whose data is still loading (duloLoading) */

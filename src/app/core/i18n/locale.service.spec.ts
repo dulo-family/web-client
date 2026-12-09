@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@jsverse/transloco';
+import { Translation, TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import { provideI18nTesting } from '../../../testing/i18n';
 import { LANGUAGE_STORAGE_KEY, LocaleService } from './locale.service';
 
@@ -53,5 +54,21 @@ describe('LocaleService', () => {
     locale.set('bg');
 
     expect(locale.active()).toBe('bg');
+  });
+
+  it('switches once the language is loaded, so texts made in code come out in it', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    const bg = new Subject<Translation>();
+    const load = transloco.load.bind(transloco);
+    vi.spyOn(transloco, 'load').mockImplementation((lang) => (lang === 'bg' ? bg : load(lang)));
+    const locale = TestBed.inject(LocaleService);
+
+    locale.set('bg');
+    expect(locale.active()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+
+    bg.next({});
+    expect(locale.active()).toBe('bg');
+    expect(document.documentElement.lang).toBe('bg');
   });
 });

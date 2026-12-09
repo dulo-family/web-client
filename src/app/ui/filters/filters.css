@@ -1,5 +1,7 @@
+/* Label and field at the top, so fields beside one with a hint line up with it. */
 :host {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   min-width: 0;
 }
@@ -58,6 +60,14 @@
   border-color: var(--color-accent-strong);
 }
 
+.field.invalid:not(:focus-visible) {
+  border-color: var(--color-danger);
+}
+
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+
 .field:focus-visible {
   border-color: var(--color-focus);
   outline-offset: 0;
@@ -88,4 +98,9 @@ svg {
 
 .chevron {
   justify-self: end;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }

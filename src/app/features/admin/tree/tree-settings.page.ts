@@ -22,6 +22,7 @@ import { CurrentUser } from '../../../core/auth/current-user';
 import { UnsavedChanges } from '../../../core/unsaved/unsaved-changes';
 import { action } from '../../../ui/action/action';
 import { Button } from '../../../ui/button/button';
+import { FormActions } from '../../../ui/form-actions/form-actions';
 import { Loading } from '../../../ui/loading/loading';
 import { Page } from '../../../ui/page/page';
 import { ProblemAlert } from '../../../ui/problem-alert/problem-alert';
@@ -54,7 +55,7 @@ const ALWAYS_ON = 'administration';
  */
 @Component({
   selector: 'dulo-tree-settings-page',
-  imports: [Button, Loading, Page, ProblemAlert, TextField, Toggle, TranslocoPipe],
+  imports: [Button, FormActions, Loading, Page, ProblemAlert, TextField, Toggle, TranslocoPipe],
   templateUrl: './tree-settings.page.html',
   styleUrl: './tree-settings.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -38,6 +38,28 @@
   background: var(--color-surface-raised);
 }
 
+.button--danger {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.button--danger:hover:not(:disabled) {
+  border-color: var(--color-danger);
+  background: var(--color-surface);
+}
+
+.button--danger-filled {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+.button--danger-filled:hover:not(:disabled) {
+  border-color: var(--color-danger-hover);
+  background: var(--color-danger-hover);
+}
+
 .button--large {
   min-height: 3.5rem;
   padding: var(--space-3) var(--space-6);

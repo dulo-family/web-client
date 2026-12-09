@@ -75,3 +75,35 @@ export function peopleRequestParams(query: PeopleQuery): Record<string, string |
   }
   return params;
 }
+
+/** History state of a page opened from the list: the list's query, for the link back. */
+export interface FromPeopleList {
+  readonly peopleList: Readonly<Record<string, string | null>>;
+}
+
+/** The history state that carries the list's query along to a person's page. */
+export function fromPeopleList(params: ParamMap): FromPeopleList {
+  return { peopleList: Object.fromEntries(params.keys.map((key) => [key, params.get(key)])) };
+}
+
+/** The list's query parameters in a page's history state, if it came from the list. */
+export function peopleListParams(state: unknown): Params | null {
+  const params = (state as Partial<FromPeopleList> | null)?.peopleList;
+  if (typeof params !== 'object' || params === null) {
+    return null;
+  }
+  return Object.fromEntries(
+    Object.entries(params).filter(([, value]) => typeof value === 'string'),
+  ) as Params;
+}
+
+/** History state of the list after a person was deleted, so it can say who. */
+export interface PersonDeleted {
+  readonly deletedPerson: { readonly name: string; readonly unlinked: number };
+}
+
+/** Who was deleted, from the list's history state; null when nobody was. */
+export function deletedPerson(state: unknown): PersonDeleted['deletedPerson'] | null {
+  const deleted = (state as Partial<PersonDeleted> | null)?.deletedPerson;
+  return typeof deleted?.name === 'string' && typeof deleted.unlinked === 'number' ? deleted : null;
+}

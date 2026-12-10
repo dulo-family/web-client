@@ -1,0 +1,98 @@
+<fieldset class="date" [attr.aria-describedby]="problems().length > 0 ? errorsId : null">
+  <legend class="legend">{{ label() ?? ('dateField.label' | transloco) }}</legend>
+
+  <dulo-select-field
+    class="mode"
+    [label]="'dateField.mode.label' | transloco"
+    [options]="modes()"
+    [value]="value().mode"
+    (valueChange)="setMode($event)"
+  />
+
+  @if (!textOnly()) {
+    <div class="parts">
+      <dulo-date-part
+        class="year"
+        kind="year"
+        [label]="'dateField.year' | transloco"
+        [invalid]="marked('startYear')"
+        [value]="value().start.year"
+        (valueChange)="setPart('start', 'year', $event)"
+      />
+      <dulo-date-part
+        class="month"
+        kind="month"
+        [label]="'dateField.month' | transloco"
+        [invalid]="marked('startMonth')"
+        [value]="value().start.month"
+        (valueChange)="setPart('start', 'month', $event)"
+      />
+      <dulo-date-part
+        class="day"
+        kind="day"
+        [label]="'dateField.day' | transloco"
+        [year]="value().start.year"
+        [month]="value().start.month"
+        [invalid]="marked('startDay')"
+        [value]="value().start.day"
+        (valueChange)="setPart('start', 'day', $event)"
+      />
+    </div>
+  }
+  @if (between()) {
+    <p class="and">{{ 'dateField.and' | transloco }}</p>
+    <div class="parts">
+      <dulo-date-part
+        class="year"
+        kind="year"
+        [label]="'dateField.year' | transloco"
+        [from]="value().start.year"
+        [invalid]="marked('endYear')"
+        [value]="value().end.year"
+        (valueChange)="setPart('end', 'year', $event)"
+      />
+      <dulo-date-part
+        class="month"
+        kind="month"
+        [label]="'dateField.month' | transloco"
+        [invalid]="marked('endMonth')"
+        [value]="value().end.month"
+        (valueChange)="setPart('end', 'month', $event)"
+      />
+      <dulo-date-part
+        class="day"
+        kind="day"
+        [label]="'dateField.day' | transloco"
+        [year]="value().end.year"
+        [month]="value().end.month"
+        [invalid]="marked('endDay')"
+        [value]="value().end.day"
+        (valueChange)="setPart('end', 'day', $event)"
+      />
+    </div>
+  }
+
+  <dulo-input-field
+    [label]="(textOnly() ? 'dateField.words.label' : 'dateField.source.label') | transloco"
+    [placeholder]="
+      (textOnly() ? 'dateField.words.example' : 'dateField.source.example') | transloco
+    "
+    [hint]="(textOnly() ? 'dateField.words.hint' : 'dateField.source.hint') | transloco"
+    [maxLength]="textMaxLength"
+    [value]="value().text"
+    (valueChange)="setText($event)"
+  />
+
+  @if (messages().length > 0) {
+    <ul class="errors" [id]="errorsId">
+      @for (message of messages(); track $index) {
+        <li>{{ message }}</li>
+      }
+    </ul>
+  }
+  @if (shown(); as shown) {
+    <p class="shown">
+      {{ 'dateField.shown' | transloco }} <q class="reading">{{ shown }}</q>
+    </p>
+  }
+</fieldset>

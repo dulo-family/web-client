@@ -1,0 +1,220 @@
+<dulo-page [title]="title()" [loading]="loading() && !loadError()">
+  @if (id(); as id) {
+    <a pageTop class="back" [routerLink]="['/events', id]" [state]="linkState">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {{ 'event.form.backToEvent' | transloco }}
+    </a>
+  } @else {
+    <a pageTop class="back" routerLink="/events" [queryParams]="listParams">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {{ 'event.back' | transloco }}
+    </a>
+  }
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'event.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <form
+      class="form"
+      novalidate
+      [duloLoading]="loading()"
+      [attr.inert]="loading() ? '' : null"
+      (submit)="submit($event)"
+    >
+      <div class="type">
+        <dulo-select-field
+          [label]="'event.form.type' | transloco"
+          [placeholder]="'event.form.chooseType' | transloco"
+          [options]="types()"
+          [invalid]="problems().type"
+          [describedBy]="problems().type ? 'event-type-error' : null"
+          [value]="draft().type ?? ''"
+          (valueChange)="setType($event)"
+        />
+        @if (draft().type === 'custom') {
+          <dulo-input-field
+            [label]="'event.form.customType' | transloco"
+            [placeholder]="'event.form.customTypeExample' | transloco"
+            [maxLength]="customTypeMaxLength"
+            [invalid]="problems().customType"
+            [describedBy]="problems().customType ? 'event-custom-type-error' : null"
+            [value]="draft().customType"
+            (valueChange)="setCustomType($event)"
+          />
+        }
+        @if (problems().type) {
+          <p class="error type-error" id="event-type-error">
+            {{ 'event.form.typeRequired' | transloco }}
+          </p>
+        }
+        @if (problems().customType) {
+          <p class="error custom-type-error" id="event-custom-type-error">
+            {{ 'event.form.customTypeRequired' | transloco }}
+          </p>
+        }
+      </div>
+
+      <dulo-date-field
+        [attempted]="tried()"
+        [value]="draft().date"
+        (valueChange)="setDate($event)"
+      />
+
+      <dulo-record-picker
+        [label]="'event.place' | transloco"
+        [placeholder]="'event.form.searchPlaces' | transloco"
+        [hint]="'event.form.placeHint' | transloco"
+        [search]="searchPlaces"
+        [value]="draft().place"
+        (valueChange)="setPlace($event)"
+      />
+
+      @if (familyShown()) {
+        <dulo-record-picker
+          [label]="'event.family' | transloco"
+          [placeholder]="'event.form.searchFamilies' | transloco"
+          [hint]="'event.form.familyHint' | transloco"
+          [error]="problems().family ? ('event.form.familyMisfit' | transloco) : null"
+          [search]="searchFamilies"
+          [value]="draft().family"
+          (valueChange)="setFamily($event)"
+        />
+      }
+
+      <section class="section" aria-labelledby="event-form-people">
+        <div class="section-head">
+          <h2 id="event-form-people">{{ 'event.people' | transloco }}</h2>
+          <button
+            duloButton
+            variant="secondary"
+            type="button"
+            class="small"
+            [disabled]="draft().participants.length >= peopleMax"
+            (click)="addPerson()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {{ 'event.form.addPerson' | transloco }}
+          </button>
+        </div>
+        @if (draft().family) {
+          <p class="hint">{{ 'event.form.peopleWithFamily' | transloco }}</p>
+        }
+        <p class="visually-hidden" role="status">{{ moveStatus() }}</p>
+
+        @for (
+          person of draft().participants;
+          track person.key;
+          let index = $index, first = $first, last = $last
+        ) {
+          @let number = index + 1;
+          <fieldset
+            class="person-card"
+            [class.invalid]="missingPerson(person)"
+            [attr.data-key]="person.key"
+          >
+            <legend class="legend">{{ 'event.form.person' | transloco: { number } }}</legend>
+            <div
+              class="tools"
+              role="group"
+              [attr.aria-label]="'event.form.person' | transloco: { number }"
+            >
+              <button
+                type="button"
+                class="tool"
+                [disabled]="first"
+                [attr.aria-label]="'event.form.moveUp' | transloco: { number }"
+                [title]="'event.form.moveUp' | transloco: { number }"
+                data-move="-1"
+                (click)="movePerson(index, -1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="tool"
+                [disabled]="last"
+                [attr.aria-label]="'event.form.moveDown' | transloco: { number }"
+                [title]="'event.form.moveDown' | transloco: { number }"
+                data-move="1"
+                (click)="movePerson(index, 1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 5v14M6 13l6 6 6-6" />
+                </svg>
+              </button>
+              <span class="separator" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="tool remove"
+                [attr.aria-label]="'event.form.remove' | transloco: { number }"
+                [title]="'event.form.remove' | transloco: { number }"
+                (click)="removePerson(index)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="pair">
+              <dulo-record-picker
+                #personPicker
+                [label]="'event.form.who' | transloco"
+                [placeholder]="'event.form.searchPeople' | transloco"
+                [search]="searchPeople(person.key)"
+                [error]="missingPerson(person) ? ('event.form.personRequired' | transloco) : null"
+                [value]="person.person"
+                (valueChange)="setPerson(index, $event)"
+              />
+              <dulo-select-field
+                [label]="'event.form.role' | transloco"
+                [options]="roles()"
+                [value]="person.role"
+                (valueChange)="setRole(index, $event)"
+              />
+            </div>
+          </fieldset>
+        } @empty {
+          <p class="muted">{{ 'event.form.nobody' | transloco }}</p>
+        }
+      </section>
+
+      <dulo-text-field
+        [value]="draft().description"
+        (valueChange)="setDescription($event)"
+        [label]="'event.description' | transloco"
+        [multiline]="true"
+        [maxLength]="descriptionMaxLength"
+        [counter]="true"
+      />
+
+      <dulo-form-actions [error]="saveError()" (reload)="reload()">
+        <button duloButton type="submit" [disabled]="save.busy()">
+          {{ (id() ? 'event.form.save' : 'event.form.create') | transloco }}
+        </button>
+        @if (id(); as id) {
+          <a duloButton variant="secondary" [routerLink]="['/events', id]" [state]="linkState">
+            {{ 'event.form.cancel' | transloco }}
+          </a>
+        } @else {
+          <a duloButton variant="secondary" routerLink="/events" [queryParams]="listParams">
+            {{ 'event.form.cancel' | transloco }}
+          </a>
+        }
+      </dulo-form-actions>
+    </form>
+  }
+</dulo-page>

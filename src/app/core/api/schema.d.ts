@@ -1678,7 +1678,7 @@ export interface operations {
   events: {
     parameters: {
       query?: {
-        /** @description Only events this person took part in. */
+        /** @description Only this person's events: those they took part in, and those of the families they are a partner in, such as their marriage. */
         person?: string | null;
         /** @description Only events at this place. */
         place?: string | null;

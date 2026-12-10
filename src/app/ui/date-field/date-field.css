@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* The date, framed: "How exact", the parts, the source's words, then what is wrong and how it reads. */
+.date {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.mode {
+  width: min(100%, 14rem);
+}
+
+/* Year, month and day side by side; on a narrow screen they keep their row, only narrower. */
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 11rem) minmax(0, 6rem);
+  gap: var(--space-3);
+}
+
+.and {
+  margin: calc(-1 * var(--space-2)) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.errors {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.shown {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.reading {
+  padding-inline: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}

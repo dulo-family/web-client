@@ -148,7 +148,7 @@
                     event.date ?? ('place.events.noDate' | transloco)
                   }}</span>
                   <span class="what">
-                    <span class="type">{{ event.type }}</span>
+                    <a class="type name" [routerLink]="['/events', event.id]">{{ event.type }}</a>
                     @if (event.people.length > 0) {
                       <span class="people">
                         @for (person of event.people; track $index) {

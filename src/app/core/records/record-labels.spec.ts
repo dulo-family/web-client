@@ -173,9 +173,12 @@ describe('RecordLabels', () => {
     expect(
       labels.linkPage({ entityType: 'PERSON', entityId: FRANCOIS.id, field: 'x' }, related),
     ).toBe('/people/p-francois');
-    // Events and families have no pages yet, and a hidden record never gets a link.
     expect(
       labels.linkPage({ entityType: 'event', entityId: BIRTH.id, field: 'place' }, related),
+    ).toBe(`/events/${BIRTH.id}`);
+    // Families have no pages yet, and a hidden record never gets a link.
+    expect(
+      labels.linkPage({ entityType: 'family', entityId: 'f-any', field: 'partners' }, related),
     ).toBeNull();
     expect(
       labels.linkPage({ entityType: 'place', entityId: 'pl-hidden', field: 'enclosedBy' }, related),

@@ -10,6 +10,7 @@ import { pagedList } from '../../core/api/paged-list';
 import { CurrentUser } from '../../core/auth/current-user';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { RecordDeletion } from '../../core/records/delete-record';
+import { familyPartners } from '../../core/records/events';
 import { RecordLabels } from '../../core/records/record-labels';
 import { placeChain } from '../../core/records/places';
 import {
@@ -154,7 +155,11 @@ export class PlacePage {
         id: event.id,
         date: event.date ? this.labels.date(event.date) : null,
         type: this.labels.eventType(event),
-        people: event.participants.map(({ person }) => {
+        // The family's partners first: they take part through it (a marriage at the place).
+        people: [
+          ...familyPartners(event, page.related),
+          ...event.participants.map((p) => p.person),
+        ].map((person) => {
           const summary = page.related.people[person];
           return summary
             ? { id: person, name: this.labels.person(summary) }

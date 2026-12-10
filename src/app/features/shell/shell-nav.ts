@@ -29,6 +29,7 @@ interface RecordLink extends NavLink {
 /** The family tree's records; families, events and changes join as their pages come. */
 export const RECORD_LINKS: readonly RecordLink[] = [
   { path: '/people', label: 'shell.nav.people', feature: 'people' },
+  { path: '/events', label: 'shell.nav.events', feature: 'events' },
   { path: '/places', label: 'shell.nav.places', feature: 'places' },
 ];
 

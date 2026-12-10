@@ -226,7 +226,7 @@ public/i18n/ translations (en, bg)
   what gets unlinked (`items`), and once confirmed `DELETE ?confirmed=true` deletes with them.
   The dialog lists the first five items, then "And 3 more", which shows the rest in the same
   scrolling list (`CONFIRM_ITEMS_SHOWN`). Each item that has a page (`RecordLabels.linkPage`:
-  people and places now; events and families once their pages exist; never a record the user may
+  people, places and events now; families once their pages exist; never a record the user may
   not view) links to it in a new tab, so the user can look first. It
   answers null when the user kept the record and rejects with a failed request, for
   `<dulo-problem-alert>`; the page decides where to go. Destructive buttons use the `danger`
@@ -273,6 +273,26 @@ public/i18n/ translations (en, bg)
   (`customType`), which `RecordLabels.placeType()` shows in place of the type. The place being edited is left out and the places inside it are greyed
   (the server refuses a loop); a type that no longer fits the chosen place is an error on the
   field. Deleting a place also unlinks the places inside it.
+- Events (`features/events`, `/events` behind `events: view`): the list filters by a person (with
+  the events of the families they are a partner in: server `?person=`), a place (that place
+  only), a type, and sorts by date (undated last either way) or by when added, each both ways, all
+  in the address (`events-query.ts`); person and place are record pickers, read by id when the
+  address holds them. Each row has the date ("Date not known"), the type (a link to the event,
+  carrying the list's query, `fromEventsList()`), whom it is about (`mainPeople()` in
+  `core/records/events.ts`: the family's partners, else the main people, else everyone) and the
+  place with the one it lies in. `/events/:id` shows the type as title and the date as subtitle,
+  the date with the source's words, the place with the places it lies in, the family, the people
+  (the family's partners first, "Partner, through the family", then everyone named with their
+  role) and the description. The form (`event-form.page.ts`, model in `event-form.ts`) has no
+  default type ("Something else" asks what happened), `<dulo-date-field>`, a place picker, a
+  family picker only for the types a family can take part in (`FAMILY_EVENT_TYPES`: engagement,
+  marriage, divorce, residence, emigration, immigration, something else; user decision, the
+  server refuses the others from dulo-server#95; shown with an error while a saved event of
+  another type has one, so it can be cleared), a card per person (as the names on a person's form: move up, move down and remove in
+  a pill, `injectReorderMotion()`) with Person and Role side by side, and the description with a
+  counter. A family stands for its partners (as GEDCOM's family events; user decision): picking
+  one drops them from the people, and the people's pickers grey them ("Takes part through the
+  family"), as they grey someone already in another card.
 - Picking a record (`src/app/ui/record-picker`): `<dulo-record-picker [search] [(value)]>` is an
   ARIA combobox on a CDK connected overlay, fed by a `PickerSearch` (`text → { options, more }`),
   called when the list opens (records A to Z, before any typing) and `SEARCH_DELAY` after typing
@@ -280,7 +300,23 @@ public/i18n/ translations (en, bg)
   chosen is greyed with the reason (`disabled`). The focus stays in the field: arrow keys move
   past greyed options, Enter picks; Escape, Tab or a click outside close the list and keep the
   value, which changes only when an option is picked or cleared. `hint` and `error` go under it.
-  Events and families pick people and places with it too.
+  As a list's filter, `filtering` marks it as the filters' `active` fields are. `RecordSearch`
+  (`core/records/record-search.ts`) has the searches: people (the sex as the detail, user decision
+  for now), places (type and where they lie) and families (by a partner's name, the relationship
+  as the detail, with their `partners`).
+- Dates (`src/app/ui/date-field`): `<dulo-date-field [(value)] [attempted]>` edits a
+  `GenealogicalDate` as a `DateDraft` (`date-draft.ts`: every part as typed; `dateProblems`,
+  `dateValue`, `dateDraftOf`, `sameDate`). "How exact" on its own row (the modifiers plus "Only
+  as written", saved as `exact` without a start: the words are the date), then Year, Month and Day
+  side by side, and for "between" the end's below them, laid out the same. Each part is a
+  `<dulo-date-part>`: a field that takes typing with a list (ARIA combobox, "—" while empty, the
+  chevron on the right as on selects). The month takes the start of its name or its number; the
+  day lists the days of its month (leap years too); the year lists the years that start with the
+  digits typed, newest first (18: 1899 down to 1800), and the end's none before the start's year,
+  listing from it on opening. No year after this one, in the lists or the check (`latestYear()`,
+  user decision: the events of a family tree have happened; the server takes up to 9999). The source's own words go in a field
+  of their own. Problems with what is typed show at once, missing parts after a save was tried;
+  under them "Shown as …" in the active language only (user decision).
 - Users (`features/admin/users`): the list (`users.page.ts`, address model in `users-query.ts`)
   has a tab per status with the counts of the answer, and opens on Waiting when someone waits for
   approval, else on Active; a link to a user's page carries the list's query as history state

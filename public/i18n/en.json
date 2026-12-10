@@ -21,6 +21,7 @@
       "home": "Home",
       "familyTree": "Family tree",
       "people": "People",
+      "events": "Events",
       "places": "Places",
       "administration": "Administration",
       "users": "Users",
@@ -334,7 +335,7 @@
     "placeWithType": "{type} {name}",
     "coordinates": "{latitude}° {north, select, yes {N} other {S}}, {longitude}° {east, select, yes {E} other {W}}",
     "dateModifier": {
-      "exact": "Exactly",
+      "exact": "Exact",
       "about": "About",
       "estimated": "Estimated",
       "before": "Before",
@@ -424,7 +425,9 @@
     "personName": "A family member",
     "personFacts": "Female",
     "placeName": "A place",
-    "placeFacts": "City"
+    "placeFacts": "City",
+    "eventType": "An event",
+    "eventDate": "Jan 1, 1900"
   },
   "list": {
     "shown": "{shown, number} of {total, number} shown"
@@ -440,6 +443,43 @@
     "more": "{typed, select, yes {Showing the first {count, number}. Type more of the name to narrow it down.} other {Showing the first {count, number}. Type to search.}}",
     "clear": "Clear {label}",
     "clearTitle": "Clear"
+  },
+  "dateField": {
+    "label": "Date",
+    "mode": {
+      "label": "How exact",
+      "text": "Only as written"
+    },
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "and": "and",
+    "source": {
+      "label": "As the source writes it",
+      "example": "Michaelmas 1890",
+      "hint": "The source’s own words, kept beside the date."
+    },
+    "words": {
+      "label": "The date in words",
+      "example": "The winter after the great flood",
+      "hint": "For a date that can’t be entered as one. It is shown as typed."
+    },
+    "shown": "Shown as",
+    "problem": {
+      "yearMissing": "Enter the year.",
+      "endYearMissing": "Enter the year of the end.",
+      "yearRange": "Enter a year from 1 to {latest}.",
+      "dayWithoutMonth": "Choose the month too, or clear the day.",
+      "noSuchDay": "{month} has no day {day}.",
+      "endBeforeStart": "The end can’t be before the start.",
+      "wordsWithoutYear": "Enter the year, or choose “Only as written” to keep the date as words alone."
+    },
+    "part": {
+      "typeYear": "Type the first digits of the year: 18 lists 1899 down to 1800.",
+      "noYear": "No year from 1 to {latest} starts with “{text}”.",
+      "noMonth": "No month starts with “{text}”.",
+      "noDay": "This month has days 1 to {days}."
+    }
   },
   "problemAlert": {
     "reload": "Reload"
@@ -666,6 +706,84 @@
         "latitudeRange": "Enter a latitude from −90 to 90.",
         "longitudeRange": "Enter a longitude from −180 to 180."
       },
+      "save": "Save",
+      "create": "Create",
+      "cancel": "Cancel"
+    }
+  },
+  "events": {
+    "find": "Find events",
+    "person": "Person",
+    "anyone": "Anyone",
+    "place": "Place",
+    "anywhere": "Anywhere",
+    "type": {
+      "label": "Type",
+      "all": "All types"
+    },
+    "order": {
+      "label": "Sort by",
+      "option": "{sort, select, date {{order, select, asc {Date, earliest first} other {Date, latest first}}} other {{order, select, desc {Added, newest first} other {Added, oldest first}}}}"
+    },
+    "clearFilters": "Clear filters",
+    "count": "{filtered, select, yes {{count, plural, =0 {No events match} one {# event matches} other {# events match}}} other {{count, plural, =0 {No events} one {# event} other {# events}}}}",
+    "noDate": "Date not known",
+    "empty": {
+      "filtered": "No events match these filters.",
+      "none": "No events in the family tree yet."
+    },
+    "showMore": "Show more",
+    "retry": "Try again",
+    "new": "New event",
+    "deleted": "{label} was deleted."
+  },
+  "event": {
+    "new": "New event",
+    "back": "Events",
+    "retry": "Try again",
+    "edit": "Edit",
+    "delete": "Delete",
+    "readOnly": "You can view this event. Contributors and above can change it.",
+    "details": "Details",
+    "date": "Date",
+    "noDate": "Date not known",
+    "notKnown": "Not known",
+    "sourceWords": "As the source writes it: “{words}”",
+    "place": "Place",
+    "hiddenPlace": "A place you can’t view",
+    "family": "Family",
+    "hiddenFamily": "A family you can’t view",
+    "people": "People",
+    "throughFamily": "Partner, through the family",
+    "nobody": "Nobody is named in this event.",
+    "description": "Description",
+    "form": {
+      "backToEvent": "Back to the event",
+      "type": "Type",
+      "chooseType": "Choose a type",
+      "typeRequired": "Choose a type.",
+      "customType": "What happened",
+      "customTypeExample": "Census",
+      "customTypeRequired": "Say what happened.",
+      "searchPlaces": "Search places",
+      "placeHint": "Where it happened.",
+      "searchFamilies": "Search by partner",
+      "familyHint": "The family it belongs to, such as for a marriage or a divorce. Its partners then take part through it.",
+      "familyMisfit": "This type of event can’t belong to a family. Clear the family or choose another type.",
+      "peopleWithFamily": "The family’s partners take part through it; add the others here.",
+      "addPerson": "Add a person",
+      "person": "Person {number}",
+      "moveUp": "Move person {number} up",
+      "moveDown": "Move person {number} down",
+      "remove": "Remove person {number}",
+      "moved": "Moved to place {place} of {count}.",
+      "who": "Person",
+      "searchPeople": "Search people",
+      "personRequired": "Choose a person, or remove this card.",
+      "role": "Role",
+      "throughFamily": "Takes part through the family",
+      "alreadyIn": "Takes part already",
+      "nobody": "Nobody is named yet.",
       "save": "Save",
       "create": "Create",
       "cancel": "Cancel"

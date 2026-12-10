@@ -1,0 +1,140 @@
+<dulo-page [title]="'shell.nav.events' | transloco">
+  @if (creatable()) {
+    <a pageActions duloButton routerLink="/events/new" [state]="linkState()">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      {{ 'events.new' | transloco }}
+    </a>
+  }
+
+  @if (deleted; as label) {
+    <p class="deleted" role="status">{{ 'events.deleted' | transloco: { label } }}</p>
+  }
+
+  <div class="find" role="search" [attr.aria-label]="'events.find' | transloco">
+    <div class="filters">
+      <dulo-record-picker
+        [label]="'events.person' | transloco"
+        [placeholder]="'events.anyone' | transloco"
+        [search]="searchPeople"
+        [filtering]="query().person !== null"
+        [value]="person()"
+        (valueChange)="filterByPerson($event)"
+      />
+      <dulo-record-picker
+        [label]="'events.place' | transloco"
+        [placeholder]="'events.anywhere' | transloco"
+        [search]="searchPlaces"
+        [filtering]="query().place !== null"
+        [value]="place()"
+        (valueChange)="filterByPlace($event)"
+      />
+      <dulo-select-field
+        [label]="'events.type.label' | transloco"
+        [options]="typeOptions()"
+        [active]="query().type !== null"
+        [value]="query().type ?? ''"
+        (valueChange)="filterByType($event)"
+      />
+      <dulo-select-field
+        [label]="'events.order.label' | transloco"
+        [options]="orderOptions()"
+        [active]="ordered()"
+        [value]="orderValue()"
+        (valueChange)="orderBy($event)"
+      />
+    </div>
+    <!-- The line is kept while empty, so the list doesn't move when its content comes and goes. -->
+    <div class="clear-line">
+      <p class="count" role="status" [duloLoading]="loading()">
+        @if (total() !== null && !loadError()) {
+          {{ 'events.count' | transloco: { count: total(), filtered: filtered() ? 'yes' : 'no' } }}
+        }
+      </p>
+      @if (anyFilterOn()) {
+        <button type="button" class="clear" (click)="clearFilters()">
+          {{ 'events.clearFilters' | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="list.reload()">
+        {{ 'events.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="results" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (rows().length > 0) {
+        <ul class="rows">
+          @for (row of rows(); track row.id) {
+            <li class="row">
+              <span class="when" [class.unknown]="!row.date">{{
+                row.date ?? ('events.noDate' | transloco)
+              }}</span>
+              <span class="what">
+                @if (row.placeholder) {
+                  <span class="name">{{ row.type }}</span>
+                } @else {
+                  <a class="name" [routerLink]="['/events', row.id]" [state]="linkState()">
+                    {{ row.type }}
+                  </a>
+                }
+                @if (row.facts.length > 0) {
+                  <ul class="facts">
+                    @for (fact of row.facts; track $index) {
+                      <li>{{ fact }}</li>
+                    }
+                  </ul>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty">
+          @if (filtered()) {
+            <p>{{ 'events.empty.filtered' | transloco }}</p>
+            <button duloButton variant="secondary" type="button" (click)="clearFilters()">
+              {{ 'events.clearFilters' | transloco }}
+            </button>
+          } @else {
+            <p>{{ 'events.empty.none' | transloco }}</p>
+            @if (creatable()) {
+              <a duloButton routerLink="/events/new" [state]="linkState()">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                {{ 'events.new' | transloco }}
+              </a>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    @if (list.moreError(); as error) {
+      <dulo-problem-alert [error]="error" />
+    }
+    @if (list.hasMore() && !loading()) {
+      <div class="more">
+        <button
+          duloButton
+          variant="secondary"
+          type="button"
+          [disabled]="list.more.busy()"
+          (click)="list.more()"
+        >
+          {{ 'events.showMore' | transloco }}
+        </button>
+        <span class="shown">{{
+          'list.shown' | transloco: { shown: shown(), total: total() }
+        }}</span>
+      </div>
+    }
+  }
+</dulo-page>

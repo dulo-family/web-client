@@ -1,0 +1,71 @@
+<label class="label" [for]="id">{{ label() }}</label>
+<div class="box" [class.invalid]="invalid()" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  <input
+    #field
+    class="field"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="—"
+    aria-autocomplete="list"
+    [id]="id"
+    [value]="text()"
+    [attr.inputmode]="inputMode()"
+    [attr.maxlength]="maxLength()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? listId : null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-invalid]="invalid() ? true : null"
+    [attr.aria-describedby]="describedBy()"
+    (input)="onInput($event)"
+    (click)="openList()"
+    (keydown)="onKeydown($event)"
+  />
+  <!-- The keys open the list from the field; the button is for the mouse, so it takes no focus. -->
+  <button
+    type="button"
+    class="toggle"
+    tabindex="-1"
+    aria-hidden="true"
+    (mousedown)="$event.preventDefault()"
+    (click)="toggle()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </button>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayMinWidth]="width()"
+  [cdkConnectedOverlayPush]="true"
+  (overlayOutsideClick)="outsideClick($event)"
+  (detach)="close(false)"
+>
+  <div class="panel">
+    <ul class="options" role="listbox" [id]="listId" [attr.aria-label]="label()">
+      @for (option of options(); track option.value; let index = $index) {
+        <!-- As in the record picker: the keys act in the field, through aria-activedescendant. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <li
+          class="option"
+          role="option"
+          [id]="optionId(index)"
+          [class.active]="index === active()"
+          [attr.aria-selected]="option.value === value()"
+          (mousedown)="$event.preventDefault()"
+          (mouseenter)="active.set(index)"
+          (click)="pick(option)"
+        >
+          {{ option.label }}
+        </li>
+      }
+    </ul>
+    <p class="status" role="status">{{ status() }}</p>
+  </div>
+</ng-template>

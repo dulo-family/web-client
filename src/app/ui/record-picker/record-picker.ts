@@ -47,10 +47,12 @@ let nextId = 0;
  * records before any typing. Arrow keys move through the options (skipping those that can't be
  * chosen), Enter picks one; Escape, Tab or a click outside close the list and keep the value,
  * which changes only when an option is picked or the field is cleared. Closed, the field shows the
- * chosen record's label; `hint` and `error` go under it.
+ * chosen record's label; `hint` and `error` go under it. As a list's filter, `filtering` marks it
+ * as the filters' `active` fields are marked.
  */
 @Component({
   selector: 'dulo-record-picker',
+  host: { '[class.is-active]': 'filtering()' },
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, Loading, TranslocoPipe],
   templateUrl: './record-picker.html',
   styleUrl: './record-picker.css',
@@ -65,6 +67,8 @@ export class RecordPicker {
   readonly hint = input<string | null>(null);
   /** What is wrong with the value; the field gets a red border and says it. */
   readonly error = input<string | null>(null);
+  /** As a filter above a list: it narrows the list (a dot before the label, an accent border). */
+  readonly filtering = input(false);
 
   private readonly transloco = inject(TranslocoService);
   private readonly problems = inject(ProblemMessages);

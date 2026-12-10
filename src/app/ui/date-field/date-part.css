@@ -1,0 +1,134 @@
+/* As the compact fields of the filters and forms (`src/app/ui/filters/filters.css`). */
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* The field, with the chevron after the text, as on `<dulo-select-field>`. */
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 2.75rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.box:hover:not(:focus-within) {
+  border-color: var(--color-text-muted);
+}
+
+.box.invalid:not(:focus-within) {
+  border-color: var(--color-danger);
+}
+
+.box:focus-within {
+  border-color: var(--color-focus);
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.field {
+  min-width: 0;
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+/* The box shows the focus. */
+.field:focus-visible {
+  outline: none;
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The list, in an overlay under the field (or above it, near the window's bottom). */
+.panel {
+  display: grid;
+  min-width: 8rem;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.options {
+  max-height: min(16rem, 50vh);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.options:empty {
+  display: none;
+}
+
+.option {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.option.active {
+  background: var(--color-surface-raised);
+  box-shadow: inset 3px 0 0 var(--color-accent-strong);
+}
+
+.option[aria-selected='true'] {
+  font-weight: var(--weight-medium);
+}
+
+.status {
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.status:empty {
+  display: none;
+}
+
+.options:not(:empty) + .status {
+  border-top: var(--border-width) solid var(--color-border);
+}

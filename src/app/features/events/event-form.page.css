@@ -1,0 +1,213 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--space-3));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back svg,
+.small svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.load-error,
+.form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.load-error {
+  justify-items: start;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.section-head h2 {
+  font-size: var(--text-lg);
+}
+
+.small {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.hint,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+/*
+ * Someone in the event: a card whose tools (move up, move down, remove) sit in a pill on its top border, so they
+ * read as acting on the whole card; the border turns Honey while they're hovered or focused.
+ */
+.person-card {
+  /* A fixed height, because the border runs through the legend's middle (see .tools). */
+  --legend-height: 1.5rem;
+
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.person-card:has(.tools :hover),
+.person-card:has(.tools :focus-visible) {
+  border-color: var(--color-accent-strong);
+}
+
+/* Just moved (`injectReorderMotion`): the border lights up in Honey and fades back. */
+.person-card.moved {
+  animation: card-moved calc(3 * var(--duration-slow)) var(--ease-out);
+}
+
+@keyframes card-moved {
+  from {
+    border-color: var(--color-accent-strong);
+    box-shadow: 0 0 0 var(--border-width) var(--color-accent-strong);
+  }
+}
+
+.person-card.invalid {
+  border-color: var(--color-danger);
+}
+
+.legend {
+  display: flex;
+  height: var(--legend-height);
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.tools {
+  /* The same gap on every side, so the round buttons follow the pill's rounded ends. */
+  --tools-inset: calc(var(--space-1) / 2);
+
+  position: absolute;
+  /*
+   * Centered on the top border. A fieldset draws that border through its legend's middle and
+   * starts its content below the legend, so the pill goes up by half its own height (1.25rem plus
+   * its inset and border, minus the half of the card's border it straddles) and by half the
+   * legend's.
+   */
+  top: calc(
+    -1 * (1.25rem + var(--tools-inset) + var(--legend-height) / 2 + var(--border-width) / 2)
+  );
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--tools-inset);
+  padding: var(--tools-inset);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tool.remove {
+  color: var(--color-danger);
+}
+
+.separator {
+  width: var(--border-width);
+  height: 1.25rem;
+  background: var(--color-border);
+}
+
+/* Who and their role side by side from a tablet's width; the person takes more room. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .pair {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* The type, and for "Other" what happened beside it. */
+.type {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .type {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .type .error {
+    grid-column: 1 / -1;
+  }
+}

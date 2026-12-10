@@ -14,7 +14,13 @@ export type PlaceRequest = Schemas['PlaceRequest'];
 export type PlacePage = Schemas['PageWithRelatedPlace'];
 export type Coordinates = Schemas['Coordinates'];
 export type Event = Schemas['Event'];
+/** An event as `GET /events/{id}` and saves answer: with summaries of the records it links to. */
+export type EventWithRelated = Schemas['WithRelatedEvent'];
+export type EventRequest = Schemas['EventRequest'];
 export type EventPage = Schemas['PageWithRelatedEvent'];
+export type Participant = Schemas['Participant'];
+export type Family = Schemas['Family'];
+export type FamilyPage = Schemas['PageWithRelatedFamily'];
 /** Summaries of the records an answer names, by type and id. */
 export type Related = Schemas['Related'];
 export type PersonSummary = Schemas['PersonSummary'];
@@ -88,6 +94,25 @@ export const EVENT_TYPES = [
   'custom',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
+/**
+ * The types of event a family can take part in, its partners through it (user decision, as
+ * GEDCOM's family events plus the homes and moves a family shares; dulo-server#95): the others are
+ * about one person.
+ */
+export const FAMILY_EVENT_TYPES: readonly EventType[] = [
+  'engagement',
+  'marriage',
+  'divorce',
+  'residence',
+  'emigration',
+  'immigration',
+  'custom',
+];
+
+/** Whether an event of the type can belong to a family. */
+export function takesFamily(type: EventType): boolean {
+  return FAMILY_EVENT_TYPES.includes(type);
+}
 export const PARTICIPANT_ROLES: readonly ParticipantRole[] = [
   'principal',
   'witness',

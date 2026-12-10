@@ -117,10 +117,10 @@ describe('RecordDeletion', () => {
     await expect(deleted).resolves.toEqual<Deleted>({ unlinked: 2 });
     expect(confirm).toHaveBeenLastCalledWith({
       title: 'Lucía Hernández García is linked to other records',
-      // Families and events have no pages yet, so no links.
+      // Families have no pages yet, so no link.
       items: [
         { text: 'Partner in the family with François Dubois', href: null },
-        { text: 'Marriage, June 12, 1912 (main person)', href: null },
+        { text: 'Marriage, June 12, 1912 (main person)', href: '/events/e1' },
       ],
       message: 'Deleting removes the person from these records. The records themselves stay.',
       confirm: 'Unlink and delete',

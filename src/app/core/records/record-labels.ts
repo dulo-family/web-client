@@ -61,7 +61,7 @@ export class RecordLabels {
   }
 
   /** The partners, named from `related` ("A & B"), or "Family without partners". */
-  family(family: FamilySummary, related: Related): string {
+  family(family: Pick<FamilySummary, 'partners'>, related: Related): string {
     const partners = this.people(family.partners, related);
     return partners ?? this.t('records.familyWithoutPartners');
   }
@@ -171,8 +171,8 @@ export class RecordLabels {
 
   /**
    * The app's page of the record a link comes from (`/people/{id}`), so the user can look at it
-   * first; null when the user may not view it, or its type has no page yet (events come with
-   * web-client#71, families with #72).
+   * first; null when the user may not view it, or its type has no page yet (families come with
+   * web-client#72).
    */
   linkPage(link: RecordLink, related: Related): string | null {
     const type = link.entityType.toLowerCase();
@@ -185,6 +185,8 @@ export class RecordLabels {
         return `/people/${id}`;
       case 'place':
         return `/places/${id}`;
+      case 'event':
+        return `/events/${id}`;
       default:
         return null;
     }

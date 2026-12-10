@@ -63,6 +63,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/places/places.routes').then((m) => m.PLACES_ROUTES),
       },
       {
+        path: 'events',
+        canActivate: [permissionGuard('events', 'view')],
+        runGuardsAndResolvers: 'always',
+        loadChildren: () => import('./features/events/events.routes').then((m) => m.EVENTS_ROUTES),
+      },
+      {
         path: 'admin',
         canActivate: [permissionGuard('administration', 'view')],
         // Asked again on every navigation, so a lost permission leads out (see ShellPage).

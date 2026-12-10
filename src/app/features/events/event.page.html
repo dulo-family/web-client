@@ -1,0 +1,128 @@
+<dulo-page
+  [title]="type()"
+  [subtitle]="date() ?? ('event.noDate' | transloco)"
+  [loading]="loading() && !loadError()"
+>
+  <a pageTop class="back" routerLink="/events" [queryParams]="listParams">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {{ 'event.back' | transloco }}
+  </a>
+
+  @if (loadError(); as error) {
+    <div class="load-error">
+      <dulo-problem-alert [error]="error" />
+      <button duloButton variant="secondary" type="button" (click)="reload()">
+        {{ 'event.retry' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="content" [duloLoading]="loading()" [attr.inert]="loading() ? '' : null">
+      @if (editable() || deletable()) {
+        <div class="actions">
+          @if (editable()) {
+            <a
+              duloButton
+              variant="secondary"
+              [routerLink]="['/events', id(), 'edit']"
+              [state]="linkState"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 20h4L19 9l-4-4L4 16z" />
+              </svg>
+              {{ 'event.edit' | transloco }}
+            </a>
+          }
+          @if (deletable()) {
+            <button
+              duloButton
+              variant="danger"
+              type="button"
+              [disabled]="remove.busy()"
+              (click)="remove()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+              </svg>
+              {{ 'event.delete' | transloco }}
+            </button>
+          }
+        </div>
+      } @else if (readOnly() && !loading()) {
+        <p class="hint">{{ 'event.readOnly' | transloco }}</p>
+      }
+
+      @if (deleteError(); as error) {
+        <dulo-problem-alert [error]="error" (reload)="reload()" />
+      }
+
+      <section class="section" aria-labelledby="event-details">
+        <h2 id="event-details">{{ 'event.details' | transloco }}</h2>
+        <dl class="details">
+          <div class="detail">
+            <dt>{{ 'event.date' | transloco }}</dt>
+            <dd class="stack">
+              <span [class.muted]="!date()">{{ date() ?? ('event.notKnown' | transloco) }}</span>
+              @if (sourceWords(); as words) {
+                <span class="hint">{{ 'event.sourceWords' | transloco: { words } }}</span>
+              }
+            </dd>
+          </div>
+          <div class="detail">
+            <dt>{{ 'event.place' | transloco }}</dt>
+            <dd>
+              @if (place(); as place) {
+                @if (placesShown()) {
+                  <a class="link" [routerLink]="['/places', place.id]">{{ place.name }}</a>
+                } @else {
+                  <span>{{ place.name }}</span>
+                }
+                @if (place.chain) {
+                  <span class="muted">, {{ place.chain }}</span>
+                }
+              } @else if (hiddenPlace()) {
+                <span class="muted">{{ 'event.hiddenPlace' | transloco }}</span>
+              } @else {
+                <span class="muted">{{ 'event.notKnown' | transloco }}</span>
+              }
+            </dd>
+          </div>
+          @if (family(); as family) {
+            <div class="detail">
+              <dt>{{ 'event.family' | transloco }}</dt>
+              <dd>{{ family }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="event-people">
+        <h2 id="event-people">{{ 'event.people' | transloco }}</h2>
+        @if (people().length > 0) {
+          <ul class="rows">
+            @for (person of people(); track $index) {
+              <li class="row">
+                @if (person.id && peopleShown()) {
+                  <a class="name" [routerLink]="['/people', person.id]">{{ person.name }}</a>
+                } @else {
+                  <span class="name">{{ person.name }}</span>
+                }
+                <span class="hint">{{ person.role }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ 'event.nobody' | transloco }}</p>
+        }
+      </section>
+
+      @if (description(); as description) {
+        <section class="section" aria-labelledby="event-description">
+          <h2 id="event-description">{{ 'event.description' | transloco }}</h2>
+          <p class="prose">{{ description }}</p>
+        </section>
+      }
+    </div>
+  }
+</dulo-page>

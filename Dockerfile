@@ -41,7 +41,7 @@ RUN modules="$(jdeps --ignore-missing-deps -q --recursive --multi-release 25 \
         --output /jre
 
 # --- 3. Runtime image.
-FROM alpine:3.24
+FROM alpine:3.25
 
 ARG VERSION=dev
 ARG SERVER_VERSION
